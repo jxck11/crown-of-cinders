@@ -48,13 +48,14 @@ DEFS2 = "".join([
 ])
 
 
-def background():
+def background(X0=0, WW=W, offs=(640,), lift=False):
+    """X0 and WW widen the wall to the left and right of the 1500 wide centre; offs are the pillar positions."""
     R = random.Random(17)
     arch = "M330,2000 V900 Q330,380 750,90 Q1170,380 1170,900 V2000 Z"
-    b = f'<rect width="{W}" height="{H}" fill="url(#cWall)"/>'
+    b = f'<rect x="{X0}" width="{WW}" height="{H}" fill="url(#cWall)"/>'
     for y in range(0, H, 110):
-        b += f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="#000" stroke-opacity=".35" stroke-width="4"/>'
-        for x in range(0 if (y // 110) % 2 else 95, W, 190):
+        b += f'<line x1="{X0}" y1="{y}" x2="{X0 + WW}" y2="{y}" stroke="#000" stroke-opacity=".35" stroke-width="4"/>'
+        for x in range(X0 - X0 % 190 + (0 if (y // 110) % 2 else 95), X0 + WW, 190):
             b += f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y + 110}" stroke="#000" stroke-opacity=".25" stroke-width="3"/>'
     # the great window, blazing
     b += f'<path d="{arch}" fill="url(#cSky)"/>'
@@ -79,8 +80,8 @@ def background():
     b += f'<path d="{arch}" fill="none" stroke="{AMBER}" stroke-width="12" opacity=".8" filter="url(#c6)"/>'
     b += f'<path d="{arch}" fill="none" stroke="url(#goldD)" stroke-width="5" opacity=".9"/>'
     # pillars at the edges
-    for sx in (-1, 1):
-        x = CX + sx * 640 - 110
+    for sx, off in [(s, o) for o in offs for s in (-1, 1)]:
+        x = CX + sx * off - 110
         b += f'<rect x="{x}" y="0" width="220" height="{H}" fill="url(#cPil)"/>'
         for fx in (.2, .4, .6, .8):
             b += f'<rect x="{x + 220 * fx - 3}" y="0" width="6" height="{H}" fill="#000" opacity=".4"/>'
@@ -88,10 +89,15 @@ def background():
             b += f'<rect x="{x - 26}" y="{y}" width="272" height="70" fill="#1D1220" stroke="#000" stroke-width="5"/><rect x="{x - 26}" y="{y}" width="272" height="10" fill="url(#goldH)" opacity=".9"/><rect x="{x - 26}" y="{y + 60}" width="272" height="10" fill="url(#goldH)" opacity=".6"/>'
         cr = [jag(R, x + R.uniform(40, 180), R.uniform(350, 1300), x + R.uniform(30, 190), R.uniform(350, 1300) + R.uniform(160, 320), 6, 26) for _ in range(4)]
         b += f'<path d="{" ".join(cr)}" fill="none" stroke="{AMBER}" stroke-width="16" opacity=".6" filter="url(#c6)"/><path d="{" ".join(cr)}" fill="none" stroke="url(#fireD)" stroke-width="5"/><path d="{" ".join(cr)}" fill="none" stroke="{PALE}" stroke-width="1.6"/>'
-    b += f'<rect width="{W}" height="{H}" filter="url(#cSmoke)" opacity=".5"/>'
+    b += f'<rect x="{X0}" width="{WW}" height="{H}" filter="url(#cSmoke)" opacity=".5"/>'
     # the blaze behind the king: this is what his silhouette reads against
     b += f'<circle cx="{CX}" cy="640" r="1000" fill="url(#cSun)" opacity=".9"/>'
     b += f'<g filter="url(#c16)" opacity=".8">{rays}</g>'
+    if lift:  # warm light out to the edges, for tiles shown on a dark page
+        b += f'<rect x="{X0}" width="{WW}" height="{H}" fill="{ORANGE}" opacity=".16"/>'
+        for sx in (-1, 1):
+            for off, yy, rr in ((1090, 820, 760), (1540, 1000, 820)):
+                b += f'<circle cx="{CX + sx * off}" cy="{yy}" r="{rr}" fill="url(#cSun)" opacity=".42"/>'
     return b
 
 
@@ -151,9 +157,11 @@ def foreground_fx():
     return f, em
 
 
-def write(name, body):
+def write(name, body, box=None, px=None):
+    x0, y0, w, h = box or (0, 0, W, H)
+    pw, ph = px or (W * PX, H * PX)
     open(os.path.join(OUT, name + ".svg"), "w").write(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W * PX}" height="{H * PX}"><defs>{DEFS}{DEFS2}</defs>{body}</svg>')
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {w} {h}" width="{pw}" height="{ph}"><defs>{DEFS}{DEFS2}</defs>{body}</svg>')
 
 
 bg = background()
@@ -169,4 +177,12 @@ write("cover", bg + ch + fire + embers + finish)
 write("cover_title", bg + ch + fire + title + embers + finish)
 write("cover_bg", bg + finish)
 write("cover_fg", ch + fire + embers)
+# ---- store tile layers: no wording, no dark edges on the backgrounds, character on a transparent layer ----
+# 3:4 tile at four times 408x546; the box trims the 1500x2000 picture to that shape
+TB = (2.75, 0, 1494.5, 2000)
+write("tile_bg_3x4", bg, TB, (1632, 2184))
+write("tile_fg_3x4", ch, TB, (1632, 2184))
+# 16:9 cover at four times 640x360, with a wider wall and two more pairs of pillars
+write("tile_bg_16x9", background(-1028, 3556, (640, 1090, 1540), lift=True), (-1028, 0, 3556, 2000), (2560, 1440))
+write("tile_fg_16x9", ch, (-1028, 0, 3556, 2000), (2560, 1440))
 print("cover written")

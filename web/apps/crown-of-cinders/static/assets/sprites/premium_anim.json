@@ -1,0 +1,150 @@
+{
+ "note": "Layers for the four premium symbols, in premium.json. Every frame is 256x256 and covers the symbol's whole box: put all of a symbol's layers at the symbol's centre with anchor 0.5 and the usual symbol size, in 'layers' order, and it looks like the still symbol. Points are fractions of the box (0..1 from its top left). To turn or scale one layer about a point, set the sprite's anchor to that point and move it by (point - 0.5) * size. 'flames' are spots for the flame_0..7 strip (anchor 0.5,1), height as a fraction of the box; 'behind' says which layer they sit behind, 'wide' ones look best as three strips side by side. Layers marked add use additive blending and start at alpha 0. Swap the still sprite for the layers when a symbol lands, wins or idles, and back afterwards if you want fewer sprites on screen.",
+ "symbols": {
+  "H1": {
+   "layers": [
+    "h1_back",
+    "flames",
+    "h1_head",
+    "h1_mouth",
+    "h1_jaw",
+    "h1_eyes",
+    "h1_flare"
+   ],
+   "add": [
+    "h1_flare"
+   ],
+   "flames": [
+    {
+     "x": 0.3047,
+     "y": 0.2734,
+     "height": 0.1641
+    },
+    {
+     "x": 0.6953,
+     "y": 0.2734,
+     "height": 0.1641
+    },
+    {
+     "x": 0.4297,
+     "y": 0.2539,
+     "height": 0.1367
+    },
+    {
+     "x": 0.5703,
+     "y": 0.2539,
+     "height": 0.1367
+    }
+   ],
+   "land": "Drop with a 6% squash on impact (scale y 0.94, x 1.05, back in 180 ms). Eyes flash: h1_flare alpha 0 to 0.8 to 0 in 350 ms.",
+   "idle": "Every 4 to 7 s: h1_eyes alpha dips to 0.75 and back twice (a flicker, 500 ms), crown flames always playing.",
+   "win": "Scale the whole symbol to 1.12 over 250 ms and hold. h1_jaw moves down 0.045 of the box and h1_mouth 0.02 (the mouth opens on fire), h1_flare alpha to 1, flames height x1.7. Shake x by 0.01 at 30 ms steps for 400 ms. Close and settle over 300 ms at the end."
+  },
+  "S": {
+   "layers": [
+    "s_back",
+    "flame_back",
+    "s_crown",
+    "s_hot",
+    "flames_front"
+   ],
+   "add": [
+    "s_hot"
+   ],
+   "flame_back": [
+    {
+     "x": 0.5,
+     "y": 0.6209,
+     "height": 0.5543,
+     "wide": true
+    }
+   ],
+   "flames_front": [
+    {
+     "x": 0.248,
+     "y": 0.5101,
+     "height": 0.1411
+    },
+    {
+     "x": 0.752,
+     "y": 0.5101,
+     "height": 0.1411
+    }
+   ],
+   "land": "Hard landing: squash to scale y 0.88, x 1.1, bounce back past 1.04 and settle in 320 ms. Fire ring (ring.png, additive) grows from the symbol to 2.2 cells and fades in 450 ms. s_hot alpha 1 fading over 500 ms.",
+   "idle": "s_back turns slowly (one turn in 20 s) and breathes scale 1 to 1.06 over 2.4 s. s_hot alpha pulses 0 to 0.35 over 1.8 s.",
+   "win": "For the free spins trigger: s_crown rocks -6 to 6 degrees about its centre at 300 ms per swing while the whole symbol scales to 1.18, s_hot alpha 1, back flame height x1.3, sparks thrown upward."
+  },
+  "W": {
+   "layers": [
+    "w_back",
+    "flame_back",
+    "w_plate",
+    "w_text",
+    "w_hot",
+    "flames_front"
+   ],
+   "add": [
+    "w_hot"
+   ],
+   "text_centre": {
+    "x": 0.5,
+    "y": 0.5371
+   },
+   "flame_back": [
+    {
+     "x": 0.5,
+     "y": 0.3828,
+     "height": 0.293,
+     "wide": true
+    }
+   ],
+   "flames_front": [
+    {
+     "x": 0.1562,
+     "y": 0.8203,
+     "height": 0.1367
+    },
+    {
+     "x": 0.8438,
+     "y": 0.8203,
+     "height": 0.1367
+    }
+   ],
+   "land": "Squash 5% and back in 180 ms. w_hot alpha 0 to 1 to 0 in 400 ms.",
+   "idle": "w_hot alpha pulses 0 to 0.3 over 2 s. Back flame always playing.",
+   "win": "w_text and w_hot scale to 1.22 about text_centre in 200 ms, hold, and return; w_hot alpha 0.8; back flame height x1.5; whole symbol scale 1.08."
+  },
+  "P": {
+   "layers": [
+    "p_back",
+    "p_tail",
+    "p_wing_l",
+    "p_wing_r",
+    "p_body"
+   ],
+   "add": [],
+   "pivots": {
+    "p_wing_l": {
+     "x": 0.4512,
+     "y": 0.47
+    },
+    "p_wing_r": {
+     "x": 0.5487,
+     "y": 0.47
+    },
+    "p_tail": {
+     "x": 0.5,
+     "y": 0.575
+    },
+    "p_body": {
+     "x": 0.5,
+     "y": 0.47
+    }
+   },
+   "land": "Wings start folded up (p_wing_l +28 degrees, p_wing_r -28) and snap open past rest to -8 / +8, then settle, 380 ms. Squash 5%.",
+   "idle": "Slow flap: p_wing_r swings -6 to 6 degrees, p_wing_l the opposite, 1.6 s per beat. p_tail sways -4 to 4 over 2.2 s. p_body rises 0.01 of the box on each down beat.",
+   "win": "Before the sweep: scale to 1.12, three fast beats (p_wing_r -18 to 14 degrees, p_wing_l mirrored, 220 ms each), p_tail fanned +5, then hand over to the big phoenix."
+  }
+ }
+}
