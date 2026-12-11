@@ -1,4 +1,3 @@
-import WebFont from 'webfontloader';
 
 import type { PixiPoint, Sizes } from './types';
 
@@ -58,26 +57,15 @@ export function detectWebGL() {
 	return -1;
 }
 
-export const preloadFont = () =>
-	new Promise<void>((resolve) => {
-		try {
-			WebFont.load({
-				typekit: {
-					id: 'aba0ebl',
-				},
-				active: () => {
-					resolve();
-				},
-				inactive: () => {
-					console.error('Web font load inactive');
-					resolve();
-				},
-			});
-		} catch (error) {
-			console.error(error);
-			resolve();
-		}
-	});
+// Fonts are bundled with the game and loaded by the app itself, so nothing is fetched
+// from an outside font service. This only waits for fonts that are already loading.
+export const preloadFont = async () => {
+	try {
+		await document.fonts.ready;
+	} catch (error) {
+		console.error(error);
+	}
+};
 
 export function propsSyncEffect<TProps extends object, TTarget>({
 	props,
