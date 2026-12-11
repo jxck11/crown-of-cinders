@@ -1,21 +1,22 @@
-// Render every svg/*.svg to png/ at the given size, then build a contact sheet.
+// Render every SVG in a folder to PNG. usage: node render.mjs <svgDir> <pngDir> [scale]
 import { Resvg } from '@resvg/resvg-js';
-import sharp from 'sharp';
 import fs from 'fs';
-const size = Number(process.argv[2] || 256);
-const dir = process.argv[3] || 'svg';
-const out = process.argv[4] || 'png';
+import path from 'path';
+import { fileURLToPath } from 'url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const [dir, out, scaleArg, only] = process.argv.slice(2);
+const scale = Number(scaleArg || 1);
 fs.mkdirSync(out, { recursive: true });
-const names = fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).map((f) => f.replace('.svg', ''));
-for (const n of names) {
-  const r = new Resvg(fs.readFileSync(`${dir}/${n}.svg`), { fitTo: { mode: 'width', value: size }, font: { loadSystemFonts: true }, background: 'rgba(0,0,0,0)' });
-  fs.writeFileSync(`${out}/${n}.png`, r.render().asPng());
+const fontFiles = fs.readdirSync(path.join(here, 'build', 'fonts')).filter((f) => /\.(ttf|otf)$/.test(f)).map((f) => path.join(here, 'build', 'fonts', f));
+let n = 0;
+for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.svg'))) {
+	if (only && !only.split(',').includes(f.replace('.svg', ''))) continue;
+	const r = new Resvg(fs.readFileSync(path.join(dir, f)), {
+		fitTo: { mode: 'zoom', value: scale },
+		font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Cinzel' },
+		background: 'rgba(0,0,0,0)',
+	});
+	fs.writeFileSync(path.join(out, f.replace('.svg', '.png')), r.render().asPng());
+	n++;
 }
-const order = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S', 'P'].filter((n) => names.includes(n));
-if (order.length) {
-  const cols = 6, cell = 200;
-  const rows = Math.ceil(order.length / cols);
-  const comps = await Promise.all(order.map(async (n, i) => ({ input: await sharp(`${out}/${n}.png`).resize(cell - 16, cell - 16).toBuffer(), left: (i % cols) * cell + 8, top: Math.floor(i / cols) * cell + 8 })));
-  await sharp({ create: { width: cols * cell, height: rows * cell, channels: 4, background: '#17121c' } }).composite(comps).png().toFile('sheet.png');
-}
-console.log('rendered', names.length);
+console.log('rendered', n);

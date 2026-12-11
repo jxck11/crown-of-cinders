@@ -1,0 +1,317 @@
+"""Phoenix parts, title logo, UI plates and cards, ember cells, particles and the flame animation strip.
+Writes SVGs (already at their final pixel size) to build/extras/ and pivots to build/phoenix_pivots.json."""
+import json, math, os, random, sys
+from lib import *
+import symbols as SY
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "build/extras"
+os.makedirs(OUT, exist_ok=True)
+
+
+def out(name, body, vw, vh, pw=None, ph=None, defs=""):
+    pw = pw or vw
+    ph = ph or vh
+    s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw} {vh}" width="{pw}" height="{ph}"><defs>{DEFS}{defs}</defs>{body}</svg>')
+    open(os.path.join(OUT, name + ".svg"), "w").write(s)
+
+
+# =============================================================================================
+# Phoenix for the sweep: separate parts on one shared canvas, so stacking them rebuilds the bird
+# =============================================================================================
+def phoenix_big():
+    p = SY.phoenix_parts()
+    VW, VH, OX, OY, K = 760, 640, 124, 50, 1.5      # canvas in design units, offset of the 512 art, pixel scale
+    wrap = lambda inner, f="glow": f'<g transform="translate({OX},{OY})" filter="url(#{f})">{inner}</g>'
+    out("phoenix_tail", wrap(p["tail"]), VW, VH, int(VW * K), int(VH * K), SY.PHX_DEFS)
+    out("phoenix_wing_l", wrap(p["wingL"]), VW, VH, int(VW * K), int(VH * K), SY.PHX_DEFS)
+    out("phoenix_wing_r", wrap(p["wingR"]), VW, VH, int(VW * K), int(VH * K), SY.PHX_DEFS)
+    out("phoenix_body", wrap(p["body"], "glowS"), VW, VH, int(VW * K), int(VH * K), SY.PHX_DEFS)
+    full = f'<circle cx="{VW / 2}" cy="{OY + 250}" r="300" fill="url(#haloGold)"/>' + wrap(p["tail"]) + wrap(p["wingL"]) + wrap(p["wingR"]) + wrap(p["body"], "glowS")
+    out("phoenix_full", full, VW, VH, int(VW * K), int(VH * K), SY.PHX_DEFS)
+    piv = lambda x, y: {"x": round((x + OX) * K), "y": round((y + OY) * K)}
+    pivots = {
+        "note": "All four parts share one 1140x960 canvas. Draw them at the same position (tail, wings, body on top) to rebuild the bird. Rotate each part about its pivot (pixels from the top left of its frame).",
+        "size": {"w": int(VW * K), "h": int(VH * K)},
+        "order": ["phoenix_tail", "phoenix_wing_l", "phoenix_wing_r", "phoenix_body"],
+        "pivots": {"phoenix_body": piv(256, 262), "phoenix_wing_l": piv(256 - 26, 262), "phoenix_wing_r": piv(256 + 26, 262), "phoenix_tail": piv(256, 318)},
+        "flap": {"wing_r_degrees": [-18, 14], "wing_l_degrees": [18, -14], "tail_degrees": [-5, 5]},
+    }
+    json.dump(pivots, open(os.path.join(os.path.dirname(OUT.rstrip("/")), "phoenix_pivots.json"), "w"), indent=1)
+
+
+# =============================================================================================
+# Title logo
+# =============================================================================================
+LOGO_DEFS = "".join([
+    lin("logoGold", [(0, "#FFF8D2"), (.30, "#FFD766"), (.50, "#F2A51E"), (.53, "#8A4A08"), (.74, "#E9A62C"), (1, "#FFE9A0")]),
+    lin("logoFire", [(0, "#FFE27A"), (.45, ORANGE), (1, PINK)]),
+    '<filter id="lgGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>',
+    '<filter id="lgSh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity=".75"/></filter>',
+])
+
+
+def word(txt, x, y, size, ls=0, fill="url(#logoGold)", fam="Cinzel Black", sw=None):
+    sw = sw or size * .085
+    a = f'x="{x}" y="{y}" text-anchor="middle" font-family="{fam}" font-size="{size}" letter-spacing="{ls}"'
+    return (f'<text {a} fill="{ORANGE}" opacity=".85" filter="url(#lgGlow)">{txt}</text>'
+            f'<g filter="url(#lgSh)"><text {a} fill="#1A0806" stroke="#1A0806" stroke-width="{sw * 2.2}" stroke-linejoin="round">{txt}</text>'
+            f'<text {a} fill="{GOLD_INK}" stroke="url(#goldDark)" stroke-width="{sw}" stroke-linejoin="round">{txt}</text></g>'
+            f'<text {a} fill="{fill}">{txt}</text>')
+
+
+def mini_crown(cx, cy, s):
+    """The game's crown emblem, with fire behind it."""
+    g = f'<g transform="translate({cx},{cy}) scale({s})">'
+    g += f'<g transform="translate(-256,-256)">{flames(256, 330, 96, 300, seed=2, licks=5)}</g>'
+    g += (f'<g filter="url(#lgSh)"><path d="M-150,70 L-190,-110 L-108,-26 L-80,-160 L-38,-40 L0,-196 L38,-40 L80,-160 L108,-26 L190,-110 L150,70 Z" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="7" stroke-linejoin="round" filter="url(#bevel)"/>'
+          f'<path d="M0,-186 L38,-40 L80,-150 L108,-26 L186,-100 L150,66 L0,66 Z" fill="#6E3A05" opacity=".3"/>'
+          f'<path d="M-158,56 Q0,96 158,56 L152,116 Q0,156 -152,116 Z" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="7" stroke-linejoin="round" filter="url(#bevel)"/></g>')
+    for x, y, r in ((-190, -112, 14), (190, -112, 14), (-80, -164, 15), (80, -164, 15), (0, -200, 18)):
+        g += f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#goldD)" stroke="{GOLD_INK}" stroke-width="5"/>'
+    g += f'<polygon points="0,78 26,106 0,134 -26,106" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="4"/>'
+    for x in (-86, 86):
+        g += f'<circle cx="{x}" cy="98" r="14" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="4"/>'
+    return g + '</g>'
+
+
+def logo():
+    W, H = 1600, 1000
+    b = mini_crown(W / 2, 250, .78)
+    b += word("CROWN", W / 2, 610, 290, 6)
+    # "OF" between two gold rules
+    b += f'<rect x="{W / 2 - 520}" y="686" width="420" height="8" rx="4" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="2"/><rect x="{W / 2 + 100}" y="686" width="420" height="8" rx="4" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="2"/>'
+    b += word("OF", W / 2, 722, 92, 10, "url(#logoFire)", "Cinzel Bold", 7)
+    b += word("CINDERS", W / 2, 934, 230, 8)
+    b += sparks([(250, 420, 7), (1370, 380, 8), (330, 250, 5), (1260, 220, 5), (180, 700, 6), (1440, 720, 6), (620, 80, 4), (990, 60, 5)])
+    out("logo", b, W, H, defs=LOGO_DEFS)
+    # one-line version for headers
+    W2, H2 = 1800, 360
+    b2 = mini_crown(200, 214, .62) + word("CROWN OF CINDERS", W2 / 2 + 160, 232, 112, 3)
+    out("logo_wide", b2, W2, H2, defs=LOGO_DEFS)
+    # square icon for the game tile and favicon
+    ic = (f'<rect width="512" height="512" rx="96" fill="#0D0811"/><rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="url(#goldD)" stroke-width="8"/>'
+          f'<circle cx="256" cy="250" r="230" fill="url(#halo)"/>' + mini_crown(256, 290, .98))
+    out("icon", ic, 512, 512, defs=LOGO_DEFS + '<clipPath id="icc"><rect width="512" height="512" rx="96"/></clipPath>')
+
+
+# =============================================================================================
+# UI
+# =============================================================================================
+UI_DEFS = "".join([
+    lin("uiPanel", [(0, "#221626"), (.5, "#140C18"), (1, "#0A060C")]),
+    lin("uiPanelHot", [(0, "#3A1220"), (.6, "#1C0A12"), (1, "#0C0508")]),
+    '<filter id="uiSh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".7"/></filter>',
+    '<filter id="ub6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>',
+])
+
+
+def plate_path(x, y, w, h, cut):
+    """A plaque with clipped corners."""
+    return (f"M{x + cut},{y} H{x + w - cut} L{x + w},{y + cut} V{y + h - cut} L{x + w - cut},{y + h} H{x + cut} L{x},{y + h - cut} V{y + cut} Z")
+
+
+def win_plates():
+    W, H = 1000, 300
+    tiers = {
+        # name: (glow colour, flame count, flame height, wings, crown, panel)
+        "smoulder": (ORANGE, 0, 0, False, False, "uiPanel"),
+        "blaze": (ORANGE, 7, 90, False, False, "uiPanel"),
+        "inferno": (PINK, 11, 130, False, False, "uiPanelHot"),
+        "rebirth": (AMBER, 9, 120, True, False, "uiPanelHot"),
+        "max": (YELLOW, 13, 150, True, True, "uiPanelHot"),
+    }
+    for i, (name, (gc, nf, fh, wings, crown, panel)) in enumerate(tiers.items()):
+        R = random.Random(i + 3)
+        px, py, pw, ph = 130, 118, 740, 150
+        b = f'<ellipse cx="{W / 2}" cy="{py + ph / 2}" rx="{pw * .62}" ry="{ph * .95}" fill="{gc}" opacity="{.25 + .08 * i}" filter="url(#blur20)"/>'
+        if wings:
+            for sx in (-1, 1):
+                w = ""
+                for k in range(8):
+                    t = k / 7
+                    ang = lerp(28, -62, t)
+                    ln = 150 * (0.6 + 0.4 * math.sin(math.pi * t * .9 + .2))
+                    w += f'<g transform="translate({W / 2 + sx * (300 + t * 40):.1f},{py + ph * .6 - t * 50:.1f}) scale({sx},1) rotate({ang:.1f})">{SY.feather(ln, 24, "url(#fthOuter)", curve=-.18)}</g>'
+                for k in range(6):
+                    t = k / 5
+                    ang = lerp(24, -54, t)
+                    w += f'<g transform="translate({W / 2 + sx * (300 + t * 36):.1f},{py + ph * .6 - t * 44:.1f}) scale({sx},1) rotate({ang:.1f})">{SY.feather(84, 20, "url(#fthMid)", curve=-.18)}</g>'
+                b += f'<g filter="url(#glowS)">{w}</g>'
+        for k in range(nf):
+            fx = px + 40 + (pw - 80) * (k / max(1, nf - 1))
+            hh = fh * (0.55 + 0.45 * math.sin(math.pi * k / max(1, nf - 1))) * R.uniform(.8, 1.1)
+            b += flames(fx, py + 16, 26 + fh * .08, hh, seed=i * 20 + k, licks=1 if k % 2 else 3, glow=False)
+        b += '<g filter="url(#uiSh)">'
+        b += f'<path d="{plate_path(px - 10, py - 10, pw + 20, ph + 20, 34)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+        b += f'<path d="{plate_path(px, py, pw, ph, 28)}" fill="url(#{panel})" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/>'
+        b += '</g>'
+        b += f'<path d="{plate_path(px + 10, py + 10, pw - 20, ph - 20, 22)}" fill="none" stroke="url(#goldD)" stroke-opacity=".5" stroke-width="2"/>'
+        b += f'<path d="M{px + 30},{py + 6} H{px + pw - 30}" stroke="#fff" stroke-opacity=".10" stroke-width="3"/>'
+        # end caps
+        for sx in (-1, 1):
+            cx = W / 2 + sx * (pw / 2 + 4)
+            b += (f'<g transform="translate({cx},{py + ph / 2})" filter="url(#uiSh)"><polygon points="0,-34 30,0 0,34 -30,0" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/>'
+                  f'<polygon points="0,-16 14,0 0,16 -14,0" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="2"/></g>')
+        if crown:
+            b += mini_crown(W / 2, py - 6, .30)
+        else:
+            b += f'<g transform="translate({W / 2},{py - 4})" filter="url(#uiSh)"><polygon points="0,-22 26,0 0,22 -26,0" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="4"/><polygon points="0,-10 11,0 0,10 -11,0" fill="url(#emberGem)"/></g>'
+        if i >= 1:
+            cr = cracks([f"M{px + 40},{py + ph - 30} l30,10 l16,-14 l34,8", f"M{px + pw - 44},{py + 34} l-28,-8 l-20,14 l-30,-6"], 2.4)
+            b += cr
+        out(f"win_{name}", b, W, H, defs=UI_DEFS + SY.PHX_DEFS + LOGO_DEFS)
+
+
+def buy_cards():
+    W, H = 420, 560
+    cards = {"ember": ORANGE, "freespins": AMBER, "inferno": PINK, "phoenix": YELLOW}
+    for i, (name, gc) in enumerate(cards.items()):
+        b = f'<rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="34" fill="{gc}" opacity=".35" filter="url(#blur10)"/>'
+        b += '<g filter="url(#uiSh)">'
+        b += f'<path d="{plate_path(16, 16, W - 32, H - 32, 36)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+        b += f'<path d="{plate_path(27, 27, W - 54, H - 54, 30)}" fill="url(#{"uiPanelHot" if i >= 2 else "uiPanel"})" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/>'
+        b += '</g>'
+        b += f'<path d="{plate_path(38, 38, W - 76, H - 76, 24)}" fill="none" stroke="url(#goldD)" stroke-opacity=".45" stroke-width="2"/>'
+        # picture well in the top half
+        b += f'<circle cx="{W / 2}" cy="186" r="150" fill="url(#{"haloGold" if i % 2 else "halo"})"/>'
+        if name == "ember":
+            for k, (dx, dy) in enumerate(((-74, 18), (0, -34), (74, 18))):
+                b += f'<g transform="translate({W / 2 + dx - 50},{186 + dy - 50}) scale(.78125)">{ember_tile(ORANGE, AMBER, "#5A1606", 5 + k)}</g>'
+        elif name == "freespins":
+            b += f'<g transform="translate({W / 2 - 140},{186 - 150}) scale(.547)">{crown_art()}</g>'
+        elif name == "inferno":
+            b += f'<clipPath id="cardclip"><path d="{plate_path(29, 29, W - 58, H - 58, 30)}"/></clipPath><g clip-path="url(#cardclip)">{flames(W / 2, 346, 84, 300, seed=77, licks=5, spread=.9)}</g>'
+            b += f'<g transform="translate({W / 2 - 120},{186 - 104}) scale(.47)">{crown_art()}</g>'
+        else:
+            p = SY.phoenix_parts()
+            b += f'<g transform="translate({W / 2 - 150},{186 - 156}) scale(.586)"><g filter="url(#glow)">{p["tail"]}{p["wingL"]}{p["wingR"]}</g>{p["body"]}</g>'
+        # divider under the picture
+        b += f'<rect x="70" y="352" width="{W - 140}" height="5" rx="2.5" fill="url(#goldH)"/><polygon points="{W / 2},342 {W / 2 + 13},354.5 {W / 2},367 {W / 2 - 13},354.5" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5"/>'
+        out(f"buy_{name}", b, W, H, defs=UI_DEFS + SY.PHX_DEFS)
+
+
+def crown_art():
+    """The scatter crown without its halo, in a 512 box."""
+    s = SY.SYMS["S"]
+    return s[s.index("</defs>") + 7:-6]
+
+
+def panels():
+    # panel.png 800x320: stretched by the game, so the border is thin
+    W, H = 800, 320
+    b = '<g filter="url(#uiSh)">'
+    b += f'<path d="{plate_path(14, 12, W - 28, H - 30, 30)}" fill="url(#uiPanel)" fill-opacity=".94" stroke="{GOLD_INK}" stroke-width="9" stroke-linejoin="round"/>'
+    b += f'<path d="{plate_path(14, 12, W - 28, H - 30, 30)}" fill="none" stroke="url(#goldD)" stroke-width="5" stroke-linejoin="round"/></g>'
+    b += f'<path d="{plate_path(26, 24, W - 52, H - 54, 22)}" fill="none" stroke="url(#goldD)" stroke-opacity=".35" stroke-width="2"/>'
+    for x, y in ((14 + 15, 12 + 15), (W - 29, 27), (29, H - 33), (W - 29, H - 33)):
+        b += f'<polygon points="{x},{y - 9} {x + 9},{y} {x},{y + 9} {x - 9},{y}" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="2"/>'
+    out("panel", b, W, H, defs=UI_DEFS)
+    # panel9.png 192x192: nine-slice version, insets 56 on every side
+    W = H = 192
+    b = '<g filter="url(#uiSh)">'
+    b += f'<path d="{plate_path(12, 10, W - 24, H - 26, 26)}" fill="url(#uiPanel)" fill-opacity=".94" stroke="{GOLD_INK}" stroke-width="8" stroke-linejoin="round"/>'
+    b += f'<path d="{plate_path(12, 10, W - 24, H - 26, 26)}" fill="none" stroke="url(#goldD)" stroke-width="4.5" stroke-linejoin="round"/></g>'
+    b += f'<path d="{plate_path(22, 20, W - 44, H - 46, 20)}" fill="none" stroke="url(#goldD)" stroke-opacity=".35" stroke-width="2"/>'
+    out("panel9", b, W, H, defs=UI_DEFS)
+    # buttons: gold call to action, dark secondary, round
+    for name, fill, txt in (("btn_gold", "url(#gold)", None), ("btn_dark", "url(#uiPanel)", None)):
+        W, H = 480, 140
+        b = f'<rect x="24" y="26" width="{W - 48}" height="{H - 56}" rx="44" fill="{ORANGE}" opacity=".45" filter="url(#blur10)"/>' if name == "btn_gold" else ""
+        b += '<g filter="url(#uiSh)">'
+        b += f'<path d="{plate_path(14, 12, W - 28, H - 36, 26)}" fill="{fill}" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" {"filter=\"url(#bevel)\"" if name == "btn_gold" else ""}/>'
+        if name == "btn_dark":
+            b += f'<path d="{plate_path(14, 12, W - 28, H - 36, 26)}" fill="none" stroke="url(#goldD)" stroke-width="4" stroke-linejoin="round"/>'
+        b += '</g>'
+        b += f'<path d="{plate_path(24, 21, W - 48, H - 54, 20)}" fill="none" stroke="{"#fff" if name == "btn_gold" else "url(#goldD)"}" stroke-opacity=".35" stroke-width="2"/>'
+        b += f'<path d="M48,24 H{W - 48}" stroke="#fff" stroke-opacity="{.5 if name == "btn_gold" else .12}" stroke-width="3" stroke-linecap="round"/>'
+        out(name, b, W, H, defs=UI_DEFS)
+    W = H = 200
+    b = f'<circle cx="100" cy="100" r="84" fill="{ORANGE}" opacity=".5" filter="url(#blur10)"/><g filter="url(#uiSh)"><circle cx="100" cy="96" r="80" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" filter="url(#bevel)"/>'
+    b += f'<circle cx="100" cy="96" r="64" fill="url(#uiPanelHot)" stroke="{GOLD_INK}" stroke-width="4"/></g><circle cx="100" cy="96" r="56" fill="none" stroke="url(#goldD)" stroke-opacity=".5" stroke-width="2"/>'
+    out("btn_round", b, W, H, defs=UI_DEFS)
+
+
+# =============================================================================================
+# Ember cells and effects
+# =============================================================================================
+def ember_tile(c1, c2, dk, seed=1, hot=0.0):
+    """A glowing coal that sits behind a symbol (128 box). Returns a fragment with its own gradients."""
+    R = random.Random(seed)
+    u = f"e{seed}{c1[1:]}"
+    d = (rad(u + "r", [(0, c2, .42 + .12 * hot), (.55, c1, .40 + .15 * hot), (1, dk, .7)], .5, .6, .65)
+         + lin(u + "l", [(0, c1), (1, c2)], 0, 1, 0, 0)
+         + f'<clipPath id="{u}c"><rect x="10" y="10" width="108" height="108" rx="16"/></clipPath>')
+    g = f'<defs>{d}</defs>'
+    g += f'<rect x="10" y="10" width="108" height="108" rx="16" fill="none" stroke="{c1}" stroke-width="9" opacity=".9" filter="url(#blur4)"/>'
+    g += f'<rect x="10" y="10" width="108" height="108" rx="16" fill="{dk}" fill-opacity=".85"/>'
+    g += f'<rect x="10" y="10" width="108" height="108" rx="16" fill="url(#{u}r)"/>'
+    # coal plates: dark islands with glowing seams between them
+    pts = [(64 + 52 * math.cos(a) * R.uniform(.55, 1.1), 64 + 52 * math.sin(a) * R.uniform(.55, 1.1)) for a in [i * 2 * math.pi / 9 + R.uniform(-.2, .2) for i in range(9)]]
+    seams = []
+    for i, (x, y) in enumerate(pts):
+        near = sorted(pts, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)[1:3]
+        for nx, ny in near:
+            mx, my = (x + nx) / 2 + R.uniform(-6, 6), (y + ny) / 2 + R.uniform(-6, 6)
+            seams.append(f"M{x:.1f},{y:.1f} L{mx:.1f},{my:.1f} L{nx:.1f},{ny:.1f}")
+    sd = " ".join(seams)
+    g += f'<g clip-path="url(#{u}c)"><path d="{sd}" fill="none" stroke="{c2}" stroke-width="5" opacity=".30" filter="url(#blur4)"/><path d="{sd}" fill="none" stroke="{c2}" stroke-width="1.2" opacity=".38" stroke-linejoin="round"/></g>'
+    g += f'<rect x="10" y="10" width="108" height="108" rx="16" fill="none" stroke="url(#{u}l)" stroke-width="3.5"/>'
+    g += f'<rect x="14.5" y="14.5" width="99" height="99" rx="12" fill="none" stroke="#fff" stroke-opacity="{.18 + .3 * hot}" stroke-width="1.2"/>'
+    return g
+
+
+def flame_frame(ph):
+    """One frame of the looping flame (128x192 box). ph = phase 0..1."""
+    a = 2 * math.pi * ph
+    cx, by = 64, 178
+    spec = [  # offset x, width, height, lean
+        (0, 30, 150 * (1 + .07 * math.sin(2 * a + 1)), .22 * math.sin(a)),
+        (-22, 19, 92 * (1 + .16 * math.sin(a + 2.1)), -.30 + .22 * math.sin(a + 1.3)),
+        (22, 18, 84 * (1 + .18 * math.sin(a + 4.0)), .30 + .22 * math.sin(a + 3.1)),
+    ]
+    g = ""
+    for fill, ws, hs in (("url(#fire)", 1.0, 1.0), ("url(#fireMid)", .68, .74), ("url(#fireCore)", .40, .46)):
+        d = " ".join(tongue(cx + ox * (ws ** .5), by, w * ws, h * hs, ln) for ox, w, h, ln in spec)
+        # a flamelet that breaks off and rises through the loop
+        fy = by - 120 - 50 * ph
+        fs = (1 - ph) * ws
+        if fs > .08:
+            d += " " + tongue(cx + 10 * math.sin(a) + 6, fy, 9 * fs, 30 * fs * hs, .3 * math.cos(a))
+        g += f'<path d="{d}" fill="{fill}"/>'
+    return f'<g filter="url(#glowS)">{g}</g>'
+
+
+def effects():
+    tiers = {"ember_low": (ORANGE, AMBER, "#3A1004", 0.0), "ember_mid": (PINK, ORANGE, "#3E0614", .4), "ember_high": ("#FFC2D6", "#FFFFFF", "#7A1E3A", 1.0)}
+    for i, (n, (c1, c2, dk, hot)) in enumerate(tiers.items()):
+        out(n, ember_tile(c1, c2, dk, 11 + i, hot), 128, 128)
+    out("win_frame", f'<rect x="10" y="10" width="108" height="108" rx="16" fill="none" stroke="{PALE}" stroke-width="10" filter="url(#blur4)"/>'
+        f'<rect x="10" y="10" width="108" height="108" rx="16" fill="{PALE}" fill-opacity=".12" stroke="{WHITEHOT}" stroke-width="4"/>'
+        f'<rect x="15" y="15" width="98" height="98" rx="12" fill="none" stroke="{AMBER}" stroke-width="1.5" stroke-opacity=".8"/>', 128, 128)
+    out("spark", '<circle cx="32" cy="32" r="32" fill="url(#sp)"/>', 64, 64,
+        defs=rad("sp", [(0, "#fff"), (.22, PALE), (.5, ORANGE, .6), (1, PINK, 0)]))
+    out("glow", '<circle cx="128" cy="128" r="128" fill="url(#gl)"/>', 256, 256,
+        defs=rad("gl", [(0, PALE, .95), (.35, ORANGE, .55), (1, PINK, 0)]))
+    out("flame", flame_frame(0), 128, 192)
+    for f in range(8):
+        out(f"flame_{f}", flame_frame(f / 8), 128, 192)
+    # ash flake: a pale grey shard
+    out("ash", f'<polygon points="10,36 24,12 46,8 56,26 44,52 22,56" fill="url(#ash)" opacity=".9"/><polygon points="24,12 46,8 34,30" fill="#fff" opacity=".35"/>'
+        f'<polygon points="10,36 22,56 34,30" fill="#000" opacity=".25"/><path d="M40,48 l10,-18" stroke="{ORANGE}" stroke-width="2.5" opacity=".9"/>', 64, 64)
+    # ember streak: for fast movers and the Phoenix trail
+    out("streak", '<ellipse cx="64" cy="16" rx="62" ry="9" fill="url(#st)"/><ellipse cx="96" cy="16" rx="26" ry="5" fill="#fff" opacity=".85" filter="url(#blur4)"/>', 128, 32,
+        defs=lin("st", [(0, PINK, 0), (.5, ORANGE, .7), (.85, PALE, 1), (1, "#fff", 0)], 0, 0, 1, 0))
+    # smoke puff
+    out("smoke", '<circle cx="64" cy="64" r="60" fill="url(#sm)" filter="url(#smk)"/>', 128, 128,
+        defs=rad("sm", [(0, "#B9B3C2", .55), (.5, "#6F687A", .3), (1, "#2E2937", 0)])
+        + '<filter id="smk" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26"/></filter>')
+    # shockwave ring for the Phoenix burst and ember flares
+    out("ring", f'<circle cx="128" cy="128" r="104" fill="none" stroke="{ORANGE}" stroke-width="22" opacity=".7" filter="url(#blur10)"/><circle cx="128" cy="128" r="104" fill="none" stroke="{PALE}" stroke-width="5"/>', 256, 256)
+    # light ray for big wins
+    out("ray", '<polygon points="128,256 96,0 160,0" fill="url(#ry)"/>', 256, 256,
+        defs=lin("ry", [(0, PALE, 0), (.6, AMBER, .35), (1, PALE, .7)], 0, 0, 0, 1))
+
+
+if __name__ == "__main__":
+    phoenix_big(); logo(); win_plates(); buy_cards(); panels(); effects()
+    print("extras written")

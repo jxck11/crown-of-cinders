@@ -1,9 +1,8 @@
 {
   "name": "crown-of-cinders-art",
   "private": true,
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
-    "@resvg/resvg-js": "^2.6.2",
-    "sharp": "^0.35.6"
+    "@resvg/resvg-js": "^2.6.2"
   }
 }

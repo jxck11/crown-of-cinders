@@ -50,15 +50,39 @@ Inter, and `UiSprite` draws themed panels.
 
 ## Art and audio
 
+Every graphic is vector art written as SVG by the Python files in `art/`, rendered to PNG with resvg and
+packed into the files the game loads. Rebuilding needs Python 3 with `pillow` and `fonttools`, and Node.
+
 ```
 cd art && npm install
-python gen_symbols.py && node render.mjs 256
-python gen_scene.py && node render_scene.mjs
-node pack.mjs ../web/apps/crown-of-cinders/static
+sh build.sh          # draws, renders and packs everything into web/apps/crown-of-cinders/static
 
 pip install numpy scipy   # ffmpeg must be installed
 python audio/gen_audio.py web/apps/crown-of-cinders/static/assets/audio
 ```
+
+| File in `art/` | What it draws |
+| --- | --- |
+| `lib.py` | Palette, gold and fire gradients, flames, gems and other shared helpers |
+| `symbols.py` | The 12 symbols |
+| `scene.py` | Base and free spins backgrounds, and the board frame with its glow overlay |
+| `extras.py` | Phoenix parts, title logo, win plates, buy cards, panels, buttons, ember cells, particles and the flame strip |
+| `pack.py` | Builds the atlases and single images under `static/assets/sprites` and `static/assets/symbols` |
+| `preview.py`, `mock.py` | Review sheets and mock screens in `art/build/preview` (not shipped) |
+
+What the pack step writes to `static/assets/sprites`:
+
+- `game.json` + `game.webp`: symbols at 256, `ember_low`, `ember_mid`, `ember_high`, `win_frame`, `spark`, `glow`, `flame`,
+  `panel`, and the newer `ash`, `streak`, `smoke`, `ring`, `ray` and `flame_0` to `flame_7` (a looping flame, 128x192 each).
+- `ui.json` + `ui.webp`: `win_smoulder`, `win_blaze`, `win_inferno`, `win_rebirth`, `win_max` (1000x300, no text; the plaque
+  centre is at 50%, 64%), `buy_ember`, `buy_freespins`, `buy_inferno`, `buy_phoenix` (420x560, text goes in the lower third),
+  `btn_gold`, `btn_dark` (480x140), `btn_round` (200) and `panel9` (192x192, nine-slice with 56 px insets).
+- `phoenix.json` + `phoenix.webp` with `phoenix_parts.json`: the large Phoenix as tail, two wings and body, with the anchor
+  and position of each part so the wings and tail can swing about their joints.
+- `bg_base.webp`, `bg_feature.webp` (2048 square), `frame_bg.webp`, `frame_edge.webp` and `frame_glow.webp` (1416x1216; the
+  glow is an additive overlay), `logo.webp` (1600x1000), `logo_wide.webp` (1800x360) and `icon.png` (512).
+
+The studio logo files `studio_logo.webp` and `studio_lockup.webp` are not generated here.
 
 ## Fonts
 
