@@ -89,3 +89,9 @@ The studio logo files `studio_logo.webp` and `studio_lockup.webp` are not genera
 
 Cinzel and Inter are bundled under the SIL Open Font License. The licence texts are in
 `web/apps/crown-of-cinders/static/assets/fonts`.
+
+## Play-money preview
+
+`cd web/apps/crown-of-cinders && pnpm build:demo` builds a version that runs without the Stake Engine
+server: it plays real rounds sampled from the math output (`static/demo/*.json`) with an in-memory
+play-money balance (`src/game/demo.ts`). The normal `pnpm build` is unaffected and contains none of this.

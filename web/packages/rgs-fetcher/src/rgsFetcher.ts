@@ -10,6 +10,10 @@ export const rgsFetcher = {
 		rgsUrl: string;
 		variables?: paths[T]['post']['requestBody']['content']['application/json'];
 	}): Promise<TResponse> {
+		// preview builds install a local stand-in for the game server (see apps/*/src/game/demo.ts)
+		const demo = (globalThis as any).__DEMO_RGS__;
+		if (demo) return (await demo(options.url, options.variables)) as TResponse;
+
 		const response = await fetcher({
 			method: 'POST',
 			variables: options.variables,

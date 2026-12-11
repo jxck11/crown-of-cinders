@@ -2,15 +2,16 @@
 	import { stateUi } from 'state-shared';
 	import { BLACK } from 'constants-shared/colors';
 	import { MainContainer } from 'components-layout';
-	import { Container, Rectangle, anchorToPivot } from 'pixi-svelte';
+	import { Container, Rectangle } from 'pixi-svelte';
 
 	import { getContext } from '../context';
 	import type { LayoutUiProps } from '../types';
-	import LabelFreeSpinCounter from './LabelFreeSpinCounter.svelte';
-	import { DESKTOP_BASE_SIZE, DESKTOP_BACKGROUND_WIDTH_LIST } from '../constants';
+	import UiBarBackdrop from './UiBarBackdrop.svelte';
 
 	const props: LayoutUiProps = $props();
 	const context = getContext();
+	const W = $derived(context.stateLayoutDerived.mainLayoutStandard().width);
+	const H = $derived(context.stateLayoutDerived.mainLayoutStandard().height);
 </script>
 
 <Container x={20}>
@@ -22,62 +23,40 @@
 </Container>
 
 <MainContainer standard alignVertical="bottom">
-	<Container
-		x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-		y={context.stateLayoutDerived.mainLayoutStandard().height - DESKTOP_BASE_SIZE - 30}
-		pivot={anchorToPivot({
-			anchor: { x: 0.5, y: 0 },
-			sizes: {
-				height: DESKTOP_BASE_SIZE,
-				width: DESKTOP_BACKGROUND_WIDTH_LIST.reduce((sum, width) => sum + width, 0),
-			},
-		})}
-	>
-		<Container y={DESKTOP_BASE_SIZE * 0.5 - 220} x={880 - 640}>
+	<UiBarBackdrop y={H - 520} height={520} />
+	<Container y={H - 400}>
+		<Container x={W * 0.5 - 600} y={0} scale={1.25}>
 			{@render props.amountBalance({ stacked: true })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5 - 220} x={880}>
+		<Container x={W * 0.5} y={0} scale={1.25}>
 			{@render props.amountWin({ stacked: true })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5 - 220} x={880 + 640}>
+		<Container x={W * 0.5 + 600} y={0} scale={1.15}>
 			{@render props.amountBet({ stacked: true })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={20}>
+	</Container>
+	<Container y={H - 140}>
+		<Container x={130} y={0}>
 			{@render props.buttonMenu({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={20 + 180}>
+		<Container x={400} y={0} scale={1.2}>
 			{@render props.buttonBuyBonus({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={-10 + 180 * 4}>
+		<Container x={W * 0.5 - 260} y={0}>
 			{@render props.buttonAutoSpin({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={-10 + 180 * 5}>
+		<Container x={W * 0.5} y={-10} scale={1.3}>
 			{@render props.buttonBet({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={-10 + 180 * 6}>
+		<Container x={W * 0.5 + 260} y={0}>
 			{@render props.buttonTurbo({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={1560}>
+		<Container x={W - 400} y={0} scale={0.9}>
 			{@render props.buttonDecrease({ anchor: 0.5 })}
 		</Container>
-
-		<Container y={DESKTOP_BASE_SIZE * 0.5} x={1560 + 180}>
+		<Container x={W - 180} y={0} scale={0.9}>
 			{@render props.buttonIncrease({ anchor: 0.5 })}
 		</Container>
-
-		{#if stateUi.freeSpinCounterShow}
-			<Container y={DESKTOP_BASE_SIZE * 0.5 - 320} x={668}>
-				<LabelFreeSpinCounter />
-			</Container>
-		{/if}
 	</Container>
 </MainContainer>
 
@@ -85,7 +64,7 @@
 	<Rectangle
 		eventMode="static"
 		cursor="pointer"
-		alpha={0.5}
+		alpha={0.6}
 		anchor={0.5}
 		backgroundColor={BLACK}
 		width={context.stateLayoutDerived.canvasSizes().width}
@@ -96,27 +75,20 @@
 	/>
 
 	<MainContainer standard alignVertical="bottom">
-		<Container
-			x={100}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - DESKTOP_BASE_SIZE - 30}
-		>
-			<Container y={DESKTOP_BASE_SIZE * 0.5 - 185 - 210 * 3}>
+		<Container x={130} y={H - 140}>
+			<Container scale={1.1} y={-190 * 4}>
 				{@render props.buttonPayTable({ anchor: 0.5 })}
 			</Container>
-
-			<Container y={DESKTOP_BASE_SIZE * 0.5 - 185 - 210 * 2}>
+			<Container scale={1.1} y={-190 * 3}>
 				{@render props.buttonGameRules({ anchor: 0.5 })}
 			</Container>
-
-			<Container y={DESKTOP_BASE_SIZE * 0.5 - 185 - 210 * 1}>
+			<Container scale={1.1} y={-190 * 2}>
 				{@render props.buttonSettings({ anchor: 0.5 })}
 			</Container>
-
-			<Container y={DESKTOP_BASE_SIZE * 0.5 - 185}>
+			<Container scale={1.1} y={-190}>
 				{@render props.buttonSoundSwitch({ anchor: 0.5 })}
 			</Container>
-
-			<Container y={DESKTOP_BASE_SIZE * 0.5}>
+			<Container scale={1.1}>
 				{@render props.buttonMenuClose({ anchor: 0.5 })}
 			</Container>
 		</Container>

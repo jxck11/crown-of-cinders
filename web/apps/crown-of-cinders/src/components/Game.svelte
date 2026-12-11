@@ -88,7 +88,7 @@
 
 		<UI>
 			{#snippet gameName()}
-				<UiGameName name={GAME_NAME} />
+				<UiGameName name={context.stateGameDerived.boardLayout().wide ? GAME_NAME : ''} />
 			{/snippet}
 			{#snippet logo()}
 				{@const logoWidth = context.stateGameDerived.boardLayout().wide ? 150 : 104}

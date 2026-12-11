@@ -8,7 +8,9 @@ export default () => ({
 	preprocess: vitePreprocess(),
 	kit: {
 		// See https://kit.svelte.dev/docs/adapters for more information about adapters.
-		adapter: adapter(),
+		// VITE_DEMO builds are play-money previews opened from any folder or host: single-page app, hash routing
+		adapter: process.env.VITE_DEMO ? adapter({ fallback: 'index.html' }) : adapter(),
+		...(process.env.VITE_DEMO ? { router: { type: 'hash' }, appDir: 'app' } : {}),
 		output: {
 			bundleStrategy: 'inline',
 		},

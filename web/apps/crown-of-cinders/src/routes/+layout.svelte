@@ -16,17 +16,25 @@
 	const loaderUrlStakeEngine = new URL('../../stake-engine-loader.gif', import.meta.url).href;
 
 	let fontReady = $state(false);
+	// preview builds load the play-money stand-in for the game server before anything asks for it
+	let serverReady = $state(!import.meta.env.VITE_DEMO);
 
 	setContext();
 	stateMeta.betModeMeta = getBetModeMeta({ social: stateUrlDerived.social() });
 
 	onMount(async () => {
+		if (import.meta.env.VITE_DEMO) {
+			const { installDemo } = await import('../game/demo');
+			installDemo();
+			serverReady = true;
+		}
 		await loadGameFont();
 		fontReady = true;
 	});
 </script>
 
 <GlobalStyle>
+	{#if serverReady}
 	<Authenticate>
 		<LoadI18n {messagesMap}>
 			{#if fontReady}
@@ -34,6 +42,7 @@
 			{/if}
 		</LoadI18n>
 	</Authenticate>
+	{/if}
 </GlobalStyle>
 
 <LoaderStakeEngine src={loaderUrlStakeEngine} />

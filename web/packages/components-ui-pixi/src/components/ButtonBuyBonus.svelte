@@ -4,13 +4,14 @@
 	import { stateModal, stateBet, stateBetDerived } from 'state-shared';
 
 	import UiSprite from './UiSprite.svelte';
-	import { UI_BASE_FONT_SIZE, UI_BASE_SIZE } from '../constants';
+	import { BUY_BONUS_SIZES } from '../constants';
+	import { UI_THEME } from '../theme';
 	import { getContext } from '../context';
 	import { i18nDerived } from '../i18n/i18nDerived';
 
 	const props: Partial<Omit<ButtonProps, 'children'>> = $props();
 	const { stateXstateDerived, eventEmitter } = getContext();
-	const sizes = { width: UI_BASE_SIZE, height: UI_BASE_SIZE };
+	const sizes = BUY_BONUS_SIZES;
 	const disabled = $derived(!stateXstateDerived.isIdle());
 	const active = $derived(stateBetDerived.activeBetMode()?.type === 'activate');
 
@@ -50,36 +51,29 @@
 		})}
 
 		<UiSprite
-			key="buyBonus"
+			key={active ? 'buyBonusActive' : 'buyBonus'}
 			{...center}
 			anchor={0.5}
 			width={sizes.width}
 			height={sizes.height}
-			{...disabled
-				? {
-						backgroundColor: 0xaaaaaa,
-					}
-				: {}}
-			{...active
-				? {
-						borderWidth: 10,
-						borderColor: 0xffffff,
-					}
-				: {}}
+			{hovered}
+			{pressed}
+			{active}
+			{...disabled ? { backgroundColor: 0xaaaaaa } : {}}
 		/>
 
 		<Text
-			{...center}
+			x={center.x}
+			y={center.y + (pressed ? 3 : 0)}
 			anchor={0.5}
-			text={state === 'active' ? i18nDerived.disable() : i18nDerived.buyBonus()}
+			text={active ? i18nDerived.disable() : i18nDerived.buyBonus()}
 			style={{
 				align: 'center',
-				wordWrap: true,
-				wordWrapWidth: 200,
 				fontFamily: 'Inter',
-				fontWeight: '600',
-				fontSize: UI_BASE_FONT_SIZE * 0.9,
-				fill: 0xffffff,
+				fontWeight: '800',
+				fontSize: 36,
+				letterSpacing: 1,
+				fill: disabled ? 0x8a7f86 : active ? UI_THEME.gold : UI_THEME.dark,
 			}}
 		/>
 	{/snippet}

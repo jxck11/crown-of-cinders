@@ -10,6 +10,7 @@
 	import { waitForResolve } from 'utils-shared/wait';
 
 	import LabelFreeSpinCounter from './LabelFreeSpinCounter.svelte';
+	import UiBarBackdrop from './UiBarBackdrop.svelte';
 	import ButtonDrawer from './ButtonDrawer.svelte';
 	import type { LayoutUiProps } from '../types';
 	import { getContext } from '../context';
@@ -64,6 +65,8 @@
 			}
 		},
 	});
+	const W = $derived(context.stateLayoutDerived.mainLayoutStandard().width);
+	const H = $derived(context.stateLayoutDerived.mainLayoutStandard().height);
 </script>
 
 <Container x={20}>
@@ -75,56 +78,32 @@
 </Container>
 
 <MainContainer standard alignVertical="bottom">
+	<UiBarBackdrop y={H - 760 + Math.min(drawerTween.current, 350)} height={1200} strength={0.72} />
+
 	<!-- drawer container -->
 	<Container y={drawerTween.current}>
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 - 440}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
-		>
+		<Container x={W * 0.5 - 440} y={H - 440} scale={0.8}>
 			{@render props.buttonMenu({ anchor: 0.5 })}
 		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 + 440}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
-		>
-			{@render props.buttonBuyBonus({ anchor: 0.5 })}
-		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
-		>
-			{@render props.buttonBet({ anchor: 0.5 })}
-		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 - 180}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
-		>
+		<Container x={W * 0.5 - 250} y={H - 440} scale={0.95}>
 			{@render props.buttonAutoSpin({ anchor: 0.5 })}
 		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 + 180}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
-		>
+		<Container x={W * 0.5} y={H - 440} scale={1.4}>
+			{@render props.buttonBet({ anchor: 0.5 })}
+		</Container>
+		<Container x={W * 0.5 + 250} y={H - 440} scale={0.95}>
 			{@render props.buttonTurbo({ anchor: 0.5 })}
 		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 270}
-		>
+		<Container x={W * 0.5 + 432} y={H - 440} scale={0.68}>
+			{@render props.buttonBuyBonus({ anchor: 0.5 })}
+		</Container>
+		<Container x={W * 0.5} y={H - 282} scale={1.05}>
 			{@render props.amountBalance({ stacked: true })}
 		</Container>
 	</Container>
 
 	<Container y={Math.min(drawerTween.current, 350)}>
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 670}
-		>
+		<Container x={W * 0.5} y={H - 708} scale={1.15}>
 			{@render props.amountWin({ stacked: true })}
 		</Container>
 	</Container>
@@ -132,31 +111,17 @@
 
 <MainContainer standard alignVertical="bottom">
 	{#if stateUi.freeSpinCounterShow}
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 130}
-		>
+		<Container x={W * 0.5} y={H - 145}>
 			<LabelFreeSpinCounter stacked />
 		</Container>
 	{:else}
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 130}
-		>
+		<Container x={W * 0.5} y={H - 145} scale={1.1}>
 			{@render props.amountBet({ stacked: true })}
 		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 - 390}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 85}
-		>
+		<Container x={W * 0.5 - 270} y={H - 85} scale={0.7}>
 			{@render props.buttonDecrease({ anchor: 0.5 })}
 		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 + 390}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 85}
-		>
+		<Container x={W * 0.5 + 270} y={H - 85} scale={0.7}>
 			{@render props.buttonIncrease({ anchor: 0.5 })}
 		</Container>
 	{/if}
@@ -168,10 +133,7 @@
 		oncomplete={drawerButtonFadeComplete}
 		y={drawerButtonTween.current}
 	>
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 + 440}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 105}
-		>
+		<Container x={W * 0.5 + 450} y={H - 135} scale={0.7}>
 			<ButtonDrawer disabled={!stateUi.drawerButtonShow} anchor={0.5} />
 		</Container>
 	</FadeContainer>
@@ -193,26 +155,26 @@
 
 	<MainContainer standard alignVertical="bottom">
 		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 - 440}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 400}
+			x={W * 0.5 - 440}
+			y={H - 440}
 		>
-			<Container y={-190 - 210 * 3}>
+			<Container y={-190 * 4} scale={1.1}>
 				{@render props.buttonPayTable({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190 - 210 * 2}>
+			<Container y={-190 * 3} scale={1.1}>
 				{@render props.buttonGameRules({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190 - 210 * 1}>
+			<Container y={-190 * 2} scale={1.1}>
 				{@render props.buttonSettings({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190}>
+			<Container y={-190} scale={1.1}>
 				{@render props.buttonSoundSwitch({ anchor: 0.5 })}
 			</Container>
 
-			<Container>
+			<Container scale={1.1}>
 				{@render props.buttonMenuClose({ anchor: 0.5 })}
 			</Container>
 		</Container>

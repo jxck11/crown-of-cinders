@@ -2,11 +2,12 @@
 	import { cubicInOut } from 'svelte/easing';
 
 	import { stateUi } from 'state-shared';
-	import { Text } from 'pixi-svelte';
+	import UiIcon from './UiIcon.svelte';
+	import { UI_THEME } from '../theme';
 	import { Button, type ButtonProps } from 'components-pixi';
 
 	import UiSprite from './UiSprite.svelte';
-	import { UI_BASE_FONT_SIZE, UI_BASE_SIZE } from '../constants';
+	import { UI_BASE_SIZE } from '../constants';
 	import { getContext } from '../context';
 	import { Tween } from 'svelte/motion';
 
@@ -65,20 +66,6 @@
 			width={sizes.width}
 			height={sizes.height}
 		/>
-		<Text
-			{...center}
-			anchor={0.5}
-			text="↓"
-			style={{
-				align: 'center',
-				wordWrap: true,
-				wordWrapWidth: 200,
-				fontFamily: 'Inter',
-				fontWeight: '600',
-				fontSize: UI_BASE_FONT_SIZE * 0.9,
-				fill: 0xffffff,
-			}}
-			rotation={rotationTween.current}
-		/>
+		<UiIcon name="chevron" size={sizes.width} color={UI_THEME.gold} {...center} rotation={rotationTween.current} />
 	{/snippet}
 </Button>

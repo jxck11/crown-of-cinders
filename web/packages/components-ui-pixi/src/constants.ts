@@ -46,3 +46,7 @@ export const TABLET_BACKGROUND_WIDTH_LIST = [
 	350,
 	TABLET_BASE_SIZE * (340 / 116),
 ];
+
+// Crown of Cinders control sizes
+export const BET_BUTTON_SIZE = 200;
+export const BUY_BONUS_SIZES = { width: 280, height: 104 };
