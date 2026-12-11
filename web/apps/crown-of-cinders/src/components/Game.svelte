@@ -106,7 +106,7 @@
 					context.stateGameDerived.boardLayout().wide ? 150 : 104,
 					context.stateLayoutDerived.canvasSizes().width * 0.17,
 				)}
-				<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} y={8} width={logoWidth} height={logoWidth * (921 / 2400)} />
+				<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} y={8} width={logoWidth} height={logoWidth * (230 / 600)} />
 			{/snippet}
 		</UI>
 		<Win />
