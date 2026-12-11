@@ -82,12 +82,17 @@ export const numberToCurrencyString = (value: number, currency: string = stateBe
 	const code = `${currency || ''}`.toUpperCase();
 	const display = CURRENCY_DISPLAY[code] ?? { symbol: code, after: true };
 	const amount = Number.isFinite(numberToFloat(value)) ? numberToFloat(value) : 0;
-	const decimals = decimalsFor(Math.abs(amount), display.decimals ?? 2);
-	const digits = Math.abs(amount).toLocaleString('en-US', {
+	// Extra decimals are only allowed as far as the current bet can produce them (a tenth of the bet),
+	// so a count-up passing through 4.544 still reads 4.54 while a 0.004 win on a 0.01 bet is shown in full.
+	const usual = display.decimals ?? 2;
+	const finest = decimalsFor(Math.abs(stateBet.wageredBetAmount || stateBet.betAmount || 1) / 10, usual);
+	const rounded = Math.round(Math.abs(amount) * 10 ** finest) / 10 ** finest;
+	const decimals = decimalsFor(rounded, usual);
+	const digits = rounded.toLocaleString('en-US', {
 		minimumFractionDigits: decimals,
 		maximumFractionDigits: decimals,
 	});
-	const sign = amount < 0 ? '-' : '';
+	const sign = amount < 0 && rounded > 0 ? '-' : '';
 
 	if (!display.symbol) return `${sign}${digits}`;
 	return display.after ? `${sign}${digits} ${display.symbol}` : `${sign}${display.symbol}${digits}`;

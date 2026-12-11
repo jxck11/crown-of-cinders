@@ -22,7 +22,8 @@
 
 	const authenticate = async () => {
 		try {
-			if (!stateUrlDerived.rgsUrl()) throw { error: 'ERR_CONNECTION', message: 'No game server address.' };
+			// preview builds answer from a local stand-in and have no server address
+			if (!stateUrlDerived.rgsUrl() && !import.meta.env.VITE_DEMO) throw { error: 'ERR_CONNECTION', message: 'No game server address.' };
 			const authenticateData = await requestAuthenticate({
 				rgsUrl: stateUrlDerived.rgsUrl(),
 				sessionID: stateUrlDerived.sessionID(),
