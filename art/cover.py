@@ -140,16 +140,16 @@ def character():
     return c
 
 
-def foreground_fx():
+def foreground_fx(X0=0, WW=W, n=1.0):
     R = random.Random(9)
     f = ""
     # fire along the bottom edge and rising embers
-    for i in range(12):
-        fx = R.uniform(-40, W + 40)
+    for i in range(int(12 * n)):
+        fx = R.uniform(X0 - 40, X0 + WW + 40)
         f += f'<g opacity="{R.uniform(.55, .9):.2f}" filter="url(#c6)">{flames(fx, H + 30, R.uniform(50, 90), R.uniform(150, 300), seed=100 + i, licks=3, glow=False)}</g>'
     em = ""
-    for i in range(420):
-        x = R.uniform(0, W); y = H - abs(R.gauss(0, H * .5)); r = R.uniform(1.6, 7)
+    for i in range(int(420 * n)):
+        x = R.uniform(X0, X0 + WW); y = H - abs(R.gauss(0, H * .5)); r = R.uniform(1.6, 7)
         col = R.choice([AMBER, ORANGE, PINK, PALE, YELLOW]); o = R.uniform(.35, 1)
         if r > 4:
             em += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r * 2.6:.1f}" fill="{ORANGE}" opacity="{o * .4:.2f}" filter="url(#c6)"/>'
@@ -185,4 +185,12 @@ write("tile_fg_3x4", ch, TB, (1632, 2184))
 # 16:9 cover at four times 640x360, with a wider wall and two more pairs of pillars
 write("tile_bg_16x9", background(-1028, 3556, (640, 1090, 1540), lift=True), (-1028, 0, 3556, 2000), (2560, 1440))
 write("tile_fg_16x9", ch, (-1028, 0, 3556, 2000), (2560, 1440))
+# finished 16:9 cover at 3840x2160, with and without the title
+WB = (-1028, 0, 3556, 2000)
+bgw = background(-1028, 3556, (640, 1090, 1540), lift=True)
+firew, embersw = foreground_fx(-1028, 3556, 2.4)
+finw = f'<rect x="-1028" width="3556" height="{H}" filter="url(#cGrain)" style="mix-blend-mode:overlay"/><rect x="-1028" width="3556" height="{H}" fill="url(#cVig)"/>'
+titlew = f'<rect x="-1028" y="1200" width="3556" height="800" fill="url(#cFade)"/>' + title[title.index("/>") + 2:]
+write("cover_16x9", bgw + ch + firew + embersw + finw, WB, (3840, 2160))
+write("cover_16x9_title", bgw + ch + firew + titlew + embersw + finw, WB, (3840, 2160))
 print("cover written")
