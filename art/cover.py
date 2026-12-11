@@ -48,7 +48,7 @@ DEFS2 = "".join([
 ])
 
 
-def background(X0=0, WW=W, offs=(640,)):
+def background(X0=0, WW=W, offs=(640,), lift=False):
     """X0 and WW widen the wall to the left and right of the 1500 wide centre; offs are the pillar positions."""
     R = random.Random(17)
     arch = "M330,2000 V900 Q330,380 750,90 Q1170,380 1170,900 V2000 Z"
@@ -93,6 +93,11 @@ def background(X0=0, WW=W, offs=(640,)):
     # the blaze behind the king: this is what his silhouette reads against
     b += f'<circle cx="{CX}" cy="640" r="1000" fill="url(#cSun)" opacity=".9"/>'
     b += f'<g filter="url(#c16)" opacity=".8">{rays}</g>'
+    if lift:  # warm light out to the edges, for tiles shown on a dark page
+        b += f'<rect x="{X0}" width="{WW}" height="{H}" fill="{ORANGE}" opacity=".16"/>'
+        for sx in (-1, 1):
+            for off, yy, rr in ((1090, 820, 760), (1540, 1000, 820)):
+                b += f'<circle cx="{CX + sx * off}" cy="{yy}" r="{rr}" fill="url(#cSun)" opacity=".42"/>'
     return b
 
 
@@ -178,6 +183,6 @@ TB = (2.75, 0, 1494.5, 2000)
 write("tile_bg_3x4", bg, TB, (1632, 2184))
 write("tile_fg_3x4", ch, TB, (1632, 2184))
 # 16:9 cover at four times 640x360, with a wider wall and two more pairs of pillars
-write("tile_bg_16x9", background(-1028, 3556, (640, 1090, 1540)), (-1028, 0, 3556, 2000), (2560, 1440))
+write("tile_bg_16x9", background(-1028, 3556, (640, 1090, 1540), lift=True), (-1028, 0, 3556, 2000), (2560, 1440))
 write("tile_fg_16x9", ch, (-1028, 0, 3556, 2000), (2560, 1440))
 print("cover written")
