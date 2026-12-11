@@ -26,7 +26,8 @@
 			multiView: false,
 			antialias: true,
 			clearBeforeRender: true,
-			preference: 'webgpu',
+			// WebGL is what this game is built and tested on. Chrome's WebGPU renderer drew it wrongly (blank or smeared screen).
+			preference: 'webgl',
 			powerPreference: 'high-performance',
 			resolution: devicePixelRatio.current,
 			resizeTo: window,
