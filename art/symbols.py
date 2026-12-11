@@ -135,7 +135,9 @@ SYMS["H2"] = sceptre()
 # =============================================================================================
 # H1 Ash King: a crowned mask of ash-grey stone, split by ember cracks, with burning eyes
 # =============================================================================================
-def ashking(raw=False):
+def ashking_parts():
+    """The Ash King's head as layers in the 512 box: defs, then back flames, head, mouth fire, jaw, eyes, eye flare, cracks,
+    crown. The jaw hinges at JAW_HINGE; drawn in order they rebuild the symbol."""
     d = "".join([
         lin("stL", [(0, "#DAD5E4"), (.5, "#A6A0B5"), (1, "#6F6880")], 0, 0, .4, 1),
         lin("stR", [(0, "#8A8499"), (.5, "#5C556B"), (1, "#352E42")], 1, 0, .6, 1),
@@ -145,38 +147,50 @@ def ashking(raw=False):
     st = f'stroke="{INK}" stroke-width="3" stroke-linejoin="round"'
     # outline of the mask, left half, top to chin
     ol = [(C - 112, 176), (C - 130, 250), (C - 122, 300), (C - 100, 356), (C - 66, 420), (C - 30, 470), (C, 486)]
-    full = ol + mir(ol)[::-1]
-    g = '<g filter="url(#shadow)">'
-    g += f'<polygon points="{P(full)}" fill="{INK}" stroke="{INK}" stroke-width="10" stroke-linejoin="round"/>'
-    # forehead
-    g += both([(C, 176), (C - 112, 176), (C - 130, 250), (C - 60, 262), (C, 290)], "url(#stL)", "url(#stR)", st)
-    # heavy angled brow that overhangs the eyes
-    g += both([(C - 130, 250), (C - 60, 262), (C, 290), (C, 312), (C - 28, 300), (C - 118, 268)], "#E6E2EE", "#9892A8", st)
-    # temple and cheekbone
-    g += both([(C - 130, 250), (C - 118, 268), (C - 108, 304), (C - 122, 300)], "url(#stLd)", "url(#stRd)", st)
-    g += both([(C - 122, 300), (C - 108, 304), (C - 40, 324), (C - 30, 344), (C - 100, 356)], "url(#stL)", "url(#stR)", st)
-    # hollow of the cheek
-    g += both([(C - 100, 356), (C - 30, 344), (C - 34, 384), (C - 66, 420)], "url(#stLd)", "url(#stRd)", st)
-    # nose ridge
-    g += both([(C, 312), (C - 28, 300), (C - 18, 326), (C - 30, 344), (C - 34, 384), (C, 398)], "#D2CDDD", "#6E677F", st)
-    # jaw and chin
-    g += both([(C - 34, 384), (C, 398), (C, 486), (C - 30, 470), (C - 66, 420)], "url(#stL)", "url(#stRd)", st)
-    g += '</g>'
-    # mouth: a grille with fire behind it
-    grille = f'<polygon points="{P([(C - 40, 410), (C + 40, 410), (C + 26, 462), (C - 26, 462)])}" fill="{INK}"/>'
-    grille += f'<polygon points="{P([(C - 34, 416), (C + 34, 416), (C + 22, 456), (C - 22, 456)])}" fill="url(#fire)" filter="url(#glowS)"/>'
-    for dx in (-24, -8, 8, 24):
-        grille += f'<line x1="{C + dx}" y1="408" x2="{C + dx * .72}" y2="464" stroke="{INK}" stroke-width="9"/>'
-    # eyes: slanted, angry, burning
+    upper = ol[:5] + [(C - 34, 384), (C, 398)]
+    p = {}
+    # ---- head: everything above the jaw ----
+    g = f'<polygon points="{P(upper + mir(upper)[::-1])}" fill="{INK}" stroke="{INK}" stroke-width="10" stroke-linejoin="round"/>'
+    g += both([(C, 176), (C - 112, 176), (C - 130, 250), (C - 60, 262), (C, 290)], "url(#stL)", "url(#stR)", st)                      # forehead
+    g += both([(C - 130, 250), (C - 60, 262), (C, 290), (C, 312), (C - 28, 300), (C - 118, 268)], "#E6E2EE", "#9892A8", st)             # brow
+    g += both([(C - 130, 250), (C - 118, 268), (C - 108, 304), (C - 122, 300)], "url(#stLd)", "url(#stRd)", st)                         # temple
+    g += both([(C - 122, 300), (C - 108, 304), (C - 40, 324), (C - 30, 344), (C - 100, 356)], "url(#stL)", "url(#stR)", st)             # cheekbone
+    g += both([(C - 100, 356), (C - 30, 344), (C - 34, 384), (C - 66, 420)], "url(#stLd)", "url(#stRd)", st)                            # cheek hollow
+    g += both([(C, 312), (C - 28, 300), (C - 18, 326), (C - 30, 344), (C - 34, 384), (C, 398)], "#D2CDDD", "#6E677F", st)               # nose
+    # eye sockets (dark; the fire is its own layer)
     eye = [(C - 114, 274), (C - 30, 308), (C - 44, 328), (C - 104, 304)]
-    eyes = both(eye, INK, INK, f'stroke="{INK}" stroke-width="7" stroke-linejoin="round"')
+    g += both(eye, INK, INK, f'stroke="{INK}" stroke-width="7" stroke-linejoin="round"')
+    p["head"] = g
+    # ---- fire in the mouth, seen when the jaw drops ----
+    p["mouth"] = (f'<polygon points="{P([(C - 60, 392), (C + 60, 392), (C + 44, 452), (C - 44, 452)])}" fill="{INK}"/>'
+                  f'<polygon points="{P([(C - 50, 398), (C + 50, 398), (C + 36, 446), (C - 36, 446)])}" fill="url(#fireCore)" filter="url(#glowS)"/>')
+    # ---- jaw: chin planes and the grille ----
+    jo = [(C - 66, 420), (C - 34, 384), (C, 398)]
+    low = [(C - 66, 420), (C - 30, 470), (C, 486)]
+    j = f'<polygon points="{P(jo + mir(jo)[::-1][1:] + mir(low)[::-1][:-1] + low[::-1])}" fill="{INK}" stroke="{INK}" stroke-width="10" stroke-linejoin="round"/>'
+    j += both([(C - 34, 384), (C, 398), (C, 486), (C - 30, 470), (C - 66, 420)], "url(#stL)", "url(#stRd)", st)
+    j += f'<polygon points="{P([(C - 40, 410), (C + 40, 410), (C + 26, 462), (C - 26, 462)])}" fill="{INK}"/>'
+    j += f'<polygon points="{P([(C - 34, 416), (C + 34, 416), (C + 22, 456), (C - 22, 456)])}" fill="url(#fire)" filter="url(#glowS)"/>'
+    for dx in (-24, -8, 8, 24):
+        j += f'<line x1="{C + dx}" y1="408" x2="{C + dx * .72}" y2="464" stroke="{INK}" stroke-width="9"/>'
+    j += f'<polyline points="{P(ol[4:] + mir(ol[4:])[::-1])}" fill="none" stroke="{ORANGE}" stroke-width="4" stroke-linejoin="round" opacity=".9" filter="url(#glowS)"/>'
+    p["jaw"] = j
+    # ---- eyes: the fire in the sockets and the wisps off their corners ----
     hot = [(C - 104, 284), (C - 40, 310), (C - 50, 322), (C - 98, 302)]
-    eyes += f'<g filter="url(#glow)">{both(hot, "url(#fireCore)", "url(#fireCore)")}</g>'
-    eyes += both([(C - 86, 294), (C - 52, 308), (C - 58, 315), (C - 84, 302)], WHITEHOT, WHITEHOT)
-    wisps = ""
+    e = f'<g filter="url(#glow)">{both(hot, "url(#fireCore)", "url(#fireCore)")}</g>'
+    e += both([(C - 86, 294), (C - 52, 308), (C - 58, 315), (C - 84, 302)], WHITEHOT, WHITEHOT)
     for sx in (-1, 1):
-        wisps += f'<g filter="url(#glowS)"><path d="{tongue(C + sx * 110, 284, 14, 70, sx * .55)}" fill="url(#fire)"/><path d="{tongue(C + sx * 110, 282, 7, 40, sx * .45)}" fill="url(#fireCore)"/></g>'
-    cr = cracks([f"M{C + 74},{190} l-14,24 l18,20 l-10,20", f"M{C - 86},{362} l22,16 l-6,26", f"M{C - 36},{196} l12,22 l-10,18", f"M{C + 92},{330} l-18,26 l8,22"], 4)
+        e += f'<g filter="url(#glowS)"><path d="{tongue(C + sx * 110, 284, 14, 70, sx * .55)}" fill="url(#fire)"/><path d="{tongue(C + sx * 110, 282, 7, 40, sx * .45)}" fill="url(#fireCore)"/></g>'
+    p["eyes"] = e
+    # a hotter flare for wins: drawn with additive blending over the eyes
+    fl = ""
+    for sx in (-1, 1):
+        ex, ey = C + sx * 72, 303
+        fl += (f'<ellipse cx="{ex}" cy="{ey}" rx="64" ry="30" fill="url(#hot)" transform="rotate({sx * 20} {ex} {ey})"/>'
+               f'<path d="M{ex - 96},{ey - sx * 0} L{ex},{ey - 5} L{ex + 96},{ey} L{ex},{ey + 5} Z" fill="{WHITEHOT}" opacity=".9" transform="rotate({sx * 20} {ex} {ey})" filter="url(#blur4)"/>'
+               f'<g filter="url(#glowS)"><path d="{tongue(C + sx * 112, 286, 20, 118, sx * .6)}" fill="url(#fire)"/><path d="{tongue(C + sx * 112, 284, 10, 70, sx * .5)}" fill="url(#fireCore)"/></g>')
+    p["eye_flare"] = fl
+    p["cracks"] = cracks([f"M{C + 74},{190} l-14,24 l18,20 l-10,20", f"M{C - 86},{362} l22,16 l-6,26", f"M{C - 36},{196} l12,22 l-10,18", f"M{C + 92},{330} l-18,26 l8,22"], 4)
     # ---- crown ----
     crown = '<g filter="url(#shadow)">'
     spikes = [(C - 124, 196), (C - 162, 76), (C - 96, 132), (C - 70, 40), (C - 34, 120), (C, 22), (C + 34, 120), (C + 70, 40), (C + 96, 132), (C + 162, 76), (C + 124, 196)]
@@ -185,18 +199,27 @@ def ashking(raw=False):
         crown += f'<polygon points="{P([(tip[0], tip[1] + 10), (b - 4, 124), (b, 190), (tip[0], 190)])}" fill="#6E3A05" opacity=".42"/>'
     crown += f'<polygon points="{P([(C + 158, 86), (C + 124, 190), (C + 100, 190), (C + 100, 136)])}" fill="#6E3A05" opacity=".42"/>'
     crown += f'<polygon points="{P([(C - 156, 92), (C - 104, 138), (C - 108, 190), (C - 122, 190)])}" fill="#fff" opacity=".24"/>'
-    # band, with a nasal point running down to the brow
     crown += f'<path d="M{C - 132},166 Q{C},190 {C + 132},166 L{C + 126},210 Q{C + 60},224 {C + 26},228 L{C},282 L{C - 26},228 Q{C - 60},224 {C - 126},210 Z" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="6" stroke-linejoin="round" filter="url(#bevel)"/>'
     crown += '</g>'
     for dx, r in ((0, 16), (-62, 10), (62, 10), (-104, 7), (104, 7)):
         y = 206 - abs(dx) * .12
         crown += f'<circle cx="{C + dx}" cy="{y}" r="{r + 4}" fill="{GOLD_INK}"/><circle cx="{C + dx}" cy="{y}" r="{r}" fill="url(#emberGem)"/><circle cx="{C + dx - r * .3}" cy="{y - r * .35}" r="{r * .26}" fill="#fff" opacity=".9"/>'
-    back = (f'<circle cx="{C}" cy="250" r="236" fill="url(#halo)" opacity=".8"/>' + flames(C - 100, 140, 26, 84, seed=3, licks=1)
-            + flames(C + 100, 140, 26, 84, seed=5, licks=1) + flames(C - 36, 130, 22, 70, seed=8, licks=1) + flames(C + 36, 130, 22, 70, seed=9, licks=1))
-    under = f'<polyline points="{P(ol[3:] + mir(ol[3:])[::-1])}" fill="none" stroke="{ORANGE}" stroke-width="4" stroke-linejoin="round" opacity=".9" filter="url(#glowS)"/>'
+    p["crown"] = crown + glint(C - 72, 62, 20)
+    p["flames"] = (flames(C - 100, 140, 26, 84, seed=3, licks=1) + flames(C + 100, 140, 26, 84, seed=5, licks=1)
+                   + flames(C - 36, 130, 22, 70, seed=8, licks=1) + flames(C + 36, 130, 22, 70, seed=9, licks=1))
+    return d, p
+
+
+JAW_HINGE = (C, 392)
+CROWN_FLAMES = [(C - 100, 140, 84), (C + 100, 140, 84), (C - 36, 130, 70), (C + 36, 130, 70)]   # base x, base y, height
+
+
+def ashking(raw=False):
+    d, p = ashking_parts()
+    body = p["flames"] + f'<g filter="url(#shadow)">{p["head"]}{p["jaw"]}</g>' + p["eyes"] + p["cracks"] + p["crown"]
     if raw:  # for the cover: the defs and the art without its halo
-        return d, back[back.index('/>') + 2:] + g + under + grille + eyes + wisps + cr + crown + glint(C - 72, 62, 20)
-    return svg(back + g + under + grille + eyes + wisps + cr + crown + glint(C - 72, 62, 20), defs=d)
+        return d, body
+    return svg(f'<circle cx="{C}" cy="250" r="236" fill="url(#halo)" opacity=".8"/>' + body, defs=d)
 
 SYMS["H1"] = ashking()
 

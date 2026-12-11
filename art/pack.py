@@ -70,6 +70,48 @@ atlas("phoenix", parts)
 json.dump({"note": "Draw the parts in this order with each sprite's anchor set to 'anchor' and its position set to 'position' (pixels, relative to the bird's centre at 0,0). Rotating a sprite then swings it about its joint. Scale the whole container to size the bird; at scale 1 it is about 1000 px wide.",
            "order": [n + ".png" for n in piv["order"]], "parts": meta, "flap": piv["flap"]}, open(os.path.join(SPR, "phoenix_parts.json"), "w"), indent=1)
 
+# ---- king atlas: the Ash King puppet, parts trimmed, positions measured from his base point ----
+rig = json.load(open(f"{B}/king_rig.json"))
+org = rig["origin"]
+kparts, kmeta = [], {}
+for n in ["king_wing", "king_body", "king_shoulder_l", "king_shoulder_r", "king_chain", "king_heat", "king_head", "king_mouth", "king_jaw",
+          "king_eyes", "king_eye_flare", "king_crown", "king_arm"]:
+    im = load(f"{B}/king_png/{n}.png")
+    x0, y0, x1, y1 = im.getbbox()
+    x0, y0 = max(0, x0 - 2), max(0, y0 - 2); x1, y1 = min(im.width, x1 + 2), min(im.height, y1 + 2)
+    crop = im.crop((x0, y0, x1, y1))
+    p = rig["pivots"][n]
+    kmeta[n + ".png"] = {"size": {"w": crop.width, "h": crop.height},
+                         "anchor": {"x": round((p["x"] - x0) / crop.width, 4), "y": round((p["y"] - y0) / crop.height, 4)},
+                         "position": {"x": round(p["x"] - org["x"], 1), "y": round(p["y"] - org["y"], 1)}}
+    kparts.append((n, crop))
+kparts.sort(key=lambda t: -t[1].height)
+atlas("king", kparts)
+rel = lambda p: {**p, "x": round(p["x"] - org["x"], 1), "y": round(p["y"] - org["y"], 1)}
+tr = ("root.x", "root.y", "head.y", "jaw.y", "crown.y", "shoulders.y", "arm.y")
+def to_px(d):
+    return {k: ([[t, round(v * rig["scale"], 1)] for t, v in val] if isinstance(val, list) and isinstance(val[0], list)
+                else [round(val[0] * rig["scale"], 1), val[1]] if isinstance(val, list) else round(val * rig["scale"], 1)) if k in tr else val
+            for k, val in d.items()}
+poses = {n: {k: (to_px(v) if isinstance(v, dict) else v) for k, v in pz.items()} for n, pz in rig["poses"].items()}
+json.dump({
+    "note": "The Ash King as a puppet. Everything is in pixels at container scale 1, measured from his base point (0,0): bottom centre of the figure, "
+            "about 1200 px below the crown tips; the cloak and staff run 120 px below it so that edge must stay off screen or behind something. "
+            "Draw the sprites in 'order', each with its 'anchor' and 'position'. king_wing_l is king_wing.png with scale.x = -1 and position.x negated. "
+            "Sprites in 'head_group' sit in one container that pivots on 'head_pivot'. king_heat and king_eye_flare use additive blending. "
+            "crown_flames and staff_flame are not sprites here: play the flame_0..7 strip from game.json at those points (anchor 0.5,1), scaled to 'height'; "
+            "crown flames belong to the head group, the staff flame follows king_arm. Angles are degrees, positive is clockwise.",
+    "channels": {"root.x/y/rotation/scale": "the whole figure, about the base point", "head.rotation/y": "the head container",
+                 "jaw.y": "king_jaw moves down this far, king_mouth half as far", "crown.y": "king_crown and the crown flames",
+                 "shoulders.y": "both shoulders; king_chain moves half as far", "arm.rotation/y": "king_arm and the staff flame",
+                 "wings.alpha/rotation": "both wings; the left wing turns the opposite way", "eyes.alpha": "king_eyes",
+                 "flare.alpha": "king_eye_flare", "heat.alpha": "king_heat", "flames.scale": "height of the crown and staff flames"},
+    "order": [n if n in ("crown_flames", "staff_flame", "king_wing_l", "king_wing_r") else n + ".png" for n in rig["order"]],
+    "head_group": [n if n == "crown_flames" else n + ".png" for n in rig["head_group"]],
+    "parts": kmeta, "head_pivot": rel(rig["head_pivot"]), "crown_flames": [rel(f) for f in rig["crown_flames"]], "staff_flame": rel(rig["staff_flame"]),
+    "rest": to_px(rig["rest"]), "poses": poses,
+}, open(os.path.join(SPR, "king_rig.json"), "w"), indent=1)
+
 # ---- single images ----
 for n in ('bg_base', 'bg_feature'):
     load(f"{B}/scene_png/{n}.png").convert("RGB").save(os.path.join(SPR, n + ".webp"), quality=84, method=6)
