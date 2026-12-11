@@ -66,12 +66,62 @@ shim = r'''<script>
     const d = Object.getOwnPropertyDescriptor(C.prototype, 'src');
     Object.defineProperty(C.prototype, 'src', { ...d, set(v) { d.set.call(this, find(v) || v); } });
   }
+
+
+  // Some hosts make the frame far larger than what is on screen. Lay the game out to the part of the
+  // frame that is actually visible (and never larger than the screen), not to the frame's full size.
+  const dw = Object.getOwnPropertyDescriptor(window, 'innerWidth'), dh = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  const realW = () => (dw && dw.get ? dw.get.call(window) : document.documentElement.clientWidth);
+  const realH = () => (dh && dh.get ? dh.get.call(window) : document.documentElement.clientHeight);
+  const vis = { w: Infinity, h: Infinity };
+  const capW = () => Math.max(1, Math.round(Math.min(realW(), vis.w, screen.width || Infinity)));
+  const capH = () => Math.max(1, Math.round(Math.min(realH(), vis.h, screen.height || Infinity)));
+  try {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, get: capW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, get: capH });
+  } catch (e) {}
+  window.__stage = { realW, realH, vis };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      const r = entries[entries.length - 1].intersectionRect;
+      if (r.width > 50 && r.height > 50 && (Math.abs(r.width - vis.w) > 1 || Math.abs(r.height - vis.h) > 1)) {
+        vis.w = r.width; vis.h = r.height;
+        dispatchEvent(new Event('resize'));
+      }
+    });
+    const watch = () => { io.disconnect(); io.observe(document.documentElement); };
+    addEventListener('DOMContentLoaded', watch);
+    setInterval(watch, 700);
+  }
+  // status line for remote debugging: what the page sees, and any error, printed on screen
+  const errs = [];
+  const note = (e) => { errs.push(String(e && (e.stack || e.message || e.reason || e)).slice(0, 300)); paint(); };
+  addEventListener('error', (e) => note(e.error || e.message));
+  addEventListener('unhandledrejection', (e) => note(e.reason));
+  const cerr = console.error.bind(console);
+  console.error = (...a) => { note(a.map((x) => (x && (x.stack || x.message)) || String(x)).join(' ')); cerr(...a); };
+  let gl = 'unknown';
+  try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') ? 'webgl2' : c.getContext('webgl') ? 'webgl1' : 'NO WEBGL'; } catch (e) { gl = 'webgl threw'; }
+  let box;
+  const paint = () => {
+    if (!document.body) return;
+    if (!box) {
+      box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:4px 6px;max-width:92vw;max-height:60vh;overflow:auto;white-space:pre-wrap;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:4px;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    const cv = document.querySelector('canvas');
+    box.textContent = 'preview __BUILD__ | frame ' + realW() + 'x' + realH() + ' | visible ' + Math.round(vis.w) + 'x' + Math.round(vis.h) + ' | stage ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio + ' | screen ' + screen.width + 'x' + screen.height +
+      ' | doc ' + document.documentElement.scrollHeight + ' | ' + gl + ' | canvas ' + (cv ? cv.width + 'x' + cv.height : 'none') +
+      (errs.length ? '\\nERRORS (' + errs.length + '):\\n' + errs.slice(0, 6).join('\\n') : ' | no errors');
+  };
+  setInterval(paint, 1000);
   const setAttribute = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function (name, value) {
     return setAttribute.call(this, name, name === 'src' ? find(value) || value : value);
   };
 })();
-</script>'''.replace('__TABLE__', json.dumps(table))
+</script>'''.replace('__TABLE__', json.dumps(table)).replace('__BUILD__', __import__('time').strftime('%H:%M:%S UTC', __import__('time').gmtime()))
 
 html = open(os.path.join(src, 'index.html'), encoding='utf-8').read()
 html = re.sub(r'<link rel="icon" href="[^"]*" />', lambda m: '<link rel="icon" href="%s" />' % fav, html, count=1)
