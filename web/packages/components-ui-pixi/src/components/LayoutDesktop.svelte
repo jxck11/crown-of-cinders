@@ -43,7 +43,7 @@
 		<Container x={W * 0.5 + 180} y={0} scale={0.62}>
 			{@render props.buttonTurbo({ anchor: 0.5 })}
 		</Container>
-		<Container x={1300} y={-52}>
+		<Container x={1314} y={-52}>
 			{@render props.amountWin({ stacked: true })}
 		</Container>
 		<Container x={1495} y={0} scale={0.5}>

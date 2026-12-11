@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { backOut, cubicOut, sineInOut } from 'svelte/easing';
+	import { cubicOut, sineInOut } from 'svelte/easing';
 
 	import { Container, Sprite } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
@@ -43,8 +43,9 @@
 		if (state === 'land') {
 			alpha.set(1, { duration: 0 });
 			glow.set(0, { duration: 0 });
-			await scale.set(0.86, { duration: 0 });
-			await scale.set(1, { duration: 200 / speed, easing: backOut });
+			// a soft squash from full size and back, with no jump in size at either end
+			await scale.set(0.93, { duration: 80 / speed, easing: cubicOut });
+			await scale.set(1, { duration: 200 / speed, easing: sineInOut });
 		} else if (state === 'win') {
 			alpha.set(1, { duration: 0 });
 			glow.set(1, { duration: 120 / speed });

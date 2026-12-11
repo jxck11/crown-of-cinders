@@ -112,8 +112,10 @@
 			}
 			if (props.mode !== 'land') flashed = false;
 			flashTime += delta;
-			const flash = Math.max(0, 1 - flashTime / 450);
+			// rises over the first 100 ms, then fades over the next 450
+			const flash = flashTime < 100 ? flashTime / 100 : Math.max(0, 1 - (flashTime - 100) / 450);
 			const landing = flash * flash;
+
 			const mix = (rest: number, won: number) => rest + (won - rest) * win;
 			const swing = (period: number) => Math.sin((time / period) * Math.PI * 2);
 			let flameBoost = 1;

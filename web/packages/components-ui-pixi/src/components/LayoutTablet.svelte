@@ -23,15 +23,15 @@
 </Container>
 
 <MainContainer standard alignVertical="bottom">
-	<UiBarBackdrop y={H - 520} height={520} />
-	<Container y={H - 400}>
-		<Container x={W * 0.5 - 600} y={0} scale={1.25}>
+	<UiBarBackdrop y={H - 560} height={560} />
+	<Container y={H - 445}>
+		<Container x={290} y={0} scale={1.25}>
 			{@render props.amountBalance({ stacked: true })}
 		</Container>
 		<Container x={W * 0.5} y={0} scale={1.25}>
 			{@render props.amountWin({ stacked: true })}
 		</Container>
-		<Container x={W * 0.5 + 600} y={0} scale={1.15}>
+		<Container x={W - 290} y={0} scale={1.15}>
 			{@render props.amountBet({ stacked: true })}
 		</Container>
 	</Container>
