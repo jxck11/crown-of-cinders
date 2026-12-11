@@ -38,8 +38,8 @@ def atlas(name, items, width=2048, pad=4):
 
 # ---- game atlas: the original frame names and sizes, plus new particles and the flame strip ----
 items = [(n, load(f"{B}/png2x/{n}.png", (256, 256))) for n in SYMS]
-for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray', 'antic_chevron', 'antic_frame', 'antic_heat'] + [f'flame_{i}' for i in range(8)]:
-    items.append((n, load(f"{B}/extras_png/{n}.png")))
+for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray', 'antic_chevron', 'antic_frame', 'antic_heat', 'cell_tile'] + [f'flame_{i}' for i in range(8)]:
+    items.append((n, load(f"{B}/{'scene_png' if n == 'cell_tile' else 'extras_png'}/{n}.png")))
 atlas("game", items)
 for n in SYMS:
     load(f"{B}/png2x/{n}.png", (256, 256)).save(os.path.join(SYM, n + ".webp"), quality=92, alpha_quality=96, method=6)
@@ -112,6 +112,13 @@ json.dump({
     "rest": to_px(rig["rest"]), "poses": poses,
 }, open(os.path.join(SPR, "king_rig.json"), "w"), indent=1)
 
+# ---- premium atlas: layers for animating the Ash King, Crown, Wild and Phoenix symbols ----
+import shutil
+pl = ["h1_back", "h1_head", "h1_mouth", "h1_jaw", "h1_eyes", "h1_flare", "s_back", "s_crown", "s_hot", "w_back", "w_plate", "w_text", "w_hot",
+      "p_back", "p_tail", "p_wing_l", "p_wing_r", "p_body"]
+atlas("premium", [(n, load(f"{B}/premium_png/{n}.png", (256, 256))) for n in pl], width=1560)
+shutil.copy(f"{B}/premium_anim.json", os.path.join(SPR, "premium_anim.json"))
+
 # ---- single images ----
 for n in ('bg_base', 'bg_feature'):
     load(f"{B}/scene_png/{n}.png").convert("RGB").save(os.path.join(SPR, n + ".webp"), quality=84, method=6)
@@ -119,6 +126,7 @@ for n in ('frame_bg', 'frame_edge', 'frame_glow'):
     load(f"{B}/scene_png/{n}.png", (1416, 1216)).save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo.png").save(os.path.join(SPR, "logo.webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo_wide.png").save(os.path.join(SPR, "logo_wide.webp"), quality=92, alpha_quality=96, method=6)
+load(f"{B}/extras_png/logo_plaque.png").save(os.path.join(SPR, "logo_plaque.webp"), quality=92, alpha_quality=96, method=6)
 for n in ("load_track", "load_fill"):
     load(f"{B}/extras_png/{n}.png").save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
 # loading background: the base scene, blurred and darkened, small because it is loaded first

@@ -52,6 +52,8 @@ for pose, feature in (("rest", False), ("near_miss", False), ("win_big", False),
     bg = scene(W, H, 0, 0, 0, feature)
     king(bg, pose, 305, 1085, 0.36, flip=True)
     bg = board(bg, 711 * m, 324 * m, 0.97 * m, feature)
+    pk = 0.97 * m * 330 / 900          # the plaque is 330 board units wide, centred 37 units above the board's top edge
+    paste(bg, Image.open(f"{B}/extras_png/logo_plaque.png").convert('RGBA'), 711 * m, (324 - (250 + 37) * 0.97) * m, 900 * pk)
     shots.append(bg.convert('RGB'))
 sheet = Image.new('RGB', (W * 2, H * 2))
 for i, s in enumerate(shots):

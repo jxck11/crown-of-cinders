@@ -226,7 +226,11 @@ SYMS["H1"] = ashking()
 # =============================================================================================
 # S Crown scatter: the burning crown
 # =============================================================================================
-def crown_scatter():
+S_T = f'translate({C},{C}) scale(.86) translate({-C},{-C - 14})'
+S_FLAMES = [(C, 372 - 30, 330, 5), (C - 150, 372 - 96, 84, 1), (C + 150, 372 - 96, 84, 1)]   # base x, base y, height, licks (inside S_T)
+
+
+def crown_scatter(parts=False):
     by = 372   # band centre
     back = f'<circle cx="{C}" cy="{C}" r="250" fill="url(#haloGold)"/>'
     back += flames(C, by - 30, 104, 330, seed=2, licks=5, spread=1.0)
@@ -259,15 +263,22 @@ def crown_scatter():
         yy = by + 6
         gems += f'<circle cx="{C + dx}" cy="{yy}" r="9" fill="{PINK}" stroke="{GOLD_INK}" stroke-width="3"/>'
     front = flames(C - 150, by - 96, 26, 84, seed=21, licks=1) + flames(C + 150, by - 96, 26, 84, seed=22, licks=1)
+    if parts:   # layers for animation: the crown without its fire, and a hot glow for its stones
+        hot = f'<circle cx="{C}" cy="{by + 36}" r="70" fill="url(#hot)"/>' + "".join(f'<circle cx="{C + dx}" cy="{by + 22}" r="44" fill="url(#hot)"/>' for dx in (-98, 98))
+        hot += f'<path d="M{C - 172},{by - 8} Q{C},{by + 40} {C + 172},{by - 8}" fill="none" stroke="{WHITEHOT}" stroke-width="10" stroke-linecap="round" filter="url(#blur4)"/>'
+        return {"halo": f'<circle cx="{C}" cy="{C}" r="250" fill="url(#haloGold)"/>', "crown": g + gems + glint(C - 110, by - 196, 26) + glint(C + 150, by + 6, 14), "hot": hot}
     inner = back + g + gems + front + glint(C - 110, by - 196, 26) + glint(C + 150, by + 6, 14)
-    return svg(f'<g transform="translate({C},{C}) scale(.86) translate({-C},{-C - 14})">{inner}</g>' + sparks([(60, 150, 5), (452, 120, 5), (110, 60, 3.5), (410, 50, 3)]))
+    return svg(f'<g transform="{S_T}">{inner}</g>' + sparks([(60, 150, 5), (452, 120, 5), (110, 60, 3.5), (410, 50, 3)]))
 
 SYMS["S"] = crown_scatter()
 
 # =============================================================================================
 # W Ash Wild
 # =============================================================================================
-def wild():
+W_FLAMES = [(C, 196, 150, 5), (C - 176, 420, 70, 1), (C + 176, 420, 70, 1)]
+
+
+def wild(parts=False):
     d = lin("wildTxt", [(0, WHITEHOT), (.3, YELLOW), (.62, ORANGE), (1, PINK)], 0, 0, 0, 1)
     plate = [(C - 140, 150), (C + 140, 150), (C + 214, 224), (C + 214, 326), (C + 140, 400), (C - 140, 400), (C - 214, 326), (C - 214, 224)]
     inner = [(C + (x - C) * .9, 275 + (y - 275) * .86) for x, y in plate]
@@ -286,6 +297,10 @@ def wild():
         px, py = C + (x - C) * .95, 275 + (y - 275) * .93
         studs += f'<circle cx="{px}" cy="{py}" r="8" fill="url(#goldD)" stroke="{GOLD_INK}" stroke-width="3"/>'
     front = flames(C - 176, 420, 26, 70, seed=14, licks=1) + flames(C + 176, 420, 26, 70, seed=15, licks=1)
+    if parts:
+        t = txt.split('</text>')
+        return d, {"halo": f'<circle cx="{C}" cy="{C}" r="250" fill="url(#halo)"/>', "plate": g + cr + studs + glint(C - 160, 176, 20), "text": t[1] + '</text>' + t[2] + '</text>',
+                   "hot": t[0].replace('opacity=".9"', '') + '</text>' + t[2].replace('stroke-width="1.6" opacity=".7"', 'stroke-width="4"') + '</text>'}
     return svg(back + g + cr + studs + txt + front + glint(C - 160, 176, 20), defs=d)
 
 SYMS["W"] = wild()
@@ -378,6 +393,9 @@ def phoenix_parts():
         b += f'<g transform="translate({C + 4},{138}) rotate({ang})">{feather(ln, 11, "url(#fthOuter)", curve=.35)}</g>'
     parts["body"] = b
     return parts
+
+
+P_T = f'translate({C},{C}) scale(.96) translate({-C},{-C - 22})'
 
 
 def phoenix():

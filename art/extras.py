@@ -94,6 +94,28 @@ def logo():
     out("icon", ic, 512, 512, defs=LOGO_DEFS + '<clipPath id="icc"><rect width="512" height="512" rx="96"/></clipPath>')
 
 
+def plaque():
+    """The title on a plaque that sits on the top edge of the board frame in wide layouts (it covers the frame's small crown)."""
+    W, H = 900, 240
+    x0, x1, y0, y1, c = 36, W - 36, 96, 214, 30
+    pl = [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+    inn = [(W / 2 + (x - W / 2) * .975, 155 + (y - 155) * .8) for x, y in pl]
+    b = f'<ellipse cx="{W / 2}" cy="150" rx="430" ry="80" fill="url(#halo)" opacity=".7"/>'
+    b += mini_crown(W / 2, 66, .30)
+    b += f'<g filter="url(#lgSh)"><polygon points="{P(pl)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+    b += f'<polygon points="{P(inn)}" fill="url(#obs)" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/></g>'
+    b += f'<polygon points="{P([inn[7], inn[0], inn[1], (W * .62, y0 + 34), (W * .2, y0 + 62)])}" fill="#fff" opacity=".06"/>'
+    b += cracks([f"M{x0 + 46},{y1 - 22} l26,-12 l14,-22", f"M{x1 - 50},{y0 + 22} l-24,14 l-10,20"], 3)
+    for x in (x0 + 2, x1 - 2):
+        b += (f'<g transform="translate({x},155)" filter="url(#lgSh)"><polygon points="0,-26 26,0 0,26 -26,0" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="3" stroke-linejoin="round"/>'
+              f'<polygon points="0,-12 12,0 0,12 -12,0" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="2"/></g>')
+    t = f'x="{W / 2}" y="179" text-anchor="middle" font-family="Cinzel Black" font-size="62" letter-spacing="3"'
+    b += (f'<text {t} fill="{ORANGE}" opacity=".6" filter="url(#blur10)">CROWN OF CINDERS</text>'
+          f'<text {t} fill="#1A0806" stroke="#1A0806" stroke-width="9" stroke-linejoin="round">CROWN OF CINDERS</text>'
+          f'<text {t} fill="url(#logoGold)">CROWN OF CINDERS</text>')
+    out("logo_plaque", b, W, H, defs=LOGO_DEFS)
+
+
 # =============================================================================================
 # UI
 # =============================================================================================
@@ -462,5 +484,5 @@ if __name__ == "__main__":
     intro()
     loading()
     anticipation()
-    phoenix_big(); logo(); win_plates(); buy_cards(); panels(); effects()
+    phoenix_big(); logo(); plaque(); win_plates(); buy_cards(); panels(); effects()
     print("extras written")
