@@ -72,6 +72,10 @@
 		root.addChild(item);
 	});
 
+	// sized before it is first drawn: the ticker below only runs from the next frame
+	root.scale.set((props.size / BOX) * props.scale);
+	root.alpha = props.alpha;
+
 	const parentContext = getContextParent();
 	parentContext.addToParent(root);
 
