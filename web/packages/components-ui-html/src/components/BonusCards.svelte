@@ -31,6 +31,17 @@
 			{/snippet}
 
 			{#snippet price()}
+				{@const level = Number(betModeData.assets?.volatility) || 0}
+				{#if level > 0}
+					<div class="volatility" aria-label="Volatility {level} of 5">
+						<span>VOLATILITY</span>
+						{#each [1, 2, 3, 4, 5] as step}
+							<svg class:lit={step <= level} viewBox="0 0 12 16" width="9" height="12" aria-hidden="true">
+								<path d="M6 0.5C7 4 11 6 11 10.2A5 5 0 0 1 1 10.2C1 7.6 2.6 6.6 3.4 4.6C4 6 4.6 6.6 5.2 6.8C5 4.4 5.2 2.4 6 0.5Z" />
+							</svg>
+						{/each}
+					</div>
+				{/if}
 				<div class="price">
 					<span class="multiplier">{betModeData.costMultiplier}x</span>
 					<span>{numberToCurrencyString(cost)}</span>
@@ -56,6 +67,30 @@
 {/each}
 
 <style lang="scss">
+	.volatility {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 2.4px;
+		font-weight: 700;
+		font-size: 8.4px;
+		letter-spacing: 0.12em;
+		color: #cdbfae;
+
+		span {
+			margin-right: 4px;
+		}
+
+		svg {
+			fill: #4a3a40;
+		}
+
+		svg.lit {
+			fill: #ff9a2e;
+			filter: drop-shadow(0 0 2px rgba(255, 90, 31, 0.8));
+		}
+	}
+
 	.title {
 		font-family: 'Cinzel', serif;
 		font-weight: 900;

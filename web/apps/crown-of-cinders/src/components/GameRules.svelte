@@ -74,6 +74,8 @@
 		<b>Turbo</b> (lightning bolt): turns faster spins on or off.<br />
 		<b>{buyBonus}</b>: opens the page where you can turn on Ember Spins or start a feature
 		directly.<br />
+		<b>Ember Spins switch</b> (beside the board): turns Ember Spins on or off and shows what each
+		spin is played for while it is on. It does not start a spin by itself.<br />
 		<b>Menu</b> (three lines): shows the buttons below. <b>×</b> closes the menu or any open page.<br />
 		<b>Sound</b> (speaker): turns all sound on or off.<br />
 		<b>Settings</b> (sliders): sets the music and sound effect volume.<br />

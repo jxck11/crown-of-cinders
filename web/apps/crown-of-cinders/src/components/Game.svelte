@@ -21,6 +21,7 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
 	import Embers from './Embers.svelte';
+	import EmberSwitch from './EmberSwitch.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import AshKing from './AshKing.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
@@ -109,6 +110,7 @@
 				<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} y={8} width={logoWidth} height={logoWidth * (230 / 600)} />
 			{/snippet}
 		</UI>
+		<EmberSwitch />
 		<Win />
 		<FreeSpinIntro />
 		<FreeSpinOutro />

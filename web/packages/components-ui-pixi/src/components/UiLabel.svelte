@@ -30,7 +30,7 @@
 
 	// long amounts (crypto, big balances) shrink to stay inside their slot
 	const VALUE_CHAR_WIDTH = 27.5;
-	const MAX_VALUE_WIDTH = 290;
+	const MAX_VALUE_WIDTH = 210;
 	const fitScale = $derived(Math.min(1, MAX_VALUE_WIDTH / (props.value.length * VALUE_CHAR_WIDTH)));
 </script>
 
@@ -41,7 +41,7 @@
 			y={-8}
 			anchor={{ x: 0.5, y: 0 }}
 			key="base_ticker"
-			width={Math.min(340, Math.max(250, props.value.length * 29 + 70))}
+			width={Math.min(280, Math.max(250, props.value.length * 29 + 70))}
 			height={116}
 		/>
 	{/if}

@@ -7,6 +7,8 @@ export const stateI18n = $state({
 
 export const stateI18nDerived = {
 	init: (lang: Language, messages: Messages) => {
+		// the catalogs are plain strings with no ICU syntax, so they are used as they are
+		stateI18n.i18n.setMessagesCompiler((message) => message);
 		stateI18n.i18n.load(lang, messages as Messages);
 		stateI18n.i18n.activate(lang);
 	},

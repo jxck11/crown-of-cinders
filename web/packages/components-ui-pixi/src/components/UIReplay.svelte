@@ -48,6 +48,7 @@
 		// @ts-ignore the game listens for this
 		context.eventEmitter.broadcast({ type: 'resumeBet' });
 	};
+	const compact = $derived(context.stateLayoutDerived.mainLayoutStandard().scale < 0.3);
 </script>
 
 <EnableSpaceHold />
@@ -68,35 +69,62 @@
 			</Container>
 		{/if}
 
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 270}
-			scale={0.8}
-		>
-			<LabelWin stacked />
-		</Container>
-
-		<Container
-			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
-			y={context.stateLayoutDerived.mainLayoutStandard().height - 150}
-			scale={0.8}
-		>
-			<UiLabel tiled label={betLabel} value={numberToCurrencyString(stateBet.betAmount)} stacked />
-			{#if costMultiplier > 1}
+		{#if compact}
+			<!-- very small frames: plain large lines instead of the tile, so every figure stays readable -->
+			<Container
+				x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
+				y={context.stateLayoutDerived.mainLayoutStandard().height - 300}
+				scale={1.05}
+			>
+				<LabelWin stacked />
+			</Container>
+			{#each [`${betLabel}: ${numberToCurrencyString(stateBet.betAmount)}`, ...(costMultiplier > 1 ? [`${i18nDerived.realCost()}: ${numberToCurrencyString(stateBet.betAmount * costMultiplier)}`] : [])] as line, index}
 				<Text
-					anchor={{ x: 0.5, y: 0 }}
-					y={114}
-					text={`${i18nDerived.realCost()}: ${numberToCurrencyString(stateBet.betAmount * costMultiplier)}`}
+					anchor={0.5}
+					x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
+					y={context.stateLayoutDerived.mainLayoutStandard().height - 150 + index * 62}
+					text={line.toUpperCase()}
 					style={{
 						fontFamily: 'Inter',
-						fontWeight: '700',
-						fontSize: 26,
-						letterSpacing: 1,
-						fill: UI_THEME.gold,
+						fontWeight: '800',
+						fontSize: 40,
+						fill: index ? UI_THEME.gold : UI_THEME.text,
+						stroke: { color: 0x000000, width: 6, join: 'round' },
 					}}
 				/>
-			{/if}
-		</Container>
+			{/each}
+		{:else}
+			<Container
+				x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
+				y={context.stateLayoutDerived.mainLayoutStandard().height - 270}
+				scale={0.8}
+			>
+				<LabelWin stacked />
+			</Container>
+
+			<Container
+				x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5}
+				y={context.stateLayoutDerived.mainLayoutStandard().height - 150}
+				scale={0.8}
+			>
+				<UiLabel tiled label={betLabel} value={numberToCurrencyString(stateBet.betAmount)} stacked />
+				{#if costMultiplier > 1}
+					<Text
+						anchor={{ x: 0.5, y: 0 }}
+						y={114}
+						text={`${i18nDerived.realCost()}: ${numberToCurrencyString(stateBet.betAmount * costMultiplier)}`}
+						style={{
+							fontFamily: 'Inter',
+							fontWeight: '700',
+							fontSize: 26,
+							letterSpacing: 1,
+							fill: UI_THEME.gold,
+						}}
+					/>
+				{/if}
+			</Container>
+
+		{/if}
 
 		<Container
 			x={context.stateLayoutDerived.mainLayoutStandard().width * 0.5 + 360}

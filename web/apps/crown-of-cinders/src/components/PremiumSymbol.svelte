@@ -81,6 +81,9 @@
 
 	let time = Math.random() * 5000;
 	let modeTime = 0;
+	let winMix = 0;
+	let flashed = false;
+	let flashTime = 10000;
 	let lastMode = props.mode;
 	const blinkEvery = 4000 + Math.random() * 3000;
 	const home = Object.fromEntries(Object.entries(layers).map(([key, item]) => [key, { x: item.x, y: item.y }]));
@@ -98,39 +101,55 @@
 			root.scale.set((props.size / BOX) * props.scale);
 			root.alpha = props.alpha;
 
-			const win = props.mode === 'win';
-			const landing = props.mode === 'land' ? Math.max(0, 1 - modeTime / 400) : 0;
+			// Nothing switches from one frame to the next: the win move eases in and out, and the landing
+			// flash runs on its own clock so it fades fully even after the land bounce has ended.
+			const winning = props.mode === 'win';
+			winMix = Math.max(0, Math.min(1, winMix + (winning ? delta / 140 : -delta / 280)));
+			const win = winMix * winMix * (3 - 2 * winMix);
+			if (props.mode === 'land' && !flashed) {
+				flashed = true;
+				flashTime = 0;
+			}
+			if (props.mode !== 'land') flashed = false;
+			flashTime += delta;
+			const flash = Math.max(0, 1 - flashTime / 450);
+			const landing = flash * flash;
+			const mix = (rest: number, won: number) => rest + (won - rest) * win;
 			const swing = (period: number) => Math.sin((time / period) * Math.PI * 2);
 			let flameBoost = 1;
 
 			if (props.name === 'H1') {
-				const blink = time % blinkEvery < 500 ? 0.75 + 0.25 * Math.abs(swing(250)) : 1;
+				// a slow dip in the eye glow now and then, with no hard edge at either end
+				const blinkAt = (time % blinkEvery) / 600;
+				const blink = blinkAt < 1 ? 1 - 0.3 * Math.sin(blinkAt * Math.PI) ** 2 : 1;
 				layers.h1_eyes.alpha = blink;
-				layers.h1_flare.alpha = win ? 1 : landing * 0.8;
-				layers.h1_jaw.y = home.h1_jaw.y + (win ? 0.045 * BOX : 0);
-				layers.h1_mouth.y = home.h1_mouth.y + (win ? 0.02 * BOX : 0);
-				root.x = win && modeTime < 400 ? (Math.floor(modeTime / 30) % 2 ? 1 : -1) * 0.01 * props.size : 0;
-				flameBoost = win ? 1.7 : 1;
+				layers.h1_flare.alpha = Math.max(win, landing * 0.8);
+				layers.h1_jaw.y = home.h1_jaw.y + mix(0, 0.045 * BOX);
+				layers.h1_mouth.y = home.h1_mouth.y + mix(0, 0.02 * BOX);
+				// a short shake that dies away as the win pulse starts
+				const shake = winning ? Math.max(0, 1 - modeTime / 420) : 0;
+				root.x = Math.sin(modeTime / 14) * 0.012 * props.size * shake;
+				flameBoost = mix(1, 1.7);
 			} else if (props.name === 'S') {
 				layers.s_back.rotation = (time / 20000) * Math.PI * 2;
 				layers.s_back.scale.set((1.03 + 0.03 * swing(2400)) * (BOX / layers.s_back.texture.width));
-				layers.s_hot.alpha = win ? 1 : Math.max(landing, 0.175 + 0.175 * swing(1800));
-				layers.s_crown.rotation = win ? radians(6) * swing(600) : 0;
-				flameBoost = win ? 1.3 : 1;
+				layers.s_hot.alpha = Math.max(win, landing, 0.175 + 0.175 * swing(1800));
+				layers.s_crown.rotation = radians(6) * swing(600) * win;
+				flameBoost = mix(1, 1.3);
 			} else if (props.name === 'W') {
-				const grow = win ? 1 + 0.22 * Math.min(1, modeTime / 200) : 1;
+				const grow = mix(1, 1.22);
 				const unit = BOX / layers.w_text.texture.width;
 				layers.w_text.scale.set(grow * unit);
 				layers.w_hot.scale.set(grow * unit);
-				layers.w_hot.alpha = win ? 0.8 : Math.max(landing, 0.15 + 0.15 * swing(2000));
-				flameBoost = win ? 1.5 : 1;
+				layers.w_hot.alpha = Math.max(0.8 * win, landing, 0.15 + 0.15 * swing(2000));
+				flameBoost = mix(1, 1.5);
 			} else if (props.name === 'P') {
-				// wings start folded on landing and snap open; a slow flap while idle; fast beats on a win
-				const fold = landing * landing * 28;
-				const beat = win ? 2 + 16 * swing(440) : 6 * swing(1600);
+				// wings start folded on landing and open; a slow flap while idle; fast beats on a win
+				const fold = landing * 28;
+				const beat = mix(6 * swing(1600), 2 + 16 * swing(440));
 				layers.p_wing_r.rotation = radians(beat - fold);
 				layers.p_wing_l.rotation = radians(-beat + fold);
-				layers.p_tail.rotation = radians(win ? 5 : 4 * swing(2200));
+				layers.p_tail.rotation = radians(mix(4 * swing(2200), 5));
 				layers.p_body.y = home.p_body.y - Math.max(0, swing(1600)) * 0.01 * BOX;
 			}
 
