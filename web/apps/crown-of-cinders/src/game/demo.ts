@@ -68,7 +68,9 @@ const handler = async (url: string, variables: any) => {
 		balance -= cost;
 
 		const pool = await loadPool(COST[mode] ? mode : 'BASE');
-		const index = cursor[mode] ?? Math.floor(Math.random() * pool.length);
+		// tests can pick the first round: globalThis.__DEMO_START__ = { BASE: 12 }
+		const start = (globalThis as { __DEMO_START__?: Record<string, number> }).__DEMO_START__?.[mode];
+		const index = cursor[mode] ?? start ?? Math.floor(Math.random() * pool.length);
 		cursor[mode] = (index + 1) % pool.length;
 		const book = pool[index];
 		pendingPayout = Math.round((book.p / 100) * amount);

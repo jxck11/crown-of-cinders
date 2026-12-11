@@ -64,7 +64,7 @@
 		<MainContainer>
 			<BoardFrame layer="back" />
 			<Embers layer="tile" />
-			<Anticipations />
+			<Anticipations layer="back" />
 		</MainContainer>
 
 		<MainContainer>
@@ -76,6 +76,7 @@
 		</MainContainer>
 
 		<MainContainer>
+			<Anticipations layer="front" />
 			<BoardFrame layer="front" />
 			<Embers layer="label" />
 			<TumbleWinAmount />
