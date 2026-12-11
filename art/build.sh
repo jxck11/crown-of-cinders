@@ -15,3 +15,5 @@ node render.mjs build/extras build/extras_png 1
 node render.mjs build/king build/king_png 1
 node render.mjs build/premium build/premium_png 0.5
 python3 pack.py build "${1:-../web/apps/crown-of-cinders/static}"
+node render.mjs studio build/studio_png 2
+python3 studio_logo.py build/studio_png "${1:-../web/apps/crown-of-cinders/static}"
