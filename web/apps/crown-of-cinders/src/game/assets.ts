@@ -1,0 +1,39 @@
+// Every asset here is original work generated in code (see /art and /audio in the repo).
+export default {
+	studioLogo: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/studio_logo.webp', import.meta.url).href,
+		preload: true,
+	},
+	studioLockup: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/studio_lockup.webp', import.meta.url).href,
+		preload: true,
+	},
+	bgBase: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/bg_base.webp', import.meta.url).href,
+		preload: true,
+	},
+	bgFeature: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/bg_feature.webp', import.meta.url).href,
+	},
+	frameBg: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/frame_bg.webp', import.meta.url).href,
+	},
+	frameEdge: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/frame_edge.webp', import.meta.url).href,
+	},
+	game: {
+		type: 'sprites',
+		src: new URL('../../assets/sprites/game.json', import.meta.url).href,
+	},
+	sound: {
+		type: 'audio',
+		src: new URL('../../assets/audio/sounds.json', import.meta.url).href,
+		preload: true,
+	},
+} as const;

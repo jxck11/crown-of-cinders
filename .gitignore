@@ -1,0 +1,12 @@
+node_modules
+__pycache__
+*.pyc
+.DS_Store
+# generated
+math/crown_of_cinders/library
+math/crown_of_cinders/tools/fastsim/target
+art/svg
+art/png
+art/scene
+art/scene_png
+art/*.png

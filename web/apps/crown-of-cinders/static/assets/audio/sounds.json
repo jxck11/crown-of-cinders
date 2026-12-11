@@ -1,0 +1,149 @@
+{
+ "src": [
+  "./assets/audio/sounds.ogg",
+  "./assets/audio/sounds.m4a",
+  "./assets/audio/sounds.mp3"
+ ],
+ "sprite": {
+  "bgm_main": [
+   0.0,
+   45714.286,
+   true
+  ],
+  "bgm_feature": [
+   47000.0,
+   30476.19,
+   true
+  ],
+  "bgm_bigwin": [
+   79000.0,
+   7272.721,
+   true
+  ],
+  "sfx_countup": [
+   88000.0,
+   1000.0,
+   true
+  ],
+  "sfx_anticipation": [
+   90000.0,
+   2000.0,
+   true
+  ],
+  "sfx_btn": [
+   93000.0,
+   50.0
+  ],
+  "sfx_spin": [
+   95000.0,
+   400.0
+  ],
+  "sfx_reel_stop": [
+   97000.0,
+   140.0
+  ],
+  "sfx_scatter_land": [
+   99000.0,
+   1699.977
+  ],
+  "sfx_wild_land": [
+   102000.0,
+   1499.955
+  ],
+  "sfx_win": [
+   105000.0,
+   1199.977
+  ],
+  "sfx_explode": [
+   108000.0,
+   450.0
+  ],
+  "sfx_ember": [
+   110000.0,
+   300.0
+  ],
+  "sfx_phoenix": [
+   112000.0,
+   3199.955
+  ],
+  "sfx_trigger": [
+   117000.0,
+   3399.955
+  ],
+  "sfx_retrigger": [
+   122000.0,
+   1899.977
+  ],
+  "sfx_transition": [
+   125000.0,
+   1799.977
+  ],
+  "sfx_bigwin_start": [
+   128000.0,
+   2899.977
+  ],
+  "sfx_win_end": [
+   132000.0,
+   2499.977
+  ]
+ },
+ "config": {
+  "bgm_main": {
+   "volume": 1
+  },
+  "bgm_feature": {
+   "volume": 1
+  },
+  "bgm_bigwin": {
+   "volume": 1
+  },
+  "sfx_countup": {
+   "volume": 1
+  },
+  "sfx_anticipation": {
+   "volume": 1
+  },
+  "sfx_btn": {
+   "volume": 1
+  },
+  "sfx_spin": {
+   "volume": 1
+  },
+  "sfx_reel_stop": {
+   "volume": 1
+  },
+  "sfx_scatter_land": {
+   "volume": 1
+  },
+  "sfx_wild_land": {
+   "volume": 1
+  },
+  "sfx_win": {
+   "volume": 1
+  },
+  "sfx_explode": {
+   "volume": 1
+  },
+  "sfx_ember": {
+   "volume": 1
+  },
+  "sfx_phoenix": {
+   "volume": 1
+  },
+  "sfx_trigger": {
+   "volume": 1
+  },
+  "sfx_retrigger": {
+   "volume": 1
+  },
+  "sfx_transition": {
+   "volume": 1
+  },
+  "sfx_bigwin_start": {
+   "volume": 1
+  },
+  "sfx_win_end": {
+   "volume": 1
+  }
+ }
+}

@@ -1,0 +1,272 @@
+import _ from 'lodash';
+
+import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
+import { stateBet, stateBetDerived } from 'state-shared';
+import { waitForTimeout } from 'utils-shared/wait';
+
+import { eventEmitter } from './eventEmitter';
+import { playBookEvent, getWinTier } from './utils';
+import { winLevelMap, type WinLevel } from './winLevelMap';
+import { stateGame, stateGameDerived } from './stateGame.svelte';
+import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
+import type { Position } from './types';
+
+const wait = (time: number) => waitForTimeout(time / stateBetDerived.timeScale());
+
+const uniquePositions = (positions: Position[]) =>
+	_.uniqBy(positions, (position) => `${position.reel}_${position.row}`);
+
+const animateSymbols = async ({ positions }: { positions: Position[] }) => {
+	eventEmitter.broadcast({ type: 'boardShow' });
+	await eventEmitter.broadcastAsync({
+		type: 'boardWithAnimateSymbols',
+		symbolPositions: uniquePositions(positions),
+	});
+};
+
+const musicForGameType = () =>
+	eventEmitter.broadcast({
+		type: 'soundMusic',
+		name: stateGame.gameType === 'freegame' ? 'bgm_feature' : 'bgm_main',
+	});
+
+// Shows a win. Big wins (by multiplier of the base bet) get a banner, other wins a quick count up.
+const presentWin = async ({ amount, duration }: { amount: number; duration: number }) => {
+	const tier = getWinTier(amount);
+	eventEmitter.broadcast({ type: 'winShow' });
+	if (tier) {
+		await eventEmitter.broadcastAsync({ type: 'uiHide' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bigwin_start' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bigwin' });
+		eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_countup' });
+	}
+	await eventEmitter.broadcastAsync({
+		type: 'winUpdate',
+		amount,
+		tier,
+		duration: tier ? tier.duration : duration,
+	});
+	if (tier) {
+		eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_countup' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win_end' });
+		musicForGameType();
+		eventEmitter.broadcastAsync({ type: 'uiShow' });
+	}
+	eventEmitter.broadcast({ type: 'winHide' });
+};
+
+export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
+	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
+		if (isBonusGame) {
+			eventEmitter.broadcast({ type: 'stopButtonEnable' });
+			recordBookEvent({ bookEvent });
+		}
+
+		stateGame.gameType = bookEvent.gameType;
+		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
+	},
+	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win', forcePlay: true });
+		eventEmitter.broadcast({ type: 'winPopShow', amount: bookEvent.totalWin });
+		await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
+	},
+	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
+		if (bookEvent.amount > 0) {
+			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
+			eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: bookEvent.amount });
+		}
+	},
+	updateEmbers: async (bookEvent: BookEventOfType<'updateEmbers'>) => {
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ember', forcePlay: true });
+		stateGameDerived.setEmbers(bookEvent.embers);
+		await wait(260);
+	},
+	igniteEmbers: async (bookEvent: BookEventOfType<'igniteEmbers'>) => {
+		if (bookEvent.embers.length > 0) {
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ember', forcePlay: true });
+		}
+		stateGameDerived.setEmbers(bookEvent.embers);
+	},
+	coolEmbers: async () => {
+		stateGameDerived.clearEmbers();
+	},
+	phoenixRise: async (bookEvent: BookEventOfType<'phoenixRise'>) => {
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_phoenix', forcePlay: true });
+		eventEmitter.broadcast({ type: 'phoenixFlash', positions: bookEvent.positions });
+		await Promise.all([animateSymbols({ positions: bookEvent.positions }), wait(450)]);
+		stateGameDerived.setEmberGrid(bookEvent.embers);
+		await wait(450);
+	},
+	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
+		eventEmitter.broadcast({ type: 'boardHide' });
+		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
+		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_explode', forcePlay: true });
+		await eventEmitter.broadcastAsync({
+			type: 'tumbleBoardExplode',
+			explodingPositions: bookEvent.explodingSymbols,
+		});
+		eventEmitter.broadcast({ type: 'tumbleBoardRemoveExploded' });
+		await eventEmitter.broadcastAsync({ type: 'tumbleBoardSlideDown' });
+		eventEmitter.broadcast({
+			type: 'boardSettle',
+			board: stateGameDerived
+				.tumbleBoardCombined()
+				.map((tumbleReel) => tumbleReel.map((tumbleSymbol) => tumbleSymbol.rawSymbol)),
+		});
+		eventEmitter.broadcast({ type: 'tumbleBoardReset' });
+		eventEmitter.broadcast({ type: 'tumbleBoardHide' });
+		eventEmitter.broadcast({ type: 'boardShow' });
+	},
+	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
+		// inside free spins the banner is kept for the feature total
+		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
+		if (stateGame.gameType === 'freegame') {
+			await wait(Math.min(winLevelData.presentDuration, 600));
+			return;
+		}
+		await presentWin({ amount: bookEvent.amount, duration: winLevelData.presentDuration });
+	},
+	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
+		stateBet.winBookEventAmount = bookEvent.amount;
+	},
+	wincap: async () => {
+		// the max win is shown by the win banner at the end of the round
+	},
+	freeSpinTrigger: async (
+		bookEvent: BookEventOfType<'freeSpinTrigger'>,
+		{ bookEvents }: BookEventContext,
+	) => {
+		const featureStart = bookEvents.find(
+			(event): event is BookEventOfType<'featureStart'> =>
+				event.type === 'featureStart' && event.index > bookEvent.index,
+		);
+
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_trigger' });
+		await animateSymbols({ positions: bookEvent.positions });
+		await eventEmitter.broadcastAsync({ type: 'uiHide' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_transition' });
+		await eventEmitter.broadcastAsync({ type: 'transition' });
+		stateGame.gameType = 'freegame';
+		stateGame.feature = featureStart?.feature ?? 'rebirth';
+		stateGameDerived.clearEmbers();
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_feature' });
+		eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
+		await eventEmitter.broadcastAsync({
+			type: 'freeSpinIntroUpdate',
+			totalFreeSpins: bookEvent.totalFs,
+			feature: stateGame.feature,
+		});
+		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
+		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+		eventEmitter.broadcast({
+			type: 'freeSpinCounterUpdate',
+			current: 0,
+			total: bookEvent.totalFs,
+		});
+		await eventEmitter.broadcastAsync({ type: 'uiShow' });
+		await eventEmitter.broadcastAsync({ type: 'drawerButtonShow' });
+		eventEmitter.broadcast({ type: 'drawerFold' });
+	},
+	featureStart: async (bookEvent: BookEventOfType<'featureStart'>) => {
+		stateGame.feature = bookEvent.feature;
+		if (bookEvent.embers.length > 0) {
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ember', forcePlay: true });
+			stateGameDerived.setEmbers(bookEvent.embers);
+			await wait(500);
+		}
+	},
+	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_retrigger' });
+		await animateSymbols({ positions: bookEvent.positions });
+		await eventEmitter.broadcastAsync({ type: 'freeSpinRetriggerShow', total: bookEvent.totalFs });
+		eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', total: bookEvent.totalFs });
+	},
+	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
+		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+		eventEmitter.broadcast({
+			type: 'freeSpinCounterUpdate',
+			current: bookEvent.amount + 1,
+			total: bookEvent.total,
+		});
+	},
+	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		const tier = getWinTier(bookEvent.amount);
+		if (tier) {
+			await presentWin({ amount: bookEvent.amount, duration: tier.duration });
+		}
+		await eventEmitter.broadcastAsync({ type: 'uiHide' });
+		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win_end' });
+		await eventEmitter.broadcastAsync({
+			type: 'freeSpinOutroCountUp',
+			amount: bookEvent.amount,
+			skipCountUp: !!tier,
+		});
+		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
+		eventEmitter.broadcast({ type: 'freeSpinCounterHide' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_transition' });
+		await eventEmitter.broadcastAsync({ type: 'transition' });
+		stateGame.gameType = 'basegame';
+		stateGame.feature = null;
+		stateGameDerived.clearEmbers();
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_main' });
+		await eventEmitter.broadcastAsync({ type: 'uiShow' });
+		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
+		eventEmitter.broadcast({ type: 'drawerButtonHide' });
+	},
+	finalWin: async () => {
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+	},
+	// front end only: rebuilds the feature state when a round is resumed
+	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
+		const { bookEvents } = bookEvent;
+
+		function findLastBookEvent<T>(type: T) {
+			return _.findLast(bookEvents, (event) => event.type === type) as
+				| BookEventOfType<T>
+				| undefined;
+		}
+
+		const lastFreeSpinTriggerEvent = findLastBookEvent('freeSpinTrigger' as const);
+		const lastFreeSpinRetriggerEvent = findLastBookEvent('freeSpinRetrigger' as const);
+		const lastUpdateFreeSpinEvent = findLastBookEvent('updateFreeSpin' as const);
+		const lastSetTotalWinEvent = findLastBookEvent('setTotalWin' as const);
+		const featureStartEvent = findLastBookEvent('featureStart' as const);
+
+		if (lastFreeSpinTriggerEvent) {
+			stateGame.gameType = 'freegame';
+			stateGame.feature = featureStartEvent?.feature ?? 'rebirth';
+			eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_feature' });
+			eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+			eventEmitter.broadcast({
+				type: 'freeSpinCounterUpdate',
+				current: 0,
+				total: (lastFreeSpinRetriggerEvent ?? lastFreeSpinTriggerEvent).totalFs,
+			});
+			eventEmitter.broadcast({ type: 'drawerButtonShow' });
+			eventEmitter.broadcast({ type: 'drawerFold' });
+		}
+
+		// replay the ember changes without animation
+		stateGameDerived.clearEmbers();
+		bookEvents.forEach((event) => {
+			if (event.type === 'coolEmbers') stateGameDerived.clearEmbers();
+			if (event.type === 'phoenixRise') stateGameDerived.setEmberGrid(event.embers);
+			if (
+				event.type === 'featureStart' ||
+				event.type === 'igniteEmbers' ||
+				event.type === 'updateEmbers'
+			) {
+				stateGameDerived.setEmbers(event.embers);
+			}
+		});
+
+		if (lastUpdateFreeSpinEvent) playBookEvent(lastUpdateFreeSpinEvent, { bookEvents });
+		if (lastSetTotalWinEvent) playBookEvent(lastSetTotalWinEvent, { bookEvents });
+	},
+};
