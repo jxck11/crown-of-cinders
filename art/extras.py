@@ -116,6 +116,76 @@ def plaque():
     out("logo_plaque", b, W, H, defs=LOGO_DEFS)
 
 
+def feature_panel():
+    """The framed page shown when a bonus starts: a burned gateway of obsidian and gold, no wording (the game writes the text)."""
+    W, H = 1200, 900
+    R = random.Random(12)
+    d = "".join([
+        lin("fpIn", [(0, "#2A0F1A"), (.45, "#150A12"), (1, "#070408")]),
+        lin("fpPil", [(0, "#0B0810"), (.28, "#3E3549"), (.5, "#5E546E"), (.7, "#2A2233"), (1, "#08060B")], 0, 0, 1, 0),
+        lin("fpSlab", [(0, "#6A5F7C"), (.25, "#352C42"), (1, "#0D0912")]),
+        lin("fpBase", [(0, "#3A3046"), (.3, "#1D1626"), (1, "#060408")]),
+        rad("fpLight", [(0, PALE, .55), (.3, AMBER, .3), (.7, PINK, .1), (1, PINK, 0)], .5, 0, .9),
+        rad("fpVig", [(.55, "#000", 0), (1, "#000", .75)], .5, .45, .75),
+        '<filter id="fpSh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".8"/></filter>',
+        '<filter id="fpTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03 .07" numOctaves="4" seed="6"/>'
+        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.7 0 0 0 -.6"/></filter>',
+        '<clipPath id="fpClip"><rect x="150" y="150" width="900" height="600"/></clipPath>',
+    ])
+    rim = lambda x, y, w, h, sw=6: (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" stroke="{GOLD_INK}" stroke-width="{sw + 5}"/>'
+                                    f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" stroke="url(#goldD)" stroke-width="{sw}"/>')
+    b = f'<ellipse cx="{W / 2}" cy="460" rx="640" ry="460" fill="url(#halo)" opacity=".55"/>'
+    # the opening: dark, lit from above, with drifting embers
+    b += f'<rect x="150" y="150" width="900" height="600" fill="url(#fpIn)"/><g clip-path="url(#fpClip)">'
+    b += f'<ellipse cx="{W / 2}" cy="150" rx="560" ry="460" fill="url(#fpLight)"/>'
+    for a0, a1, op in ((-62, -44, .10), (-34, -18, .14), (-8, 8, .18), (18, 34, .14), (44, 62, .10)):
+        p0, p1 = math.radians(90 + a0), math.radians(90 + a1)
+        b += f'<polygon points="{P([(W / 2 - 30, 130), (W / 2 + 30, 130), (W / 2 + 900 * math.cos(p1), 130 + 900 * math.sin(p1)), (W / 2 + 900 * math.cos(p0), 130 + 900 * math.sin(p0))])}" fill="{PALE}" opacity="{op}" filter="url(#blur10)"/>'
+    for i in range(70):
+        x, y, r = R.uniform(160, 1040), 750 - abs(R.gauss(0, 260)), R.uniform(1.5, 4.5)
+        b += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="{R.choice([AMBER, ORANGE, PINK, PALE])}" opacity="{R.uniform(.25, .8):.2f}"/>'
+    b += f'<rect x="150" y="150" width="900" height="600" fill="url(#fpVig)"/></g>'
+    b += rim(150, 150, 900, 600)
+    # pillars
+    for sx in (-1, 1):
+        x = W / 2 + sx * 500 - 50
+        g = f'<g filter="url(#fpSh)"><rect x="{x}" y="128" width="100" height="640" fill="url(#fpPil)" stroke="#000" stroke-width="5"/>'
+        for fx in (22, 40, 60, 78):
+            g += f'<rect x="{x + fx - 2}" y="190" width="4" height="516" fill="#000" opacity=".45"/><rect x="{x + fx + 3}" y="190" width="2" height="516" fill="#fff" opacity=".06"/>'
+        for y in (128, 700):
+            g += f'<rect x="{x - 14}" y="{y}" width="128" height="68" fill="url(#fpSlab)" stroke="#000" stroke-width="5"/>'
+            g += f'<rect x="{x - 14}" y="{y}" width="128" height="9" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="2"/><rect x="{x - 14}" y="{y + 59}" width="128" height="9" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="2"/>'
+            g += f'<polygon points="{x + 50},{y + 16} {x + 68},{y + 34} {x + 50},{y + 52} {x + 32},{y + 34}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5"/><polygon points="{x + 50},{y + 25} {x + 59},{y + 34} {x + 50},{y + 43} {x + 41},{y + 34}" fill="url(#emberGem)"/>'
+        g += '</g>'
+        cr = [f"M{x + 30},{250} l18,40 l-22,46 l26,50 l-14,40", f"M{x + 76},{470} l-20,36 l16,44 l-24,52"]
+        b += g + cracks(cr, 4)
+    # lintel with the crown, and the base slab
+    b += f'<g filter="url(#fpSh)"><polygon points="{P([(40, 150), (60, 76), (W / 2 - 150, 70), (W / 2, 44), (W / 2 + 150, 70), (W - 60, 76), (W - 40, 150)])}" fill="url(#fpSlab)" stroke="#000" stroke-width="6" stroke-linejoin="round"/>'
+    b += f'<polyline points="{P([(60, 76), (W / 2 - 150, 70), (W / 2, 44), (W / 2 + 150, 70), (W - 60, 76)])}" fill="none" stroke="#B8AFCC" stroke-opacity=".6" stroke-width="2.5"/>'
+    b += f'<rect x="40" y="138" width="{W - 80}" height="14" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="3"/>'
+    b += f'<polygon points="{P([(30, 760), (W - 30, 760), (W - 10, 850), (10, 850)])}" fill="url(#fpBase)" stroke="#000" stroke-width="6" stroke-linejoin="round"/>'
+    b += f'<rect x="30" y="752" width="{W - 60}" height="14" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="3"/>'
+    for x in range(120, W - 60, 152):
+        b += f'<line x1="{x + R.uniform(-20, 20)}" y1="768" x2="{x + R.uniform(-30, 30)}" y2="848" stroke="#000" stroke-opacity=".6" stroke-width="4"/>'
+    b += '</g>'
+    b += f'<g clip-path="url(#fpAll)"><rect width="{W}" height="{H}" filter="url(#fpTex)" opacity=".5"/></g>'
+    b += cracks([jag_x(R, 120, 800, 380, 812), jag_x(R, 700, 822, 1040, 800), jag_x(R, 230, 104, 420, 112), jag_x(R, 800, 110, 960, 100)], 3.5)
+    for x in (300, 900):
+        b += f'<g transform="translate({x},108)"><polygon points="0,-16 16,0 0,16 -16,0" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5"/><polygon points="0,-7 7,0 0,7 -7,0" fill="url(#emberGem)"/></g>'
+    b += mini_crown(W / 2, 76, .30)
+    # fire at the foot of each pillar
+    for x in (100, W - 100):
+        b += flames(x, 790, 46, 150, seed=int(x), licks=3)
+        b += f'<path d="M{x - 62},786 H{x + 62} L{x + 44},826 H{x - 44} Z" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round"/>'
+    d += f'<clipPath id="fpAll"><path d="M40,150 L60,76 L{W / 2 - 150},70 L{W / 2},44 L{W / 2 + 150},70 L{W - 60},76 L{W - 40},150 Z M36,128 h128 v640 h-128 Z M{W - 164},128 h128 v640 h-128 Z M30,760 H{W - 30} L{W - 10},850 H10 Z"/></clipPath>'
+    out("feature_panel", b, W, H, defs=LOGO_DEFS + d)
+
+
+def jag_x(R, x0, y0, x1, y1, n=7, amp=9):
+    pts = [(lerp(x0, x1, i / n), lerp(y0, y1, i / n) + (R.uniform(-amp, amp) if 0 < i < n else 0)) for i in range(n + 1)]
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
 # =============================================================================================
 # UI
 # =============================================================================================
@@ -484,5 +554,5 @@ if __name__ == "__main__":
     intro()
     loading()
     anticipation()
-    phoenix_big(); logo(); plaque(); win_plates(); buy_cards(); panels(); effects()
+    phoenix_big(); logo(); plaque(); feature_panel(); win_plates(); buy_cards(); panels(); effects()
     print("extras written")

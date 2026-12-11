@@ -127,7 +127,7 @@ for n in ('frame_bg', 'frame_edge', 'frame_glow'):
 load(f"{B}/extras_png/logo.png").save(os.path.join(SPR, "logo.webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo_wide.png").save(os.path.join(SPR, "logo_wide.webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo_plaque.png").save(os.path.join(SPR, "logo_plaque.webp"), quality=92, alpha_quality=96, method=6)
-for n in ("load_track", "load_fill"):
+for n in ("load_track", "load_fill", "feature_panel"):
     load(f"{B}/extras_png/{n}.png").save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
 # loading background: the base scene, blurred and darkened, small because it is loaded first
 from PIL import ImageFilter, ImageEnhance
