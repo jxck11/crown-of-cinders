@@ -97,12 +97,33 @@
 	});
 
 	let time = 0;
+	let featureMix = 0;
 	let pose: { keys: Keys; elapsed: number; length: number; hold: boolean; fade: number } | null = null;
+
+	// What the last pose added on top of the standing loop. When a pose is replaced or ends away from
+	// rest, this is carried over and eased out, so the puppet never jumps from one frame to the next.
+	let offsets: Record<string, number> = {};
+	let carry: { offsets: Record<string, number>; left: number } | null = null;
+	const CARRY_MS = 260;
+	const RELEASE_MS = 650;
+	const smooth = (amount: number) => amount * amount * (3 - 2 * amount);
+	const handOver = () => {
+		const next: Record<string, number> = { ...offsets };
+		if (carry) {
+			const weight = smooth(carry.left);
+			Object.entries(carry.offsets).forEach(([channel, offset]) => {
+				next[channel] = (next[channel] ?? 0) + offset * weight;
+			});
+		}
+		carry = Object.values(next).some((offset) => Math.abs(offset) > 0.001) ? { offsets: next, left: 1 } : null;
+		offsets = {};
+	};
 
 	const play = (name: string, hold = false) => {
 		const keys = POSES[name]?.keys;
 		if (!keys) return;
 		const length = Math.max(...Object.values(keys).map((track) => track[track.length - 1][0]));
+		handOver();
 		pose = { keys, elapsed: 0, length, hold, fade: 1 };
 	};
 
@@ -133,26 +154,54 @@
 			const delta = Math.min(ticker.deltaMS, 50);
 			time += delta;
 
+			// the free spins stance (wings out, eyes lit) eases in and out instead of switching
 			const feature = context.stateGame.gameType === 'freegame';
-			const standing = feature ? POSES.free_spins : POSES.idle;
-			const value: Channels = { ...REST, ...(feature ? standing.rest : {}) };
-			Object.entries(standing.loop ?? {}).forEach(([channel, [amount, period]]) => {
-				value[channel] += amount * Math.sin((time / period) * Math.PI * 2);
+			featureMix = Math.max(0, Math.min(1, featureMix + ((feature ? 1 : -1) * delta) / 600));
+			const mix = smooth(featureMix);
+			const value: Channels = { ...REST };
+			Object.entries(POSES.free_spins.rest ?? {}).forEach(([channel, rest]) => {
+				value[channel] += ((rest as number) - REST[channel]) * mix;
+			});
+			(
+				[
+					[POSES.idle, 1 - mix],
+					[POSES.free_spins, mix],
+				] as const
+			).forEach(([standing, weight]) => {
+				if (weight <= 0) return;
+				Object.entries(standing.loop ?? {}).forEach(([channel, [amount, period]]) => {
+					value[channel] += amount * Math.sin((time / period) * Math.PI * 2) * weight;
+				});
 			});
 
 			// a reel still turning with a bonus in reach: lean in and hold until it stops
 			const anticipating = context.stateGame.board.some((reel) => reel.reelState.anticipating);
 			if (anticipating && !pose?.hold) play('near_miss', true);
 
+			if (carry) {
+				carry.left = Math.max(0, carry.left - delta / CARRY_MS);
+				const weight = smooth(carry.left);
+				Object.entries(carry.offsets).forEach(([channel, offset]) => {
+					value[channel] += offset * weight;
+				});
+				if (carry.left <= 0) carry = null;
+			}
+
 			if (pose) {
-				if (pose.hold && !anticipating) pose.fade = Math.max(0, pose.fade - delta / 500);
+				if (pose.hold && !anticipating) pose.fade = Math.max(0, pose.fade - delta / RELEASE_MS);
 				else pose.elapsed += delta;
 				const current = pose;
+				const weight = smooth(current.fade);
+				offsets = {};
 				Object.entries(current.keys).forEach(([channel, track]) => {
-					value[channel] += (sample(track, current.elapsed) - REST[channel]) * current.fade;
+					offsets[channel] = (sample(track, current.elapsed) - REST[channel]) * weight;
+					value[channel] += offsets[channel];
 				});
 				const finished = current.hold ? current.fade <= 0 : current.elapsed >= current.length;
-				if (finished) pose = null;
+				if (finished) {
+					handOver();
+					pose = null;
+				}
 			}
 
 			const clamp = (alpha: number) => Math.max(0, Math.min(1, alpha));
