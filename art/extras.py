@@ -312,6 +312,58 @@ def effects():
         defs=lin("ry", [(0, PALE, 0), (.6, AMBER, .35), (1, PALE, .7)], 0, 0, 0, 1))
 
 
+def anticipation():
+    """Highlight for a reel that is still spinning with a bonus in reach. One column is 100x500 units; the art is 120x520
+    (10 units of glow on every side) and is rendered at 2x."""
+    VW, VH = 120, 520
+    x, y, w, h, r = 10, 10, 100, 500, 11
+    d = "".join([
+        lin("anFill", [(0, PINK, 0), (.35, PINK, .10), (.75, ORANGE, .26), (1, AMBER, .50)]),
+        lin("anEdge", [(0, PINK), (.45, ORANGE), (.8, YELLOW), (1, WHITEHOT)]),
+        lin("anStreak", [(0, PALE, 0), (.6, AMBER, .55), (1, WHITEHOT, .95)]),
+        rad("anPool", [(0, WHITEHOT, .95), (.3, YELLOW, .7), (.65, ORANGE, .3), (1, PINK, 0)]),
+        '<filter id="an2" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>'
+        '<filter id="an5" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>',
+        f'<clipPath id="anClip"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/></clipPath>',
+    ])
+    rect = f'x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"'
+    # ---- frame: drawn with normal blending, over the reel and under the symbols ----
+    f = f'<rect {rect} fill="none" stroke="{ORANGE}" stroke-width="9" opacity=".85" filter="url(#an5)"/>'
+    f += f'<rect {rect} fill="url(#anFill)"/>'
+    f += f'<rect {rect} fill="none" stroke="#2A0D06" stroke-width="5.5"/>'
+    f += f'<rect {rect} fill="none" stroke="url(#anEdge)" stroke-width="3.2"/>'
+    f += f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" rx="{r - 3}" fill="none" stroke="{PALE}" stroke-opacity=".45" stroke-width=".8"/>'
+    # faint lines between the five cells, so the column still reads as a reel
+    for i in range(1, 5):
+        f += f'<line x1="{x + 14}" y1="{y + i * 100}" x2="{x + w - 14}" y2="{y + i * 100}" stroke="{AMBER}" stroke-opacity=".22" stroke-width="1"/>'
+    # corner studs and a crown marker at the top
+    for cx, cy in ((x + 3, y + 3), (x + w - 3, y + 3), (x + 3, y + h - 3), (x + w - 3, y + h - 3)):
+        f += f'<polygon points="{cx},{cy - 6} {cx + 6},{cy} {cx},{cy + 6} {cx - 6},{cy}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="1"/><polygon points="{cx},{cy - 2.6} {cx + 2.6},{cy} {cx},{cy + 2.6} {cx - 2.6},{cy}" fill="url(#emberGem)"/>'
+    f += (f'<g transform="translate({VW / 2},{y + 1})"><circle cx="0" cy="0" r="16" fill="url(#hot)" opacity=".7"/>'
+          f'<path d="M-13,6 L-16,-7 L-9,-1 L-5,-10 L0,-2 L5,-10 L9,-1 L16,-7 L13,6 Z" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="1.2" stroke-linejoin="round"/>'
+          f'<polygon points="0,0 3,3 0,6 -3,3" fill="url(#emberGem)"/></g>')
+    out("antic_frame", f, VW, VH, VW * 2, VH * 2, d)
+    # ---- heat: additive; pulse its alpha and stretch it a little in y ----
+    R = random.Random(12)
+    g = f'<g clip-path="url(#anClip)"><ellipse cx="{VW / 2}" cy="{y + h + 10}" rx="{w * .75}" ry="150" fill="url(#anPool)"/>'
+    st = ""
+    for i in range(13):
+        sx = x + 6 + (w - 12) * (i + R.uniform(.1, .9)) / 13
+        hh = R.uniform(.25, .95) * h
+        ww = R.uniform(1.2, 3.4)
+        st += f'<rect x="{sx - ww / 2:.1f}" y="{y + h - hh:.1f}" width="{ww:.1f}" height="{hh:.1f}" rx="{ww / 2:.1f}" fill="url(#anStreak)" opacity="{R.uniform(.35, .8):.2f}"/>'
+    g += f'<g filter="url(#an2)">{st}</g></g>'
+    g += f'<rect {rect} fill="none" stroke="{AMBER}" stroke-width="5" opacity=".7" filter="url(#an5)"/>'
+    out("antic_heat", g, VW, VH, VW * 2, VH * 2, d)
+    # ---- chevrons: an additive tile that repeats upward; scroll it up the column ----
+    c = ""
+    for k, (yy, op) in enumerate(((78, .75), (58, .45), (38, .22))):
+        c += f'<path d="M20,{yy} L50,{yy - 22} L80,{yy}" fill="none" stroke="{[PALE, AMBER, ORANGE][k]}" stroke-width="{7 - k * 1.5}" stroke-linecap="round" stroke-linejoin="round" opacity="{op}"/>'
+    c = f'<g filter="url(#an2)" opacity=".7">{c}</g>' + c
+    out("antic_chevron", c, 100, 100, 200, 200, d)
+
+
 if __name__ == "__main__":
+    anticipation()
     phoenix_big(); logo(); win_plates(); buy_cards(); panels(); effects()
     print("extras written")
