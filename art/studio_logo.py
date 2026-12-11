@@ -1,9 +1,9 @@
-"""Fits the 1000x Games publisher mark (art/studio/*.svg, from the logo work) into the two files the game loads.
+"""Fits the 1000x Games publisher mark (art/studio/*.svg, from the logo work) into the loading screen's file.
 The canvases keep the sizes the game already expects. usage: python studio_logo.py <png dir> <static dir>"""
 import os, sys
 from PIL import Image
 B, OUT = sys.argv[1], os.path.join(sys.argv[2], "assets", "sprites")
-for src, name, (w, h), pad in (("square", "studio_logo", (600, 428), 6), ("lockup", "studio_lockup", (600, 230), 6)):
+for src, name, (w, h), pad in (("square", "studio_logo", (600, 428), 6),):   # the corner lockup keeps its earlier art
     im = Image.open(f"{B}/{src}.png").convert("RGBA")
     im = im.crop(im.getbbox())
     k = min((w - 2 * pad) / im.width, (h - 2 * pad) / im.height)
