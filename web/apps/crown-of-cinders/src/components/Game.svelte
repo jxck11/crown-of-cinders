@@ -22,6 +22,7 @@
 	import Board from './Board.svelte';
 	import Embers from './Embers.svelte';
 	import Anticipations from './Anticipations.svelte';
+	import AshKing from './AshKing.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
 	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import WinPop from './WinPop.svelte';
@@ -60,6 +61,10 @@
 		<ResumeBet />
 		<!-- Sound starts after the first press, because browsers block audio before that. -->
 		<Sound />
+
+		<MainContainer>
+			<AshKing />
+		</MainContainer>
 
 		<MainContainer>
 			<BoardFrame layer="back" />

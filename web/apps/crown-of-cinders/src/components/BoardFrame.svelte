@@ -14,6 +14,11 @@
 			? FEATURE_NAMES[context.stateGame.feature]
 			: GAME_NAME,
 	);
+	// tablets show the title above the board; on upright phones the Ash King stands there instead
+	const showTitle = $derived(
+		!context.stateGameDerived.boardLayout().wide &&
+			context.stateLayoutDerived.layoutType() !== 'portrait',
+	);
 </script>
 
 <BoardContainer>
@@ -25,7 +30,11 @@
 		width={FRAME_SIZES.width}
 		height={FRAME_SIZES.height}
 	/>
-	{#if props.layer === 'front' && !context.stateGameDerived.boardLayout().wide}
+	{#if props.layer === 'front' && context.stateGameDerived.boardLayout().wide}
+		<!-- the game's name on a plaque that sits on the frame's top edge -->
+		<Sprite key="logoPlaque" anchor={0.5} x={BOARD_SIZES.width / 2} y={-37} width={330} height={88} />
+	{/if}
+	{#if props.layer === 'front' && showTitle}
 		<Text
 			text={title}
 			anchor={{ x: 0.5, y: 1 }}

@@ -391,9 +391,9 @@ def main(out_dir):
     raw = os.path.join(out_dir, 'sounds.raw')
     open(raw, 'wb').write(pcm)
     base = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', raw]
-    subprocess.run(base + ['-c:a', 'libvorbis', '-q:a', '4', os.path.join(out_dir, 'sounds.ogg')], check=True)
-    subprocess.run(base + ['-c:a', 'aac', '-b:a', '128k', os.path.join(out_dir, 'sounds.m4a')], check=True)
-    subprocess.run(base + ['-c:a', 'libmp3lame', '-b:a', '128k', os.path.join(out_dir, 'sounds.mp3')], check=True)
+    subprocess.run(base + ['-c:a', 'libvorbis', '-q:a', '6', os.path.join(out_dir, 'sounds.ogg')], check=True)
+    subprocess.run(base + ['-c:a', 'aac', '-b:a', '192k', os.path.join(out_dir, 'sounds.m4a')], check=True)
+    subprocess.run(base + ['-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(out_dir, 'sounds.mp3')], check=True)
     os.remove(raw)
     json.dump({'src': ['./assets/audio/sounds.ogg', './assets/audio/sounds.m4a', './assets/audio/sounds.mp3'], 'sprite': sprite, 'config': config},
               open(os.path.join(out_dir, 'sounds.json'), 'w'), indent=1)

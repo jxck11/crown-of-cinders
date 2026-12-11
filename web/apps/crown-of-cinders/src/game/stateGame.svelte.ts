@@ -111,6 +111,13 @@ const panelLayout = () => {
 			tumbleWin: { x: -170, y: BOARD_SIZES.height / 2 + 75, scale: 0.95 },
 		};
 	}
+	if (type === 'portrait') {
+		// the Ash King stands above the board, so the panels sit in the two top corners beside him
+		return {
+			counter: { x: 62, y: -128, scale: 0.6 },
+			tumbleWin: { x: 538, y: -128, scale: 0.6 },
+		};
+	}
 	// stacked layouts: above the title
 	return {
 		counter: { x: 100, y: -172, scale: 0.7 },

@@ -8,6 +8,7 @@
 
 	import { SYMBOL_SIZE, SYMBOL_SIZE_RATIO } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
+	import PremiumSymbol, { PREMIUM_NAMES, type PremiumName } from './PremiumSymbol.svelte';
 
 	type Props = {
 		x?: number;
@@ -24,6 +25,13 @@
 	const glow = new Tween(0);
 	const size = $derived(SYMBOL_SIZE * (SYMBOL_SIZE_RATIO[props.rawSymbol.name] ?? 1));
 	const isSpecial = $derived(['S', 'W', 'P'].includes(props.rawSymbol.name));
+
+	// premium symbols are drawn from moving layers except while the reel spins or the symbol burns away
+	const layered = $derived(
+		(PREMIUM_NAMES as readonly string[]).includes(props.rawSymbol.name) &&
+			props.state !== 'spin' &&
+			props.state !== 'explosion',
+	);
 
 	let token = 0;
 
@@ -80,11 +88,21 @@
 	{#if isSpecial && props.state !== 'explosion' && props.state !== 'spin'}
 		<Sprite key="glow.png" anchor={0.5} alpha={0.35} width={SYMBOL_SIZE * 1.5} height={SYMBOL_SIZE * 1.5} />
 	{/if}
-	<Sprite
-		key="{props.rawSymbol.name}.png"
-		anchor={0.5}
-		alpha={alpha.current}
-		width={size * scale.current}
-		height={size * scale.current}
-	/>
+	{#if layered}
+		<PremiumSymbol
+			name={props.rawSymbol.name as PremiumName}
+			mode={props.state === 'win' ? 'win' : props.state === 'land' ? 'land' : 'idle'}
+			{size}
+			scale={scale.current}
+			alpha={alpha.current}
+		/>
+	{:else}
+		<Sprite
+			key="{props.rawSymbol.name}.png"
+			anchor={0.5}
+			alpha={alpha.current}
+			width={size * scale.current}
+			height={size * scale.current}
+		/>
+	{/if}
 </Container>

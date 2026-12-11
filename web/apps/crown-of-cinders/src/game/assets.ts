@@ -59,6 +59,22 @@ export default {
 		type: 'sprites',
 		src: new URL('../../assets/sprites/game.json', import.meta.url).href,
 	},
+	king: {
+		type: 'sprites',
+		src: new URL('../../assets/sprites/king.json', import.meta.url).href,
+	},
+	premium: {
+		type: 'sprites',
+		src: new URL('../../assets/sprites/premium.json', import.meta.url).href,
+	},
+	featurePanel: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/feature_panel.webp', import.meta.url).href,
+	},
+	logoPlaque: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/logo_plaque.webp', import.meta.url).href,
+	},
 	sound: {
 		type: 'audio',
 		src: new URL('../../assets/audio/sounds.json', import.meta.url).href,

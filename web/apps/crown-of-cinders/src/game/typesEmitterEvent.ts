@@ -2,6 +2,7 @@ import type { EmitterEventBoard } from '../components/Board.svelte';
 import type { EmitterEventTumbleBoard } from '../components/TumbleBoard.svelte';
 import type { EmitterEventTumbleWinAmount } from '../components/TumbleWinAmount.svelte';
 import type { EmitterEventWinPop } from '../components/WinPop.svelte';
+import type { EmitterEventAshKing } from '../components/AshKing.svelte';
 import type { EmitterEventPhoenixFlash } from '../components/PhoenixFlash.svelte';
 import type { EmitterEventFreeSpinIntro } from '../components/FreeSpinIntro.svelte';
 import type { EmitterEventFreeSpinCounter } from '../components/FreeSpinCounter.svelte';
@@ -16,6 +17,7 @@ export type EmitterEventGame =
 	| EmitterEventTumbleBoard
 	| EmitterEventTumbleWinAmount
 	| EmitterEventWinPop
+	| EmitterEventAshKing
 	| EmitterEventPhoenixFlash
 	| EmitterEventWin
 	| EmitterEventFreeSpinIntro

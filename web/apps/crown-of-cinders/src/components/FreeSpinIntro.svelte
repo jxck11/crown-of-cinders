@@ -22,13 +22,17 @@
 	import GameText from './GameText.svelte';
 
 	const FEATURE_LINES: Record<FeatureName, string> = {
-		rebirth: 'EMBERS STAY LIT AND GROW UP TO x256',
-		inferno: '6 EMBERS START LIT AND A PHOENIX IS GUARANTEED',
-		phoenix: '6 EMBERS START LIT AND A PHOENIX RISES EVERY 3RD SPIN',
+		rebirth: 'EMBERS STAY LIT FOR THE WHOLE FEATURE\nAND GROW UP TO x256',
+		inferno: '6 CELLS START LIT AT x2 TO x5\nA PHOENIX WITHIN THE FIRST 4 SPINS',
+		phoenix: '6 CELLS START LIT\nA PHOENIX RISES ON EVERY 3RD SPIN',
 	};
+	const FEATURE_SYMBOL: Record<FeatureName, string> = { rebirth: 'S.png', inferno: 'S.png', phoenix: 'P.png' };
 
 	const context = getContext();
 	const scale = new Tween(0);
+
+	const layout = $derived(context.stateLayoutDerived.mainLayout());
+	const fit = $derived(Math.min((layout.width * 0.92) / 1200, (layout.height * 0.7) / 900, 0.72));
 
 	let show = $state(false);
 	let totalFreeSpins = $state(0);
@@ -52,21 +56,24 @@
 	<CanvasSizeRectangle backgroundColor={0x07040a} backgroundAlpha={0.7} />
 	<MainContainer>
 		<Container
-			x={context.stateLayoutDerived.mainLayout().width * 0.5}
-			y={context.stateLayoutDerived.mainLayout().height * 0.45}
-			scale={scale.current}
+			x={layout.width * 0.5}
+			y={layout.height * 0.46}
+			scale={scale.current * fit}
 		>
-			<Sprite key="glow.png" anchor={0.5} blendMode="add" alpha={0.55} width={900} height={560} />
-			<GameText anchor={0.5} y={-170} size={62} text={FEATURE_NAMES[feature]} letterSpacing={5} />
-			<GameText anchor={0.5} y={-20} size={170} fill={0xffffff} text={`${totalFreeSpins}`} />
-			<GameText anchor={0.5} y={110} size={48} text="FREE SPINS" letterSpacing={5} />
+			<!-- positions are in the panel's own pixels, 1200 x 900 with the origin at its centre -->
+			<Sprite key="featurePanel" anchor={0.5} width={1200} height={900} />
+			<GameText anchor={0.5} y={-218} size={70} text={FEATURE_NAMES[feature]} letterSpacing={4} />
+			<Sprite key={FEATURE_SYMBOL[feature]} anchor={0.5} x={-250} y={-30} width={210} height={210} />
+			<GameText anchor={0.5} x={30} y={-50} size={170} fill={0xffffff} text={`${totalFreeSpins}`} />
+			<GameText anchor={0.5} y={70} size={50} text="FREE SPINS" letterSpacing={4} />
 			<GameText
 				anchor={0.5}
-				y={190}
-				size={24}
+				y={186}
+				size={28}
+				letterSpacing={1}
 				fill={0xfff3be}
 				text={FEATURE_LINES[feature]}
-				wordWrapWidth={680}
+				wordWrapWidth={900}
 			/>
 		</Container>
 	</MainContainer>

@@ -41,6 +41,29 @@
 	);
 	const progress = $derived(hold ?? Math.max(0, Math.min(1, context.stateApp.loadingProgress / 100)));
 
+	// Send every texture to the graphics card while the feature page is up, so the first big win or
+	// Phoenix burst does not stall on an upload.
+	let warmed = false;
+	$effect(() => {
+		if (!loaded || warmed) return;
+		warmed = true;
+		const renderer = context.stateApp.pixiApplication?.renderer as
+			| { texture?: { initSource?: (source: unknown) => void } }
+			| undefined;
+		const sources = new Set<unknown>();
+		Object.values(context.stateApp.loadedAssets ?? {}).forEach((asset) => {
+			const source = (asset as { source?: unknown })?.source;
+			if (source) sources.add(source);
+		});
+		sources.forEach((source) => {
+			try {
+				renderer?.texture?.initSource?.(source);
+			} catch {
+				// warming up is only an optimisation
+			}
+		});
+	});
+
 	const BAR = { width: 900, height: 120, from: 44, travel: 812 };
 	const loading = $derived(
 		upright
@@ -113,15 +136,23 @@
 
 	<Container x={fit.x} y={fit.y} scale={fit.scale}>
 		{#if !loaded}
+			<Sprite
+				key="studioLogo"
+				anchor={0.5}
+				x={centre}
+				y={loading.presents - (upright ? 70 : 50)}
+				width={(upright ? 200 : 150) * (600 / 428)}
+				height={upright ? 200 : 150}
+			/>
 			<GameText
 				anchor={0.5}
 				x={centre}
-				y={loading.presents}
-				size={upright ? 46 : 42}
-				letterSpacing={10}
-				strokeWidth={4}
+				y={loading.presents + (upright ? 70 : 52)}
+				size={upright ? 34 : 28}
+				letterSpacing={12}
+				strokeWidth={3}
 				glow={0x000000}
-				text="1000X GAMES PRESENTS"
+				text="PRESENTS"
 			/>
 			<Sprite
 				key="logo"

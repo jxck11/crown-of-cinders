@@ -2,6 +2,7 @@
 	import { OptionsGrid } from 'components-shared';
 	import { getContextLayout } from 'utils-layout';
 	import { stateBet, stateConfig } from 'state-shared';
+	import { numberToCurrencyString } from 'utils-shared/amount';
 
 	import BaseIcon from './BaseIcon.svelte';
 	import BaseButtonContent from './BaseButtonContent.svelte';
@@ -17,14 +18,11 @@
 	); //always includes last, and without duplicate
 
 	const isMaxValue = (value: number) => value === options[options.length - 1];
+	// amounts follow the currency (no decimals for yen, six for bitcoin); large ones are shortened
 	const formatValue = (value: number) => {
-		if (Math.abs(value) > 999999) {
-			return `${(Math.abs(value) / 1000000).toFixed(2)}M`;
-		}
-		if (Math.abs(value) > 999) {
-			return `${(Math.abs(value) / 1000).toFixed(2)}K`;
-		}
-		return Math.abs(value).toFixed(2);
+		if (Math.abs(value) > 999999) return `${numberToCurrencyString(Math.abs(value) / 1000000)}M`.replace(/^(.*?)( [A-Z]+)M$/, '$1M$2');
+		if (Math.abs(value) > 9999) return `${numberToCurrencyString(Math.abs(value) / 1000)}K`.replace(/^(.*?)( [A-Z]+)K$/, '$1K$2');
+		return numberToCurrencyString(Math.abs(value));
 	};
 </script>
 

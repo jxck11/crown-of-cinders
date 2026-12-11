@@ -37,6 +37,7 @@ const presentWin = async ({ amount, duration }: { amount: number; duration: numb
 	const tier = getWinTier(amount);
 	eventEmitter.broadcast({ type: 'winShow' });
 	if (tier) {
+		eventEmitter.broadcast({ type: 'kingPose', name: 'win_big' });
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bigwin_start' });
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bigwin' });
@@ -74,6 +75,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win', forcePlay: true });
 		eventEmitter.broadcast({ type: 'winPopShow', amount: bookEvent.totalWin });
+		eventEmitter.broadcast({ type: 'kingPose', name: 'win_small' });
 		await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
@@ -150,6 +152,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		);
 
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_trigger' });
+		eventEmitter.broadcast({ type: 'kingPose', name: 'trigger' });
 		await animateSymbols({ positions: bookEvent.positions });
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_transition' });

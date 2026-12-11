@@ -22,7 +22,6 @@
 
 	const loadMessages = (lang: Language) => {
 		const messages = props.messagesMap[lang];
-		if (props.debug) console.log({ messages });
 		return messages;
 	};
 
