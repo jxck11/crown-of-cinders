@@ -25,6 +25,8 @@
 
 	let show = $state(false);
 
+	// long amounts (crypto) shrink to stay inside the plaque
+	const text = $derived(bookEventAmountToCurrencyString(amount.current));
 	const position = $derived(context.stateGameDerived.panelLayout().tumbleWin);
 
 	context.eventEmitter.subscribeOnMount({
@@ -57,8 +59,8 @@
 			anchor={0.5}
 			y={14}
 			size={34}
-			scale={pulse.current}
-			text={bookEventAmountToCurrencyString(amount.current)}
+			scale={pulse.current * Math.min(1, 9.5 / text.length)}
+			{text}
 		/>
 	</FadeContainer>
 </BoardContainer>

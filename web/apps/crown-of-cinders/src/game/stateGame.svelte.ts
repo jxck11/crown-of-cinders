@@ -101,7 +101,8 @@ const panelLayout = () => {
 	if (type === 'desktop') {
 		return {
 			counter: { x: -175, y: BOARD_SIZES.height / 2, scale: 1 },
-			tumbleWin: { x: BOARD_SIZES.width + 175, y: BOARD_SIZES.height / 2, scale: 1 },
+			// below the Ember Spins panel, which owns the space beside the middle of the board
+			tumbleWin: { x: BOARD_SIZES.width + 175, y: BOARD_SIZES.height / 2 + 190, scale: 1 },
 		};
 	}
 	if (type === 'landscape') {
@@ -118,10 +119,10 @@ const panelLayout = () => {
 			tumbleWin: { x: 538, y: -128, scale: 0.6 },
 		};
 	}
-	// stacked layouts: above the title
+	// tablet: the Ash King stands above the middle of the board, so the panels go either side of him
 	return {
-		counter: { x: 100, y: -172, scale: 0.7 },
-		tumbleWin: { x: 318, y: -172, scale: 0.7 },
+		counter: { x: 80, y: -105, scale: 0.7 },
+		tumbleWin: { x: 520, y: -105, scale: 0.7 },
 	};
 };
 

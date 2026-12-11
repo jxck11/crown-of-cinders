@@ -6,7 +6,11 @@
 </script>
 
 {#each context.stateGame.board as reel, reelIndex (reelIndex)}
-	{#each reel.reelState.symbols as reelSymbol}
-		<ReelSymbol {reelIndex} {reelSymbol} />
+	<!-- The first and last symbol of a reel rest outside the board. Drawing them made an extra
+	     symbol drop through the column and out of the bottom on every spin, so they are skipped. -->
+	{#each reel.reelState.symbols as reelSymbol, symbolIndex}
+		{#if symbolIndex > 0 && symbolIndex < reel.reelState.symbols.length - 1}
+			<ReelSymbol {reelIndex} {reelSymbol} />
+		{/if}
 	{/each}
 {/each}
