@@ -51,3 +51,37 @@ def screen(out, feature):
             paste(bg, Image.open(f"{B}/extras_png/{n}.png").convert('RGBA'), x, 230+i*300, 210)
     bg.convert('RGB').save(out, quality=92)
 screen(sys.argv[1], False); screen(sys.argv[2], True)
+
+
+def intro_and_loading(out_dir):
+    """Mock screens for the loading screen and the bonus description page."""
+    S = '../web/apps/crown-of-cinders/static/assets/sprites/'; E = f'{B}/extras_png/'
+    W, H = 1920, 1080
+    Bk = lambda s: ImageFont.truetype('build/fonts/Cinzel-Black.ttf', s)
+    Bd = lambda s: ImageFont.truetype('build/fonts/Cinzel-Bold.ttf', s)
+    body = lambda s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', s)
+    bg = Image.open(S + 'loading_bg.webp').convert('RGBA').resize((1920, 1920), Image.LANCZOS).crop((0, 420, 1920, 1500))
+    d = ImageDraw.Draw(bg)
+    paste(bg, Image.open(E + 'logo_wide.png').convert('RGBA'), W / 2 - 40, 90, 760)
+    paste(bg, Image.open(E + 'intro_volatility.png').convert('RGBA'), W / 2, 215, 330)
+    d.text((W / 2 - 70, 219), 'VOLATILITY', font=Bd(22), fill=(255, 233, 160), anchor='mm', stroke_width=3, stroke_fill=(42, 13, 6))
+    cards = [('intro_embers', 'EMBER MULTIPLIERS', ['Every win lights its cells.', 'Lit cells multiply later wins', 'and grow with every burn.']),
+             ('intro_rebirth', 'REBIRTH FREE SPINS', ['3 or more Crowns start free', 'spins where embers never', 'cool, up to x256 per cell.']),
+             ('intro_phoenix', 'PHOENIX RISING', ['The Phoenix doubles every', 'ember on the grid. Win up', 'to 50,000 times your bet!'])]
+    cw = 440
+    for i, (n, h, ls) in enumerate(cards):
+        cx = W / 2 + (i - 1) * 520; cy = 610
+        paste(bg, Image.open(E + n + '.png').convert('RGBA'), cx, cy, cw)
+        top = cy - cw * 800 / 520 / 2
+        d.text((cx, top + 400), h, font=Bk(30), fill=(255, 221, 114), anchor='mm', stroke_width=4, stroke_fill=(42, 13, 6))
+        for k, l in enumerate(ls):
+            d.text((cx, top + 466 + k * 38), l, font=body(25), fill=(244, 236, 240), anchor='mm')
+    paste(bg, Image.open(E + 'intro_seal.png').convert('RGBA'), W / 2 + 710, 330, 200)
+    d.text((W / 2 + 710, 318), '50,000x', font=Bk(30), fill=(255, 233, 160), anchor='mm', stroke_width=4, stroke_fill=(42, 13, 6))
+    d.text((W / 2 + 710, 350), 'MAX WIN', font=Bd(17), fill=(255, 180, 80), anchor='mm', stroke_width=2, stroke_fill=(42, 13, 6))
+    d.text((W / 2, 1020), 'CLICK TO CONTINUE', font=Bd(40), fill=(255, 243, 190), anchor='mm', stroke_width=5, stroke_fill=(42, 13, 6))
+    bg.convert('RGB').save(f'{out_dir}/bonus-description-page.jpg', quality=92)
+
+
+if len(sys.argv) > 3:
+    intro_and_loading(sys.argv[3])

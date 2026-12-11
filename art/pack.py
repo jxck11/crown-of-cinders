@@ -48,6 +48,9 @@ for n in SYMS:
 ui = ['win_smoulder', 'win_blaze', 'win_inferno', 'win_rebirth', 'win_max', 'buy_ember', 'buy_freespins', 'buy_inferno', 'buy_phoenix', 'btn_gold', 'btn_dark', 'btn_round', 'panel9']
 atlas("ui", [(n, load(f"{B}/extras_png/{n}.png")) for n in ui])
 
+# ---- intro atlas: the bonus description page ----
+atlas("intro", [(n, load(f"{B}/extras_png/{n}.png")) for n in ('intro_embers', 'intro_rebirth', 'intro_phoenix', 'intro_seal', 'intro_volatility')])
+
 # ---- phoenix atlas: parts trimmed to their own bounds, pivots adjusted to match ----
 piv = json.load(open(f"{B}/phoenix_pivots.json"))
 body = piv["pivots"]["phoenix_body"]
@@ -74,6 +77,12 @@ for n in ('frame_bg', 'frame_edge', 'frame_glow'):
     load(f"{B}/scene_png/{n}.png", (1416, 1216)).save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo.png").save(os.path.join(SPR, "logo.webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo_wide.png").save(os.path.join(SPR, "logo_wide.webp"), quality=92, alpha_quality=96, method=6)
+for n in ("load_track", "load_fill"):
+    load(f"{B}/extras_png/{n}.png").save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
+# loading background: the base scene, blurred and darkened, small because it is loaded first
+from PIL import ImageFilter, ImageEnhance
+lb = load(f"{B}/scene_png/bg_base.png").convert("RGB").resize((1024, 1024), Image.LANCZOS).filter(ImageFilter.GaussianBlur(9))
+ImageEnhance.Brightness(lb).enhance(.8).save(os.path.join(SPR, "loading_bg.webp"), quality=80, method=6)
 load(f"{B}/extras_png/icon.png").save(os.path.join(SPR, "icon.png"))
 load(f"{B}/extras_png/icon.png", (64, 64)).save(os.path.join(OUT, "favicon.png"))
 print("packed into", OUT)

@@ -80,6 +80,11 @@ What the pack step writes to `static/assets/sprites`:
 - `ui.json` + `ui.webp`: `win_smoulder`, `win_blaze`, `win_inferno`, `win_rebirth`, `win_max` (1000x300, no text; the plaque
   centre is at 50%, 64%), `buy_ember`, `buy_freespins`, `buy_inferno`, `buy_phoenix` (420x560, text goes in the lower third),
   `btn_gold`, `btn_dark` (480x140), `btn_round` (200) and `panel9` (192x192, nine-slice with 56 px insets).
+- `intro.json` + `intro.webp`: the bonus description page. `intro_embers`, `intro_rebirth`, `intro_phoenix` (520x800 cards; the
+  picture bursts out of the top, heading at y 400, text from y 450 to 740), `intro_volatility` (560x130, label on the left half)
+  and `intro_seal` (300, max win number in the middle).
+- `loading_bg.webp` (1024 square, blurred), `load_track.webp` and `load_fill.webp` (both 900x120 on the same canvas; reveal the
+  fill from x 44 to x 856).
 - `phoenix.json` + `phoenix.webp` with `phoenix_parts.json`: the large Phoenix as tail, two wings and body, with the anchor
   and position of each part so the wings and tail can swing about their joints.
 - `bg_base.webp`, `bg_feature.webp` (2048 square), `frame_bg.webp`, `frame_edge.webp` and `frame_glow.webp` (1416x1216; the

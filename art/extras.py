@@ -363,7 +363,104 @@ def anticipation():
     out("antic_chevron", c, 100, 100, 200, 200, d)
 
 
+def loading():
+    """Loading bar: an empty track and a molten fill on the same 900x120 canvas, so the game draws both at one
+    position and reveals the fill from the left. The channel runs from x=44 to x=856, y=42 to y=78."""
+    W, H = 900, 120
+    cx0, cy0, cw, chh = 44, 42, 812, 36
+    d = "".join([
+        lin("ldChan", [(0, "#000"), (.5, "#0C060A"), (1, "#1C0E14")]),
+        lin("ldFill", [(0, PINK), (.14, ORANGE), (.5, AMBER), (.85, YELLOW), (1, WHITEHOT)], 0, 0, 1, 0),
+        lin("ldShine", [(0, "#fff", .75), (.45, "#fff", .12), (.55, "#000", 0), (1, "#3A0610", .45)]),
+        f'<clipPath id="ldClip"><rect x="{cx0}" y="{cy0}" width="{cw}" height="{chh}" rx="{chh / 2}"/></clipPath>',
+    ])
+    t = '<g filter="url(#uiSh)">'
+    t += f'<path d="{plate_path(10, 16, W - 20, 88, 34)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+    t += f'<path d="{plate_path(21, 26, W - 42, 68, 27)}" fill="url(#uiPanel)" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/></g>'
+    t += f'<rect x="{cx0 - 3}" y="{cy0 - 3}" width="{cw + 6}" height="{chh + 6}" rx="{chh / 2 + 3}" fill="url(#goldD)" stroke="{GOLD_INK}" stroke-width="2"/>'
+    t += f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{chh}" rx="{chh / 2}" fill="url(#ldChan)"/>'
+    t += f'<rect x="{cx0 + 8}" y="{cy0 + chh - 7}" width="{cw - 16}" height="2" rx="1" fill="{ORANGE}" opacity=".25"/>'
+    for sx in (-1, 1):
+        ex = W / 2 + sx * (W / 2 - 14)
+        t += (f'<g transform="translate({ex},60)" filter="url(#uiSh)"><polygon points="0,-30 26,0 0,30 -26,0" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/>'
+              f'<polygon points="0,-13 12,0 0,13 -12,0" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="2"/></g>')
+    t += f'<g transform="translate({W / 2},17)" filter="url(#uiSh)"><path d="M-22,10 L-27,-12 L-15,-2 L-8,-17 L0,-4 L8,-17 L15,-2 L27,-12 L22,10 Z" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5" stroke-linejoin="round"/><polygon points="0,-1 5,4 0,9 -5,4" fill="url(#emberGem)"/></g>'
+    out("load_track", t, W, H, defs=UI_DEFS + d)
+    R = random.Random(8)
+    f = f'<rect x="{cx0 - 4}" y="{cy0 - 4}" width="{cw + 8}" height="{chh + 8}" rx="{chh / 2 + 4}" fill="{ORANGE}" opacity=".55" filter="url(#ub6)"/>'
+    f += f'<g clip-path="url(#ldClip)"><rect x="{cx0}" y="{cy0}" width="{cw}" height="{chh}" fill="url(#ldFill)"/>'
+    # slow lava swirls and bright seams
+    for i in range(26):
+        x = cx0 + R.uniform(0, cw); w = R.uniform(40, 130); yy = cy0 + R.uniform(4, chh - 4)
+        f += f'<path d="M{x:.0f},{yy:.0f} q{w * .25:.0f},{R.uniform(-9, 9):.0f} {w * .5:.0f},0 t{w * .5:.0f},0" fill="none" stroke="{R.choice([PALE, YELLOW, "#B0123E", PINK])}" stroke-width="{R.uniform(1.5, 4):.1f}" stroke-linecap="round" opacity="{R.uniform(.25, .6):.2f}"/>'
+    f += f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{chh}" fill="url(#ldShine)"/></g>'
+    out("load_fill", f, W, H, defs=UI_DEFS + d)
+
+
+def intro():
+    """Bonus description page: three feature cards whose picture bursts out of the top, a volatility badge and a
+    max win seal. No words are baked in (the game draws headings and text live); only the multiplier numbers."""
+    W, H = 520, 800
+    top = 190      # the card body starts here; the picture sits above and over it
+    cards = (("intro_embers", ORANGE, "uiPanel"), ("intro_rebirth", AMBER, "uiPanelHot"), ("intro_phoenix", PINK, "uiPanelHot"))
+    for i, (name, gc, panel) in enumerate(cards):
+        b = f'<rect x="26" y="{top + 10}" width="{W - 52}" height="{H - top - 36}" rx="36" fill="{gc}" opacity=".45" filter="url(#blur10)"/>'
+        b += '<g filter="url(#uiSh)">'
+        b += f'<path d="{plate_path(18, top, W - 36, H - top - 22, 40)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+        b += f'<path d="{plate_path(30, top + 12, W - 60, H - top - 46, 33)}" fill="url(#{panel})" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round"/></g>'
+        b += f'<path d="{plate_path(42, top + 24, W - 84, H - top - 70, 26)}" fill="none" stroke="url(#goldD)" stroke-opacity=".45" stroke-width="2"/>'
+        # heat rising inside the top of the card, behind the picture
+        b += f'<clipPath id="ic{i}"><path d="{plate_path(32, top + 14, W - 64, H - top - 50, 32)}"/></clipPath>'
+        b += f'<g clip-path="url(#ic{i})"><ellipse cx="{W / 2}" cy="{top + 40}" rx="230" ry="210" fill="url(#{"haloGold" if i else "halo"})"/></g>'
+        # divider between the picture and the text block
+        b += f'<rect x="84" y="430" width="{W - 168}" height="5" rx="2.5" fill="url(#goldH)"/><polygon points="{W / 2},418 {W / 2 + 15},432.5 {W / 2},447 {W / 2 - 15},432.5" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5"/>'
+        # corner gems at the bottom
+        for cx in (62, W - 62):
+            b += f'<polygon points="{cx},{H - 62} {cx + 9},{H - 53} {cx},{H - 44} {cx - 9},{H - 53}" fill="url(#emberGem)" stroke="{GOLD_INK}" stroke-width="2"/>'
+        # ---- picture ----
+        if name == "intro_embers":
+            tiles = (("x2", ORANGE, AMBER, "#3A1004", 0.0, -142, 96, -9, 1.3), ("x256", "#FFC2D6", "#FFFFFF", "#7A1E3A", 1.0, 142, 96, 9, 1.3), ("x16", PINK, ORANGE, "#3E0614", .4, 0, -6, 0, 1.6))
+            for k, (txt, c1, c2, dk, hot, dx, dy, rot, sc) in enumerate(tiles):
+                cx, cy = W / 2 + dx, 196 + dy
+                b += f'<g transform="translate({cx},{cy}) rotate({rot}) scale({sc}) translate(-64,-64)" filter="url(#uiSh)">{ember_tile(c1, c2, dk, 40 + k, hot)}</g>'
+                fs = 46 * sc * (.8 if len(txt) > 3 else 1)
+                b += (f'<g transform="translate({cx},{cy}) rotate({rot})"><text x="0" y="{fs * .36}" text-anchor="middle" font-family="Cinzel Black" font-size="{fs}" fill="#2A0D06" stroke="#2A0D06" stroke-width="{fs * .2}" stroke-linejoin="round">{txt}</text>'
+                      f'<text x="0" y="{fs * .36}" text-anchor="middle" font-family="Cinzel Black" font-size="{fs}" fill="url(#logoGold)">{txt}</text></g>')
+        elif name == "intro_rebirth":
+            b += flames(W / 2, 330, 110, 320, seed=77, licks=5, spread=.95)
+            b += f'<g transform="translate({W / 2 - 205},{-18}) scale(.8)">{crown_art()}</g>'
+        else:
+            p = SY.phoenix_parts()
+            b += f'<g transform="translate({W / 2 - 256 * .76},{24}) scale(.76)"><g filter="url(#glow)">{p["tail"]}{p["wingL"]}{p["wingR"]}</g><g filter="url(#shadow)">{p["body"]}</g></g>'
+        b += sparks([(70, 150, 4), (450, 120, 4), (110, 60, 3), (420, 50, 3)], seed=i)
+        out(name, b, W, H, defs=UI_DEFS + SY.PHX_DEFS + LOGO_DEFS)
+    # ---- volatility badge: label goes on the left half (drawn live), five flames on the right ----
+    W, H = 560, 130
+    b = '<g filter="url(#uiSh)">'
+    b += f'<path d="{plate_path(12, 22, W - 24, 86, 30)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round" filter="url(#bevel)"/>'
+    b += f'<path d="{plate_path(22, 31, W - 44, 68, 24)}" fill="url(#uiPanelHot)" stroke="{GOLD_INK}" stroke-width="3.5" stroke-linejoin="round"/></g>'
+    for k in range(5):
+        b += flames(330 + k * 44, 92, 15, 58, seed=60 + k, licks=1, glow=False)
+    b += f'<g transform="translate({W / 2},22)" filter="url(#uiSh)"><path d="M-22,10 L-27,-12 L-15,-2 L-8,-17 L0,-4 L8,-17 L15,-2 L27,-12 L22,10 Z" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="2.5" stroke-linejoin="round"/><polygon points="0,-1 5,4 0,9 -5,4" fill="url(#emberGem)"/></g>'
+    out("intro_volatility", b, W, H, defs=UI_DEFS)
+    # ---- max win seal: a sunburst medallion; the number is drawn live in the middle ----
+    S = 300
+    pts = []
+    for k in range(40):
+        a = math.radians(k * 9)
+        r = 138 if k % 2 == 0 else 120
+        pts.append((150 + r * math.cos(a), 146 + r * math.sin(a)))
+    b = f'<circle cx="150" cy="146" r="130" fill="{ORANGE}" opacity=".5" filter="url(#blur10)"/><g filter="url(#uiSh)">'
+    b += f'<polygon points="{P(pts)}" fill="url(#gold)" stroke="{GOLD_INK}" stroke-width="4" stroke-linejoin="round" filter="url(#bevel)"/>'
+    b += f'<circle cx="150" cy="146" r="104" fill="url(#uiPanelHot)" stroke="{GOLD_INK}" stroke-width="4"/></g>'
+    b += f'<circle cx="150" cy="146" r="94" fill="none" stroke="url(#goldD)" stroke-width="2.5" stroke-dasharray="3 7" opacity=".8"/>'
+    b += f'<circle cx="150" cy="146" r="100" fill="url(#halo)" opacity=".8"/>'
+    out("intro_seal", b, S, S, defs=UI_DEFS)
+
+
 if __name__ == "__main__":
+    intro()
+    loading()
     anticipation()
     phoenix_big(); logo(); win_plates(); buy_cards(); panels(); effects()
     print("extras written")
