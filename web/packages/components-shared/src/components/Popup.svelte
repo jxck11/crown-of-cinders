@@ -122,7 +122,7 @@
 
 	.close-button {
 		cursor: pointer;
-		color: white;
+		color: #ffc65a;
 		font-size: 3rem;
 		font-weight: 900;
 		background-color: transparent;

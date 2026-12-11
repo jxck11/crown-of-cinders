@@ -93,7 +93,7 @@ shim = r'''<script>
     addEventListener('DOMContentLoaded', watch);
     setInterval(watch, 700);
   }
-  // status line for remote debugging: what the page sees, and any error, printed on screen
+  // if something fails, print what the page sees and the error on screen (nothing is shown otherwise)
   const errs = [];
   const note = (e) => { errs.push(String(e && (e.stack || e.message || e.reason || e)).slice(0, 300)); paint(); };
   addEventListener('error', (e) => note(e.error || e.message));
@@ -104,7 +104,7 @@ shim = r'''<script>
   try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') ? 'webgl2' : c.getContext('webgl') ? 'webgl1' : 'NO WEBGL'; } catch (e) { gl = 'webgl threw'; }
   let box;
   const paint = () => {
-    if (!document.body) return;
+    if (!document.body || !errs.length) return;
     if (!box) {
       box = document.createElement('pre');
       box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:4px 6px;max-width:92vw;max-height:60vh;overflow:auto;white-space:pre-wrap;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:4px;pointer-events:none';

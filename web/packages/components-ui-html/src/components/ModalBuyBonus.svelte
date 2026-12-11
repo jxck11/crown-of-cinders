@@ -7,8 +7,6 @@
 	import BonusCards from './BonusCards.svelte';
 	import BetMenuAmountToggle from './BetMenuAmountToggle.svelte';
 	import BonusContentWrapLarge from './BonusContentWrapLarge.svelte';
-	import BonusContentWrapPortrait from './BonusContentWrapPortrait.svelte';
-	import BonusContentWrapLandscape from './BonusContentWrapLandscape.svelte';
 
 	const { stateLayoutDerived } = getContextLayout();
 
@@ -23,8 +21,8 @@
 	const COMPONENT_MAP = {
 		desktop: BonusContentWrapLarge,
 		tablet: BonusContentWrapLarge,
-		portrait: BonusContentWrapPortrait,
-		landscape: BonusContentWrapLandscape,
+		portrait: BonusContentWrapLarge,
+		landscape: BonusContentWrapLarge,
 	} as const;
 
 	const BonusContentWrap = $derived(COMPONENT_MAP[stateLayoutDerived.layoutType()]);

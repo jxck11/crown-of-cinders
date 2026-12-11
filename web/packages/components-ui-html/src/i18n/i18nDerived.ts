@@ -1,7 +1,8 @@
-import { stateI18nDerived } from 'state-shared';
+import { stateI18nDerived, stateUrlDerived } from 'state-shared';
 
 export const i18nDerived = {
 	bet: () => stateI18nDerived.translate('BET'),
+	buyBonus: () => (stateUrlDerived.social() ? 'PLAY BONUS' : stateI18nDerived.translate('BUY BONUS')),
 	max: () => stateI18nDerived.translate('MAX'),
 	betMenu: () => stateI18nDerived.translate('BET MENU'),
 	selectYourBet: () => stateI18nDerived.translate('SELECT YOUR BET'),
