@@ -27,7 +27,13 @@ const getUrlSearchParam = (key: Key) => page.url.searchParams.get(key) as string
 const lang = () =>
 	getUrlSearchParam('lang') === 'br' ? 'pt' : (getUrlSearchParam('lang') as Language) || 'en';
 const sessionID = () => getUrlSearchParam('sessionID') || '';
-const rgsUrl = () => getUrlSearchParam('rgs_url') || '';
+// the host may arrive bare or with its protocol; requests add https:// themselves
+const rgsUrl = () =>
+	(getUrlSearchParam('rgs_url') || '')
+		.trim()
+		.replace(/^https?:\/\//i, '')
+		.replace(/\/+$/, '');
+const currency = () => (getUrlSearchParam('currency') || '').toUpperCase();
 const social = () => getUrlSearchParam('social') === 'true';
 
 // params for replay
@@ -43,6 +49,7 @@ export const stateUrlDerived = {
 	lang,
 	sessionID,
 	rgsUrl,
+	currency,
 	social,
 	// states for replay
 	replay,

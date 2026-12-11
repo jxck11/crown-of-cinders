@@ -4,12 +4,12 @@
 		<meta charset="utf-8" />
 		<title>Crown of Cinders</title>
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 				<style>
 			/* The page must never be taller than its window: a host that sizes the frame to the page's
 			   height would otherwise grow it without end (an inline canvas adds a few pixels each time). */
-			html, body { height: 100%; margin: 0; overflow: hidden; }
-			canvas { display: block; position: fixed; top: 0; left: 0; }
+			html, body { height: 100%; margin: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+			canvas { display: block; position: fixed; top: 0; left: 0; touch-action: none; }
 		</style>
 		%sveltekit.head%
 	</head>

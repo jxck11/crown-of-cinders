@@ -1,12 +1,20 @@
 import { fromPromise } from 'xstate';
 
 import { API_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
-import { stateBet, stateUrlDerived, stateModal } from 'state-shared';
+import { stateBet, stateBetDerived, stateUrlDerived, stateModal } from 'state-shared';
 import { requestBet, requestEndRound } from 'rgs-requests';
 
 import type { BaseBet } from './types';
 
 const handleRequestBet = async ({ onError }: { onError: () => void }) => {
+	// never ask the server for a round the balance cannot cover (button, space bar, auto play and buys all pass here)
+	if (!stateBetDerived.isModeCostAvailable()) {
+		onError();
+		stateBet.autoSpinsCounter = 0;
+		stateModal.modal = { name: 'autoSpinMessage', message: 'insufficientFunds' };
+		throw new Error('insufficient balance');
+	}
+
 	try {
 		const data = await requestBet({
 			rgsUrl: stateUrlDerived.rgsUrl(),

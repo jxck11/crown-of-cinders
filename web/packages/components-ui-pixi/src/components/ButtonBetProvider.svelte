@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import { stateBet, stateBetDerived } from 'state-shared';
+	import { stateBet, stateBetDerived, stateModal } from 'state-shared';
 
 	import { getContext } from '../context';
 
@@ -27,6 +27,11 @@
 
 	const bet = () => {
 		if (stateBetDerived.activeBetMode()?.type === 'buy') stateBet.activeBetModeKey = 'BASE';
+		// a press with too little balance explains itself and asks the server for nothing
+		if (!stateBetDerived.isBetCostAvailable()) {
+			stateModal.modal = { name: 'autoSpinMessage', message: 'insufficientFunds' };
+			return;
+		}
 		context.eventEmitter.broadcast({ type: 'bet' });
 	};
 

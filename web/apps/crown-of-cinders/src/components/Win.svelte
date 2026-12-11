@@ -16,7 +16,7 @@
 	import { OnMount } from 'components-shared';
 
 	import { getContext } from '../game/context';
-	import { WIN_TIERS } from '../game/constants';
+	import { getWinTiers } from '../game/utils';
 	import PressToContinue from './PressToContinue.svelte';
 	import GameText from './GameText.svelte';
 	import WinSparks from './WinSparks.svelte';
@@ -46,8 +46,9 @@
 	// the banner title climbs through the tiers as the count passes each threshold
 	const getTitle = (countUpAmount: number) => {
 		if (!tier) return '';
-		const reached = WIN_TIERS.find((item) => countUpAmount / 100 >= item.min);
-		return (reached ?? WIN_TIERS[WIN_TIERS.length - 1]).text;
+		const tiers = getWinTiers();
+		const reached = tiers.find((item) => countUpAmount / 100 >= item.min);
+		return (reached ?? tiers[tiers.length - 1]).text;
 	};
 </script>
 

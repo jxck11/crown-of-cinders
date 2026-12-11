@@ -2,7 +2,7 @@
 	import { onMount, type Snippet } from 'svelte';
 
 	import { requestAuthenticate, requestReplay } from 'rgs-requests';
-	import { stateUrlDerived, stateBet, stateConfig, stateModal, stateUi } from 'state-shared';
+	import { stateUrlDerived, stateBet, stateConfig, stateMeta, stateUi } from 'state-shared';
 	import { API_AMOUNT_MULTIPLIER, MOST_USED_BET_INDEXES } from 'constants-shared/bet';
 
 	type Props = { children: Snippet };
@@ -10,9 +10,19 @@
 	const props: Props = $props();
 
 	let authenticated = $state(false);
+	// set when the game server could not be reached or refused the session: the game does not start
+	let failure = $state('');
+
+	const describe = (error: unknown) => {
+		const data = error as { error?: unknown; message?: unknown };
+		const code = typeof data?.error === 'string' ? data.error : '';
+		const message = typeof data?.message === 'string' ? data.message : '';
+		return [code, message].filter(Boolean).join(': ');
+	};
 
 	const authenticate = async () => {
 		try {
+			if (!stateUrlDerived.rgsUrl()) throw { error: 'ERR_CONNECTION', message: 'No game server address.' };
 			const authenticateData = await requestAuthenticate({
 				rgsUrl: stateUrlDerived.rgsUrl(),
 				sessionID: stateUrlDerived.sessionID(),
@@ -31,6 +41,10 @@
 				// },
 				stateBet.currency = authenticateData.balance.currency;
 				stateBet.balanceAmount = authenticateData.balance.amount / API_AMOUNT_MULTIPLIER;
+			}
+
+			if (!authenticateData?.balance || !authenticateData?.config) {
+				throw { error: 'ERR_CONNECTION', message: 'The game server did not answer as expected.' };
 			}
 
 			// config
@@ -66,6 +80,15 @@
 				stateConfig.betMenuOptions = stateConfig.betAmountOptions.filter((_, index) =>
 					MOST_USED_BET_INDEXES.includes(index),
 				);
+
+				// open on the default level the server gives for this currency
+				const levels = stateConfig.betAmountOptions;
+				const defaultLevel = (authenticateData.config?.defaultBetLevel || 0) / API_AMOUNT_MULTIPLIER;
+				const openingLevel = levels.includes(defaultLevel) ? defaultLevel : (levels[0] ?? defaultLevel);
+				if (openingLevel > 0) {
+					stateBet.betAmount = openingLevel;
+					stateBet.wageredBetAmount = openingLevel;
+				}
 			}
 
 			// round
@@ -87,7 +110,8 @@
 					stateBet.betToResume =  authenticateData.round;
 				}
 
-				if(authenticateData.round?.amount) {
+				// an unfinished round keeps the amount it was played with
+				if(authenticateData.round?.active && authenticateData.round?.amount) {
 					const betAmountValue =
 						authenticateData.round.amount > 0
 							? authenticateData.round.amount / API_AMOUNT_MULTIPLIER
@@ -96,41 +120,56 @@
 					stateBet.wageredBetAmount = betAmountValue;
 				}
 
-				if (authenticateData.round?.mode) {
+				if (authenticateData.round?.active && authenticateData.round?.mode) {
 					stateBet.activeBetModeKey = authenticateData.round.mode;
 				};
 			}
 		} catch (error) {
-			console.error(error);
-			stateModal.modal = { name: 'error', error };
+			failure = describe(error) || 'The game server could not be reached.';
 		}
 	};
 
 	const handleReplay = async () => {
 		stateBet.betAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
 		stateBet.wageredBetAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
-		stateBet.activeBetModeKey = stateUrlDerived.mode();
+		// mode names in the address can be lower case; the game's own keys are upper case
+		const modeKey =
+			Object.keys(stateMeta.betModeMeta).find(
+				(key) => key.toLowerCase() === stateUrlDerived.mode().toLowerCase(),
+			) ?? stateUrlDerived.mode();
+		stateBet.activeBetModeKey = modeKey;
 
-		const data = await requestReplay({
-			rgsUrl: stateUrlDerived.rgsUrl(),
-			game: stateUrlDerived.game(),
-			mode: stateUrlDerived.mode(),
-			version: stateUrlDerived.version(),
-			event: stateUrlDerived.event(),
-		});
-
-		if(data) {
-			// @ts-ignore
-			stateBet.betToResume = {
-				...data,
-				event: '0',
-				active: true,
+		let data;
+		try {
+			data = await requestReplay({
+				rgsUrl: stateUrlDerived.rgsUrl(),
+				game: stateUrlDerived.game(),
 				mode: stateUrlDerived.mode(),
-			};
+				version: stateUrlDerived.version(),
+				event: stateUrlDerived.event(),
+			});
+			// @ts-ignore
+			if (data?.error) throw data;
+			// @ts-ignore
+			if (!data?.state) throw { error: 'ERR_REPLAY', message: 'This round could not be loaded.' };
+		} catch (error) {
+			failure = describe(error) || 'This round could not be loaded.';
+			return;
 		}
+
+		// the round waits for the Play button (see UIReplay)
+		// @ts-ignore
+		stateBet.replayBet = {
+			...data,
+			event: '0',
+			active: true,
+			mode: modeKey,
+		};
 	};
 
 	onMount(async () => {
+		if (stateUrlDerived.currency()) stateBet.currency = stateUrlDerived.currency();
+
 		if(stateUrlDerived.replay()) {
 			stateUi.config.mode = 'replay';
 			await handleReplay();
@@ -139,10 +178,60 @@
 			await authenticate();
 		};
 
-		authenticated = true;
+		authenticated = !failure;
 	});
 </script>
 
 {#if authenticated}
 	{@render props.children()}
+{:else if failure}
+	<div class="failure" role="alert">
+		<div class="box">
+			<strong>Connection problem</strong>
+			<p>The game could not connect to the game server. Check your internet connection and reload the page.</p>
+			<small>{failure}</small>
+		</div>
+	</div>
 {/if}
+
+<style lang="scss">
+	.failure {
+		position: fixed;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+		box-sizing: border-box;
+		background: #07040a;
+		color: #f3e9dd;
+		font-family: 'Inter', system-ui, sans-serif;
+		text-align: center;
+	}
+
+	.box {
+		max-width: 420px;
+		padding: 20px 24px;
+		border: 2px solid #ffc65a;
+		border-radius: 14px;
+		background: #160a14;
+	}
+
+	strong {
+		display: block;
+		font-size: 20px;
+		color: #ffd56b;
+	}
+
+	p {
+		margin: 10px 0;
+		font-size: 14px;
+		line-height: 1.4;
+	}
+
+	small {
+		font-size: 11px;
+		opacity: 0.7;
+		word-break: break-word;
+	}
+</style>

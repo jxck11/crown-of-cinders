@@ -89,10 +89,18 @@
 
 		<UI>
 			{#snippet gameName()}
-				<UiGameName name={context.stateGameDerived.boardLayout().wide ? GAME_NAME : ''} />
+				<UiGameName
+					name={context.stateGameDerived.boardLayout().wide &&
+					context.stateLayoutDerived.canvasSizes().width >= 760
+						? GAME_NAME
+						: ''}
+				/>
 			{/snippet}
 			{#snippet logo()}
-				{@const logoWidth = context.stateGameDerived.boardLayout().wide ? 150 : 104}
+				{@const logoWidth = Math.min(
+					context.stateGameDerived.boardLayout().wide ? 150 : 104,
+					context.stateLayoutDerived.canvasSizes().width * 0.17,
+				)}
 				<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} y={8} width={logoWidth} height={logoWidth * (921 / 2400)} />
 			{/snippet}
 		</UI>

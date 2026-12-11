@@ -29,31 +29,32 @@ const mode = (
 
 export const getBetModeMeta = ({ social }: { social: boolean }): BetModeMeta => {
 	const costs = social ? 'your play amount' : 'your bet';
+	const priced = (times: string) => (social ? `Played for ${times} ${costs}.` : `Costs ${times} ${costs}.`);
 	return {
 		BASE: mode('BASE', 1, 'default', { title: '', description: '', dialog: '', button: '' }),
 		EMBER: mode('EMBER', 3, 'activate', {
 			title: 'EMBER SPINS',
 			description: '3 cells lit at x2 on every spin. Free spins about 4 times as often.',
-			dialog: `Every spin costs 3x ${costs}. Three random cells start each spin lit at x2, and free spins trigger about 4 times as often. Ember Spins stays on until you turn it off.`,
+			dialog: `${social ? 'Every spin is played for' : 'Every spin costs'} 3x ${costs}. Three random cells start each spin lit at x2, and free spins trigger about 4 times as often. Ember Spins stays on until you turn it off.`,
 			button: 'ACTIVATE',
 			active: 'EMBER SPINS IS ACTIVE',
 		}, './assets/ui/buy_ember.webp'),
 		BONUS: mode('BONUS', 100, 'buy', {
 			title: 'REBIRTH SPINS',
 			description: '8 to 15 free spins. Embers stay lit and grow up to x256.',
-			dialog: `Costs 100x ${costs}. Starts the free spins with 8 to 15 spins. Embers stay lit for the whole feature and can grow up to x256.`,
+			dialog: `${priced('100x')} Starts the free spins with 8 to 15 spins. Embers stay lit for the whole feature and can grow up to x256.`,
 			button: social ? 'PLAY' : 'BUY',
 		}, './assets/ui/buy_freespins.webp'),
 		INFERNO: mode('INFERNO', 300, 'buy', {
 			title: 'INFERNO SPINS',
 			description: '6 cells start lit at x2 to x5. A Phoenix within the first 4 spins.',
-			dialog: `Costs 300x ${costs}. Starts the free spins with 6 cells already lit at x2 to x5, and a Phoenix is guaranteed on one of the first 4 spins.`,
+			dialog: `${priced('300x')} Starts the free spins with 6 cells already lit at x2 to x5, and a Phoenix is guaranteed on one of the first 4 spins.`,
 			button: social ? 'PLAY' : 'BUY',
 		}, './assets/ui/buy_inferno.webp'),
 		PHOENIX: mode('PHOENIX', 1000, 'buy', {
 			title: 'PHOENIX RISING',
 			description: '6 cells start lit. A Phoenix on every 3rd spin.',
-			dialog: `Costs 1,000x ${costs}. Starts the free spins with 6 cells already lit, and a Phoenix is guaranteed on every 3rd spin.`,
+			dialog: `${priced('1,000x')} Starts the free spins with 6 cells already lit, and a Phoenix is guaranteed on every 3rd spin.`,
 			button: social ? 'PLAY' : 'BUY',
 		}, './assets/ui/buy_phoenix.webp'),
 	};

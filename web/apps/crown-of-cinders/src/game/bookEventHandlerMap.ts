@@ -30,6 +30,8 @@ const musicForGameType = () =>
 		name: stateGame.gameType === 'freegame' ? 'bgm_feature' : 'bgm_main',
 	});
 
+let winBeforeSpin = 0;
+
 // Shows a win. Big wins (by multiplier of the base bet) get a banner, other wins a quick count up.
 const presentWin = async ({ amount, duration }: { amount: number; duration: number }) => {
 	const tier = getWinTier(amount);
@@ -58,6 +60,8 @@ const presentWin = async ({ amount, duration }: { amount: number; duration: numb
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		// the win label counts up during the spin: what was won before this spin, plus its tumbles
+		winBeforeSpin = stateBet.winBookEventAmount;
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
@@ -74,6 +78,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
 		if (bookEvent.amount > 0) {
+			stateBet.winBookEventAmount = winBeforeSpin + bookEvent.amount;
 			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
 			eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: bookEvent.amount });
 		}

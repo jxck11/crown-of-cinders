@@ -158,19 +158,19 @@
 			x={W * 0.5 - 440}
 			y={H - 440}
 		>
-			<Container y={-190 * 4} scale={1.1}>
+			<Container y={-218 * 4} scale={1.1}>
 				{@render props.buttonPayTable({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190 * 3} scale={1.1}>
+			<Container y={-218 * 3} scale={1.1}>
 				{@render props.buttonGameRules({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190 * 2} scale={1.1}>
+			<Container y={-218 * 2} scale={1.1}>
 				{@render props.buttonSettings({ anchor: 0.5 })}
 			</Container>
 
-			<Container y={-190} scale={1.1}>
+			<Container y={-218} scale={1.1}>
 				{@render props.buttonSoundSwitch({ anchor: 0.5 })}
 			</Container>
 

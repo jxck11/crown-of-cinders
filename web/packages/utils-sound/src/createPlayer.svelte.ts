@@ -95,7 +95,6 @@ function createPlayer<TSoundName extends string, TPlay extends Function>(playerO
 	};
 
 	const debug = () => {
-		console.log($state.snapshot(soundMap));
 	};
 
 	return {

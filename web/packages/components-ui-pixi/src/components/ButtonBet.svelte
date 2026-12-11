@@ -2,7 +2,6 @@
 	import { Container } from 'pixi-svelte';
 	import { Button, type ButtonProps } from 'components-pixi';
 	import { OnHotkey } from 'components-shared';
-	import { stateBetDerived } from 'state-shared';
 
 	import UiSprite from './UiSprite.svelte';
 	import UiIcon from './UiIcon.svelte';
@@ -10,15 +9,14 @@
 	import { BET_BUTTON_SIZE } from '../constants';
 
 	const props: Partial<Omit<ButtonProps, 'children'>> = $props();
-	const disabled = $derived(!stateBetDerived.isBetCostAvailable());
 	const sizes = { width: BET_BUTTON_SIZE, height: BET_BUTTON_SIZE };
 </script>
 
 <ButtonBetProvider>
 	{#snippet children({ key, onpress })}
-		{@const off = disabled || ['spin_disabled', 'stop_disabled'].includes(key)}
-		<OnHotkey hotkey="Space" {disabled} {onpress} />
-		<Button {...props} {sizes} {onpress} {disabled}>
+		{@const off = ['spin_disabled', 'stop_disabled'].includes(key)}
+		<OnHotkey hotkey="Space" {onpress} />
+		<Button {...props} {sizes} {onpress}>
 			{#snippet children({ center, hovered, pressed })}
 				<Container {...center}>
 					<UiSprite

@@ -1,4 +1,4 @@
-import { stateBet } from 'state-shared';
+import { stateBet, stateBetDerived } from 'state-shared';
 import { createPlayBookUtils } from 'utils-book';
 import { createGetEmptyPaddedBoard } from 'utils-slots';
 
@@ -47,10 +47,25 @@ export const convertTorResumableBet = (betToResume: Bet) => {
 export const getSymbolX = (reelIndex: number) => SYMBOL_SIZE * (reelIndex + REEL_PADDING);
 export const getSymbolY = (symbolIndexOfBoard: number) => (symbolIndexOfBoard + 0.5) * SYMBOL_SIZE;
 
+// Win banners respect the price of the round. In the base game the tiers are multiples of the bet.
+// Ember Spins (3x) scales them by its price. A bought feature is judged against what it cost:
+// no banner under 2x the price, then 2x, 5x, 15x and 50x the price. MAX WIN is always 50,000x the bet.
+const BOUGHT_TIER_RATIOS: Record<string, number> = { smoulder: 2, blaze: 5, inferno: 15, rebirth: 50 };
+export const getWinTiers = () => {
+	const cost = stateBetDerived.modeCostMultiplier() || 1;
+	if (cost <= 1) return [...WIN_TIERS];
+	const max = WIN_TIERS[0];
+	return WIN_TIERS.map((tier) => {
+		if (tier.alias === 'max') return tier;
+		const min = cost >= 50 ? BOUGHT_TIER_RATIOS[tier.alias] * cost : tier.min * cost;
+		return { ...tier, min };
+	}).filter((tier) => tier.alias === 'max' || tier.min < max.min);
+};
+
 // book amounts are in hundredths of the base bet
 export const getWinTier = (bookEventAmount: number) => {
 	const multiplier = bookEventAmount / 100;
-	return WIN_TIERS.find((tier) => multiplier >= tier.min) ?? null;
+	return getWinTiers().find((tier) => multiplier >= tier.min) ?? null;
 };
 export type WinTier = NonNullable<ReturnType<typeof getWinTier>>;
 

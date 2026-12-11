@@ -8,7 +8,8 @@
 
 	const props: Partial<Omit<ButtonProps, 'children'>> = $props();
 	const context = getContext();
-	const sizes = { width: UI_BASE_SIZE, height: UI_BASE_SIZE };
+	// same size as the other menu buttons so the open menu is one even column
+	const sizes = { width: UI_BASE_SIZE * 1.2, height: UI_BASE_SIZE * 1.2 };
 
 	const onpress = () => {
 		context.eventEmitter.broadcast({ type: 'soundPressGeneral' });

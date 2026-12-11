@@ -74,16 +74,16 @@
 
 	<MainContainer standard alignVertical="bottom">
 		<Container x={80} y={H - 88}>
-			<Container scale={0.66} y={-112 * 4}>
+			<Container scale={0.66} y={-132 * 4}>
 				{@render props.buttonPayTable({ anchor: 0.5 })}
 			</Container>
-			<Container scale={0.66} y={-112 * 3}>
+			<Container scale={0.66} y={-132 * 3}>
 				{@render props.buttonGameRules({ anchor: 0.5 })}
 			</Container>
-			<Container scale={0.66} y={-112 * 2}>
+			<Container scale={0.66} y={-132 * 2}>
 				{@render props.buttonSettings({ anchor: 0.5 })}
 			</Container>
-			<Container scale={0.66} y={-112}>
+			<Container scale={0.66} y={-132}>
 				{@render props.buttonSoundSwitch({ anchor: 0.5 })}
 			</Container>
 			<Container scale={0.66}>

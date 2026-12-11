@@ -193,7 +193,7 @@
 					<Sprite key={card.key} anchor={{ x: 0.5, y: 0 }} />
 					<GameText
 						anchor={0.5}
-						y={388}
+						y={473}
 						size={intro.titleSize}
 						letterSpacing={1}
 						strokeWidth={4}
@@ -202,7 +202,7 @@
 					/>
 					<Text
 						anchor={{ x: 0.5, y: 0.5 }}
-						y={600}
+						y={628}
 						text={card.text}
 						style={{
 							fontFamily: 'Inter',

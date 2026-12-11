@@ -11,6 +11,7 @@ export const stateBet = $state({
 	betAmount: 1,
 	wageredBetAmount: 1,
 	betToResume: null as BetToResume,
+	replayBet: null as BetToResume, // the round shown in replay mode, kept so it can be played again
 	activeBetModeKey: 'BASE' as BetModeKey,
 	winBookEventAmount: 0,
 	autoSpinsLoss: 0,
@@ -60,6 +61,12 @@ const betCostMultiplier = () =>
 		: 1;
 const betCost = () => stateBet.betAmount * betCostMultiplier();
 const isBetCostAvailable = () => betCost() > 0 && betCost() <= stateBet.balanceAmount;
+// the price of the mode that is about to be played, bought features included
+const modeCostMultiplier = () => stateBetDerived.activeBetMode()?.costMultiplier || 1;
+const isModeCostAvailable = () => {
+	const cost = stateBet.betAmount * modeCostMultiplier();
+	return cost > 0 && cost <= stateBet.balanceAmount;
+};
 const hasAutoBetCounter = () => stateBet.autoSpinsCounter !== 0;
 
 export const stateBetDerived = {
@@ -70,6 +77,8 @@ export const stateBetDerived = {
 	isContinuousBet,
 	timeScale,
 	betCost,
+	modeCostMultiplier,
+	isModeCostAvailable,
 	isBetCostAvailable,
 	hasAutoBetCounter,
 };

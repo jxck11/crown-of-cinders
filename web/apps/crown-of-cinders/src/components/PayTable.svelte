@@ -17,9 +17,9 @@
 </script>
 
 <div class="paytable">
-	<h2>PAYS</h2>
+	<h2>SYMBOL WINS</h2>
 	<p>
-		Wins are paid for 3 or more matching symbols on neighbouring reels, starting from the left reel.
+		Wins are awarded for 3 or more matching symbols on neighbouring reels, starting from the left reel.
 		Amounts are per way at your current {social ? 'play amount' : 'bet'}.
 	</p>
 	<div class="grid">

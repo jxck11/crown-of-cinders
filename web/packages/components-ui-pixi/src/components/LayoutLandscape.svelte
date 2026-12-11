@@ -12,9 +12,15 @@
 	const context = getContext();
 	const W = $derived(context.stateLayoutDerived.mainLayoutStandard().width);
 	const H = $derived(context.stateLayoutDerived.mainLayoutStandard().height);
+	// the spin column sits just outside the standard area on wide phones, and moves in on 16:9 screens
+	const spinColumnX = $derived.by(() => {
+		const layout = context.stateLayoutDerived.mainLayoutStandard();
+		const rightEdge = W / 2 + context.stateLayoutDerived.canvasSizes().width / 2 / layout.scale;
+		return Math.min(W + 20, rightEdge - 165);
+	});
 </script>
 
-<Container x={20}>
+<Container x={20} scale={Math.min(1, context.stateLayoutDerived.canvasSizes().width / 800)}>
 	{@render props.gameName()}
 </Container>
 
@@ -48,7 +54,7 @@
 		</Container>
 	</Container>
 
-	<Container x={W + 20} y={H * 0.5 - 20}>
+	<Container x={spinColumnX} y={H * 0.5 - 20}>
 		<Container x={0} y={-215} scale={0.9}>
 			{@render props.buttonAutoSpin({ anchor: 0.5 })}
 		</Container>
@@ -77,16 +83,16 @@
 
 	<MainContainer standard alignVertical="bottom">
 		<Container x={60} y={H - 110}>
-			<Container scale={1.0} y={-170 * 4}>
+			<Container scale={1.0} y={-200 * 4}>
 				{@render props.buttonPayTable({ anchor: 0.5 })}
 			</Container>
-			<Container scale={1.0} y={-170 * 3}>
+			<Container scale={1.0} y={-200 * 3}>
 				{@render props.buttonGameRules({ anchor: 0.5 })}
 			</Container>
-			<Container scale={1.0} y={-170 * 2}>
+			<Container scale={1.0} y={-200 * 2}>
 				{@render props.buttonSettings({ anchor: 0.5 })}
 			</Container>
-			<Container scale={1.0} y={-170}>
+			<Container scale={1.0} y={-200}>
 				{@render props.buttonSoundSwitch({ anchor: 0.5 })}
 			</Container>
 			<Container scale={1.0}>

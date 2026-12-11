@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { GlobalStyle } from 'components-ui-html';
-	import { Authenticate, LoaderStakeEngine, LoadI18n } from 'components-shared';
+	import { Authenticate, LoadI18n } from 'components-shared';
 	import { stateMeta, stateUrlDerived } from 'state-shared';
 
 	import Game from '../components/Game.svelte';
@@ -13,7 +13,6 @@
 	type Props = { children: Snippet };
 
 	const props: Props = $props();
-	const loaderUrlStakeEngine = new URL('../../stake-engine-loader.gif', import.meta.url).href;
 
 	let fontReady = $state(false);
 	// preview builds load the play-money stand-in for the game server before anything asks for it
@@ -44,7 +43,5 @@
 	</Authenticate>
 	{/if}
 </GlobalStyle>
-
-<LoaderStakeEngine src={loaderUrlStakeEngine} />
 
 {@render props.children()}
