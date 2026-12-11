@@ -68,6 +68,7 @@ python audio/gen_audio.py web/apps/crown-of-cinders/static/assets/audio
 | `scene.py` | Base and free spins backgrounds, and the board frame with its glow overlay |
 | `extras.py` | Phoenix parts, title logo, win plates, buy cards, panels, buttons, ember cells, particles and the flame strip |
 | `pack.py` | Builds the atlases and single images under `static/assets/sprites` and `static/assets/symbols` |
+| `cover.py` | The cover image at 3000x4000: art only, with the title, and split into background and character layers. Run `python3 cover.py build/cover && node render.mjs build/cover build/cover_png 1` (about two minutes) |
 | `preview.py`, `mock.py` | Review sheets and mock screens in `art/build/preview` (not shipped) |
 
 What the pack step writes to `static/assets/sprites`:

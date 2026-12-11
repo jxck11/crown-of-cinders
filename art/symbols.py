@@ -135,7 +135,7 @@ SYMS["H2"] = sceptre()
 # =============================================================================================
 # H1 Ash King: a crowned mask of ash-grey stone, split by ember cracks, with burning eyes
 # =============================================================================================
-def ashking():
+def ashking(raw=False):
     d = "".join([
         lin("stL", [(0, "#DAD5E4"), (.5, "#A6A0B5"), (1, "#6F6880")], 0, 0, .4, 1),
         lin("stR", [(0, "#8A8499"), (.5, "#5C556B"), (1, "#352E42")], 1, 0, .6, 1),
@@ -194,6 +194,8 @@ def ashking():
     back = (f'<circle cx="{C}" cy="250" r="236" fill="url(#halo)" opacity=".8"/>' + flames(C - 100, 140, 26, 84, seed=3, licks=1)
             + flames(C + 100, 140, 26, 84, seed=5, licks=1) + flames(C - 36, 130, 22, 70, seed=8, licks=1) + flames(C + 36, 130, 22, 70, seed=9, licks=1))
     under = f'<polyline points="{P(ol[3:] + mir(ol[3:])[::-1])}" fill="none" stroke="{ORANGE}" stroke-width="4" stroke-linejoin="round" opacity=".9" filter="url(#glowS)"/>'
+    if raw:  # for the cover: the defs and the art without its halo
+        return d, back[back.index('/>') + 2:] + g + under + grille + eyes + wisps + cr + crown + glint(C - 72, 62, 20)
     return svg(back + g + under + grille + eyes + wisps + cr + crown + glint(C - 72, 62, 20), defs=d)
 
 SYMS["H1"] = ashking()
@@ -275,7 +277,7 @@ def feather(L, W, fill, stroke="#8A1230", sw=2.5, curve=.0):
             f'<path d="M{L * .08},0 Q{L * .5},{curve * W * .6} {L * .92},{curve * W * 1.8}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="{sw * .6}" stroke-linecap="round"/>')
 
 
-def wing(sx, shoulder, wrist, scale=1.0, n=(9, 8, 6)):
+def wing(sx, shoulder, wrist, scale=1.0, n=(9, 8, 6), arm=True):
     """One wing: three layers of feathers hung from the arm between shoulder and wrist. sx = 1 right, -1 left."""
     out = ""
     layers = [  # (count, length, width, fill, root shift, angle range)
@@ -292,6 +294,8 @@ def wing(sx, shoulder, wrist, scale=1.0, n=(9, 8, 6)):
             ln = L * (0.62 + 0.38 * math.sin(math.pi * (t ** .75) * .92 + .12)) * scale
             out += f'<g transform="translate({C + sx * x:.1f},{y:.1f}) scale({sx},1) rotate({ang:.1f})">{feather(ln, W * scale, fill, curve=-.18)}</g>'
     # arm: a bright leading edge
+    if not arm:
+        return out
     out += (f'<path d="M{C + sx * shoulder[0]},{shoulder[1] + 6} Q{C + sx * (shoulder[0] + wrist[0]) * .5},{(shoulder[1] + wrist[1]) * .5 - 26 * scale} {C + sx * wrist[0]},{wrist[1]}" '
             f'fill="none" stroke="#8A1230" stroke-width="{22 * scale}" stroke-linecap="round"/>'
             f'<path d="M{C + sx * shoulder[0]},{shoulder[1] + 6} Q{C + sx * (shoulder[0] + wrist[0]) * .5},{(shoulder[1] + wrist[1]) * .5 - 26 * scale} {C + sx * wrist[0]},{wrist[1]}" '
