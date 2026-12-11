@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { FadeContainer } from 'components-pixi';
 	import { stateUrlDerived } from 'state-shared';
@@ -35,11 +36,38 @@
 	});
 	const cover = $derived(Math.max(canvas.width, canvas.height) * 1.02);
 	const centre = $derived(page.width / 2);
+	// the wordmark sits in the middle 62% of the banner, so an upright screen can zoom in on it
+	const bannerScale = $derived(Math.min((canvas.width / 1920) * (upright ? 1.5 : 1), canvas.height / 1080));
 
-	const loaded = $derived(
-		context.stateApp.loaded && !!context.stateApp.loadedAssets?.['intro_embers.png'] && !hold,
+	// The publisher banner opens the game, then the loading bar fills. Both stay up long enough to be
+	// seen even when everything is already cached.
+	const SPLASH_MS = 2200;
+	const MIN_FILL_MS = 1800;
+	let now = $state(0);
+	let splashFrom = $state(0);
+	onMount(() => {
+		let frame = 0;
+		const tick = (time: number) => {
+			now = time;
+			if (!splashFrom && context.stateApp.loadedAssets?.studioBanner) splashFrom = time;
+			frame = requestAnimationFrame(tick);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
+	const splash = $derived(!splashFrom || now - splashFrom < SPLASH_MS);
+	const realProgress = $derived(Math.max(0, Math.min(1, context.stateApp.loadingProgress / 100)));
+	const assetsReady = $derived(
+		context.stateApp.loaded && !!context.stateApp.loadedAssets?.['intro_embers.png'],
 	);
-	const progress = $derived(hold ?? Math.max(0, Math.min(1, context.stateApp.loadingProgress / 100)));
+	const progress = $derived(
+		hold ??
+			Math.min(
+				assetsReady ? 1 : realProgress,
+				splashFrom ? Math.max(0, (now - splashFrom - SPLASH_MS) / MIN_FILL_MS) : 0,
+			),
+	);
+	const loaded = $derived(assetsReady && !hold && progress >= 1);
 
 	// Send every texture to the graphics card while the feature page is up, so the first big win or
 	// Phoenix burst does not stall on an upload.
@@ -136,23 +164,15 @@
 
 	<Container x={fit.x} y={fit.y} scale={fit.scale}>
 		{#if !loaded}
-			<Sprite
-				key="studioLogo"
-				anchor={0.5}
-				x={centre}
-				y={loading.presents - (upright ? 70 : 50)}
-				width={(upright ? 200 : 150) * (600 / 428)}
-				height={upright ? 200 : 150}
-			/>
 			<GameText
 				anchor={0.5}
 				x={centre}
-				y={loading.presents + (upright ? 70 : 52)}
-				size={upright ? 34 : 28}
-				letterSpacing={12}
-				strokeWidth={3}
+				y={loading.presents}
+				size={upright ? 46 : 42}
+				letterSpacing={10}
+				strokeWidth={4}
 				glow={0x000000}
-				text="PRESENTS"
+				text="1000X GAMES PRESENTS"
 			/>
 			<Sprite
 				key="logo"
@@ -279,4 +299,17 @@
 	{#if loaded && !leaving}
 		<PressToContinue hideText onpress={() => (leaving = true)} />
 	{/if}
+	<FadeContainer show={splash && !hold} duration={300}>
+		<Rectangle {...canvas} backgroundColor={0x07080c} />
+		{#if context.stateApp.loadedAssets?.studioBanner}
+			<Sprite
+				key="studioBanner"
+				anchor={0.5}
+				x={canvas.width / 2}
+				y={canvas.height / 2}
+				width={1920 * bannerScale}
+				height={1080 * bannerScale}
+			/>
+		{/if}
+	</FadeContainer>
 </FadeContainer>

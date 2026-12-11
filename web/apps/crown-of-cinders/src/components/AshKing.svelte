@@ -82,9 +82,10 @@
 	const placement = $derived.by(() => {
 		const type = context.stateLayoutDerived.layoutType();
 		const canvas = context.stateLayoutDerived.canvasSizes();
-		if (type === 'desktop' && canvas.width >= 700) return { x: 226, y: 804, scale: 0.44, mirror: true };
 		if (type === 'portrait') return { x: 400, y: 459, scale: 0.39, mirror: false };
-		return null;
+		if (type === 'tablet') return { x: 500, y: 318, scale: 0.3, mirror: false };
+		if (type === 'landscape') return { x: 215, y: 880, scale: 0.46, mirror: true };
+		return { x: 226, y: 804, scale: 0.44, mirror: true };
 	});
 
 	$effect(() => {

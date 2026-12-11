@@ -14,11 +14,8 @@
 			? FEATURE_NAMES[context.stateGame.feature]
 			: GAME_NAME,
 	);
-	// tablets show the title above the board; on upright phones the Ash King stands there instead
-	const showTitle = $derived(
-		!context.stateGameDerived.boardLayout().wide &&
-			context.stateLayoutDerived.layoutType() !== 'portrait',
-	);
+	// stacked layouts have the Ash King above the board, so the title is not drawn there
+	const showTitle = false;
 </script>
 
 <BoardContainer>

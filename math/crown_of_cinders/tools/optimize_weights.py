@@ -29,13 +29,13 @@ WEIGHT_TOTAL = 10**15
 
 # Targets. p_* are probabilities per round, rtp_* are shares of the mode's cost.
 TARGETS = {
-    "base": dict(rtp=0.965, max_odds=8_000_000, feature_odds=220, feature_rtp=0.37, base_odds=5.2),
-    "ember": dict(rtp=0.965, max_odds=3_000_000, feature_odds=48, base_rtp=0.295, base_odds=5.1),
+    "base": dict(rtp=0.96695, max_odds=8_000_000, feature_odds=220, feature_rtp=0.37, base_odds=5.2),
+    "ember": dict(rtp=0.96695, max_odds=3_000_000, feature_odds=48, base_rtp=0.295, base_odds=5.1),
 # tail_limit=(win, prob): cap the share of rounds paying `win` or more (Stake's Studio risk checks
 # allow at most 1% of rounds at 10,000x or more).
-    "bonus": dict(rtp=0.965, max_odds=500_000),
-    "inferno": dict(rtp=0.965, max_odds=40_000),
-    "phoenix": dict(rtp=0.965, max_odds=10_000, tail_limit=(10_000, 0.0095)),
+    "bonus": dict(rtp=0.96695, max_odds=500_000),
+    "inferno": dict(rtp=0.96695, max_odds=40_000),
+    "phoenix": dict(rtp=0.96695, max_odds=10_000, tail_limit=(10_000, 0.0095)),
 }
 
 

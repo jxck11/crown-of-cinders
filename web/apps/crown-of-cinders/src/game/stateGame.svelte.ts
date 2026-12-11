@@ -78,7 +78,7 @@ export const stateGame = $state({
 const BOARD_LAYOUT_MAP = {
 	desktop: { scale: 0.97, x: 0.5, y: 0.405, wide: true },
 	landscape: { scale: 1.08, x: 0.47, y: 0.42, wide: true },
-	tablet: { scale: 1.1, x: 0.5, y: 0.43, wide: false },
+	tablet: { scale: 0.98, x: 0.5, y: 0.475, wide: false },
 	portrait: { scale: 1.16, x: 0.5, y: 0.42, wide: false },
 } as const;
 

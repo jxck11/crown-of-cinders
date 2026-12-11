@@ -5,6 +5,11 @@ export default {
 		src: new URL('../../assets/sprites/studio_logo.webp', import.meta.url).href,
 		preload: true,
 	},
+	studioBanner: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/studio_banner.webp', import.meta.url).href,
+		preload: true,
+	},
 	studioLockup: {
 		type: 'sprite',
 		src: new URL('../../assets/sprites/studio_lockup.webp', import.meta.url).href,

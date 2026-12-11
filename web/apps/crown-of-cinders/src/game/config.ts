@@ -3,7 +3,7 @@ export default {
 	"providerName": "1000x_games",
 	"gameName": "crown_of_cinders",
 	"gameID": "crown_of_cinders",
-	"rtp": 0.965,
+	"rtp": 0.967,
 	"numReels": 6,
 	"numRows": [
 		5,
@@ -18,35 +18,35 @@ export default {
 			"cost": 1.0,
 			"feature": true,
 			"buyBonus": false,
-			"rtp": 0.965,
+			"rtp": 0.967,
 			"max_win": 50000.0
 		},
 		"ember": {
 			"cost": 3.0,
 			"feature": true,
 			"buyBonus": false,
-			"rtp": 0.965,
+			"rtp": 0.967,
 			"max_win": 50000.0
 		},
 		"bonus": {
 			"cost": 100.0,
 			"feature": false,
 			"buyBonus": true,
-			"rtp": 0.965,
+			"rtp": 0.967,
 			"max_win": 50000.0
 		},
 		"inferno": {
 			"cost": 300.0,
 			"feature": false,
 			"buyBonus": true,
-			"rtp": 0.965,
+			"rtp": 0.967,
 			"max_win": 50000.0
 		},
 		"phoenix": {
 			"cost": 1000.0,
 			"feature": false,
 			"buyBonus": true,
-			"rtp": 0.965,
+			"rtp": 0.967,
 			"max_win": 50000.0
 		}
 	},
