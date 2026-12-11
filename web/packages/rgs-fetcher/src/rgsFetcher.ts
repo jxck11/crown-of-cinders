@@ -11,7 +11,7 @@ export const rgsFetcher = {
 		variables?: paths[T]['post']['requestBody']['content']['application/json'];
 	}): Promise<TResponse> {
 		// preview builds install a local stand-in for the game server (see apps/*/src/game/demo.ts)
-		const demo = (globalThis as any).__DEMO_RGS__;
+		const demo = import.meta.env.VITE_DEMO ? (globalThis as any).__DEMO_RGS__ : undefined;
 		if (demo) return (await demo(options.url, options.variables)) as TResponse;
 
 		const response = await fetcher({

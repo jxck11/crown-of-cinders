@@ -4,6 +4,10 @@
 
 // lets the renderer run on hosts whose security policy forbids eval
 import 'pixi.js/unsafe-eval';
+import { Assets } from 'pixi.js';
+
+// decode images on the page itself, so the packed single-file preview can hand them over from memory
+Assets.setPreferences({ preferWorkers: false });
 
 const API = 1_000_000;
 const COST: Record<string, number> = { BASE: 1, EMBER: 3, BONUS: 100, INFERNO: 300, PHOENIX: 1000 };

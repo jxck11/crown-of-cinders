@@ -94,4 +94,6 @@ Cinzel and Inter are bundled under the SIL Open Font License. The licence texts 
 
 `cd web/apps/crown-of-cinders && pnpm build:demo` builds a version that runs without the Stake Engine
 server: it plays real rounds sampled from the math output (`static/demo/*.json`) with an in-memory
-play-money balance (`src/game/demo.ts`). The normal `pnpm build` is unaffected and contains none of this.
+play-money balance (`src/game/demo.ts`). `python3 scripts/pack-demo.py build preview.html` then packs it
+into one self-contained html file that opens from anywhere. The normal `pnpm build` is unaffected and
+contains none of this.
