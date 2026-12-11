@@ -74,7 +74,9 @@ python audio/gen_audio.py web/apps/crown-of-cinders/static/assets/audio
 What the pack step writes to `static/assets/sprites`:
 
 - `game.json` + `game.webp`: symbols at 256, `ember_low`, `ember_mid`, `ember_high`, `win_frame`, `spark`, `glow`, `flame`,
-  `panel`, and the newer `ash`, `streak`, `smoke`, `ring`, `ray` and `flame_0` to `flame_7` (a looping flame, 128x192 each).
+  `panel`, and the newer `ash`, `streak`, `smoke`, `ring`, `ray`, `flame_0` to `flame_7` (a looping flame, 128x192 each), and the bonus
+  column highlight: `antic_frame` and `antic_heat` (240x1040, one reel plus 10 units of glow a side; heat is additive) and
+  `antic_chevron` (200x200 additive tile to scroll up the reel).
 - `ui.json` + `ui.webp`: `win_smoulder`, `win_blaze`, `win_inferno`, `win_rebirth`, `win_max` (1000x300, no text; the plaque
   centre is at 50%, 64%), `buy_ember`, `buy_freespins`, `buy_inferno`, `buy_phoenix` (420x560, text goes in the lower third),
   `btn_gold`, `btn_dark` (480x140), `btn_round` (200) and `panel9` (192x192, nine-slice with 56 px insets).

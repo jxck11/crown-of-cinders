@@ -38,7 +38,7 @@ def atlas(name, items, width=2048, pad=4):
 
 # ---- game atlas: the original frame names and sizes, plus new particles and the flame strip ----
 items = [(n, load(f"{B}/png2x/{n}.png", (256, 256))) for n in SYMS]
-for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray'] + [f'flame_{i}' for i in range(8)]:
+for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray', 'antic_chevron', 'antic_frame', 'antic_heat'] + [f'flame_{i}' for i in range(8)]:
     items.append((n, load(f"{B}/extras_png/{n}.png")))
 atlas("game", items)
 for n in SYMS:
