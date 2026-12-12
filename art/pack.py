@@ -123,7 +123,7 @@ json.dump({
     "floor": rel(rig["floor"]), "staff_foot": rel(rig["staff_foot"]), "hand_tip": rel(rig["hand_tip"]),
     "head_group": [n if n == "crown_flames" else n + ".png" for n in rig["head_group"]],
     "parts": kmeta, "head_pivot": rel(rig["head_pivot"]), "crown_flames": [rel(f) for f in rig["crown_flames"]], "staff_flame": rel(rig["staff_flame"]),
-    "rest": to_px(rig["rest"]), "poses": poses,
+    "rest": to_px(rig["rest"]), "poses": poses, "crown_fire": rig.get("crown_fire", True),
 }, open(os.path.join(SPR, "king_rig.json"), "w"), indent=1)
 
 # ---- premium atlas: layers for animating the Ash King, Crown, Wild and Phoenix symbols ----

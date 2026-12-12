@@ -123,7 +123,8 @@ def feature_panel():
             b += cel(rrect_d(x - 6, y, 72, 30, 4), STEEL, STEEL_D, STEEL_L, 7, dx=0, dy=-8)
     b += plank(24, 800, 1152, 64, sw=9, seed=3, r=8)
     b += cel(f"M20,150 H1180 L1140,60 Q600,-10 60,60 Z", RED, RED_D, RED_L, 9, dx=0, dy=-22)
-    b += plank(330, 62, 540, 74, CREAM, CREAM_D, WHITE, sw=7, seed=9, r=8)
+    for k in range(-2, 3):
+        b += badge(600 + k * 150, 92, 30 if k else 40, sw=5)
     b += '</g>'
     b += badge(86, 196, 44, sw=6) + badge(1114, 196, 44, sw=6)
     out("feature_panel", b, VW, VH, defs=defs)

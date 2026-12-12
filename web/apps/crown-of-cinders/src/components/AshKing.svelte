@@ -250,6 +250,8 @@
 		tongue(0, -20, 540, 0.6),
 	];
 	crownBox.addChild(crownGlow, ...crownFire.flatMap(({ item, core }) => [item, core]));
+	// a figure with nothing on its head to burn (the coyote's hat) says so in its rig; its staff fire still climbs
+	crownBox.visible = (rig as { crown_fire?: boolean }).crown_fire !== false;
 	const headSprite = sprite('king_head.png');
 	const mouth = sprite('king_mouth.png');
 	const jaw = sprite('king_jaw.png');
@@ -813,7 +815,7 @@
 				sparkDebt -= 1;
 				const roll = Math.random();
 				// crown sparks follow the head: close enough at this size without tracking its tilt
-				if (roll < 0.3) throwSpark(STAFF_HEAD.x, STAFF_HEAD.y - 60, 1);
+				if (roll < 0.3 || (!crownBox.visible && roll < 0.75)) throwSpark(STAFF_HEAD.x, STAFF_HEAD.y - 60, 1);
 				else if (roll < 0.75 || featureMix < 0.5) throwSpark((Math.random() - 0.5) * 300, CROWN_Y - 80, 1);
 				else throwSpark((Math.random() - 0.5) * 640, -420, 1.3);
 			}

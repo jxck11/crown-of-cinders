@@ -270,7 +270,7 @@ if __name__ == "__main__":
         "scale": K, "canvas": {"w": round(VW * K), "h": round(VH * K)}, "origin": px(CX, BASE),
         "pivots": {n: px(*pv) for n, pv in PIVOT.items()},
         "head_pivot": px(*HEAD_PIVOT), "crown_flames": fl, "staff_flame": dict(px(*STAFF_FLAME), height=round(150 * K)),
-        "order": ORDER, "head_group": HEAD_GROUP, "rest": REST, "poses": POSES,
+        "order": ORDER, "head_group": HEAD_GROUP, "rest": REST, "poses": POSES, "crown_fire": False,
         "sleeve": {"length": round(SLEEVE_LEN * K), "shoulder_l": px(*SHOULDER_L), "shoulder_r": px(*SHOULDER_R), "elbow_l": px(*HAND_E), "elbow_r": px(*ARM_ELBOW)},
         "floor": px(CX, FLOOR), "staff_foot": px(STAFF_X, FLOOR), "hand_tip": px(HAND_W[0], HAND_W[1] + 200),
     }

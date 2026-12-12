@@ -148,11 +148,11 @@ def background(name, feature):
     d += f'<circle cx="{sx_}" cy="{sy_}" r="{sr}" fill="{GOLD_L if not feature else "#FF5A3C"}" stroke="{INK}" stroke-width="{LW}"/>'
     d += f'<circle cx="{sx_ - sr * .12}" cy="{sy_ - sr * .12}" r="{sr * .8}" fill="{WHITE if not feature else "#FF8A4A"}" opacity=".7"/>'
     if not feature:
-        for x, y, s_, op in ((250, 330, 1.0, 1), (1700, 250, 1.2, 1), (1340, 600, .7, .95), (560, 640, .6, .95), (60, 760, .8, .9), (1900, 790, .7, .9), (930, 160, .55, .9)):
+        for x, y, s_, op in ((420, 250, 1.0, 1), (1700, 250, 1.2, 1), (1340, 600, .7, .95), (640, 700, .6, .95), (1900, 790, .7, .9), (930, 160, .55, .9)):
             POINTS["clouds"].append({"x": round(x / S, 4), "y": round(y / S, 4), "size": round(400 * s_ / S, 4)})
             d += cloud(x, y, s_, op=op)
     else:
-        for x, y, s_ in ((250, 330, 1.0), (1700, 250, 1.2), (1340, 560, .7), (560, 600, .6), (930, 160, .55)):
+        for x, y, s_ in ((420, 250, 1.0), (1700, 250, 1.2), (1340, 560, .7), (640, 660, .6), (930, 160, .55)):
             d += cloud(x, y, s_, "#FF9A6A", "#B8406A", .95)
     # far mesas, then the nearer buttes framing the town
     far, far_d = ("#B99AD6", "#9478BE") if not feature else ("#6A2A6E", "#4E1C58")
