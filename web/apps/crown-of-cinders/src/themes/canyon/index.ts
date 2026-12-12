@@ -10,6 +10,8 @@ export const THEME: Theme = {
 	id: 'canyon',
 	title: 'Coyote Canyon',
 	gameName: 'COYOTE CANYON',
+	// the reels follow each other more closely and each one's symbols drop in a longer string
+	spin: { reelFallInDelay: 58, symbolFallInInterval: 44, reelFallOutDelay: 105, symbolFallOutInterval: 34 },
 	fontFamily: 'Lilita One',
 	fontScale: 1,
 	symbolLabels: {

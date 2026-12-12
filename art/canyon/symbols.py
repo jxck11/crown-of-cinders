@@ -212,6 +212,8 @@ def head_parts():
     for sx in (-1, 1):      # whisker dots
         for k, (dx, dy) in enumerate(((46, 384), (70, 372), (62, 400))):
             h += f'<circle cx="{C + sx * dx}" cy="{dy}" r="4" fill="{FUR_D}"/>'
+    for sx in (-1, 1):      # brows: low and level, the sly look
+        h += ol(f"M{C + sx * 20},236 Q{C + sx * 70},196 {C + sx * 130},212 Q{C + sx * 76},218 {C + sx * 28},252 Z", FUR_D, 5)
     p["head"] = h
     # the chin: its top edge is the mouth line, a smirk hooked up on one side
     p["jaw"] = (f'<path d="M{C - 66},398 Q{C - 34},420 {C},400 Q{C + 36},420 {C + 78},384 Q{C + 70},438 {C + 30},456 Q{C},468 {C - 30},456 Q{C - 58},438 {C - 66},398 Z" '
@@ -233,15 +235,13 @@ def head_parts():
         e += f'<path d="M{ex - 60},{258 + sx * 8} L{ex + 60},{258 - sx * 8} V200 H{ex - 60} Z" fill="{FUR_D}"/>'
         e += f'<path d="M{ex - 60},{258 + sx * 8} L{ex + 60},{258 - sx * 8}" stroke="{INK}" stroke-width="7"/></g>'
         f += f'<ellipse cx="{ex}" cy="272" rx="80" ry="54" fill="url(#hot)"/><ellipse cx="{ex}" cy="278" rx="34" ry="24" fill="#fff"/>'
-        # brows ride on the hat part so they lift with it
-        b += ol(f"M{C + sx * 20},236 Q{C + sx * 70},196 {C + sx * 130},212 Q{C + sx * 76},218 {C + sx * 28},252 Z", FUR_D, 5)
     p["eyes"] = e
     p["eye_flare"] = f
     # the hat: brim swept up at the sides, a dented crown, a red band with the badge
     brim = (f"M{C - 232},150 C{C - 190},206 {C - 90},176 {C},180 C{C + 90},176 {C + 190},206 {C + 232},150 C{C + 196},112 {C + 150},124 {C + 112},136 "
             f"L{C - 112},136 C{C - 150},124 {C - 196},112 {C - 232},150 Z")
     crown = (f"M{C - 114},150 C{C - 126},66 {C - 86},10 {C - 34},34 Q{C},50 {C + 34},34 C{C + 86},10 {C + 126},66 {C + 114},150 Z")
-    hat = b
+    hat = ""
     hat += cel(crown, WOOD, WOOD_D, WOOD_L, SW + 1, dx=-16, dy=-12,
                inside=flat(f"M{C - 130},108 Q{C},128 {C + 130},108 V152 H{C - 130} Z", RED) + line(f"M{C - 130},108 Q{C},128 {C + 130},108", 5) + line(f"M{C},48 V84", 6, WOOD_D))
     hat += cel(brim, WOOD, WOOD_D, WOOD_L, SW + 1, dx=-10, dy=-12)

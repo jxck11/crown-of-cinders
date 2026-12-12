@@ -1,3 +1,5 @@
+import { THEME } from '$theme';
+import type { Theme } from '../themes/types';
 import _ from 'lodash';
 import type { Tween } from 'svelte/motion';
 
@@ -29,6 +31,9 @@ const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 	}
 };
 
+// a theme may bring its own rhythm for the reels at normal speed
+const THEME_SPIN_OPTIONS = { ...SPIN_OPTIONS_DEFAULT, ...((THEME as Theme).spin ?? {}) };
+
 const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 	const reel = createReelForCascading({
 		reelIndex,
@@ -46,7 +51,7 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 	});
 
 	reel.reelState.spinOptions = () =>
-		reel.reelState.spinType === 'fast' ? SPIN_OPTIONS_FAST : SPIN_OPTIONS_DEFAULT;
+		reel.reelState.spinType === 'fast' ? SPIN_OPTIONS_FAST : THEME_SPIN_OPTIONS;
 
 	return reel;
 });

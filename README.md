@@ -72,6 +72,12 @@ THEME=canyon pnpm run build --filter=crown-of-cinders    # Coyote Canyon
   component only it has (the background animation).
 - `themes/<theme>/static`: its art, laid over `static` when it is built. The file names are the same in
   every theme, so the components do not know which one they draw.
+- `src/themes/<theme>/components` (optional): the theme's own animations. A file here with the same name
+  as one in `src/components` takes its place while that theme is built (`themes/override-plugin.js`);
+  the shared file is not edited, so the other themes animate as before. Coyote Canyon animates
+  everything this way: its character, symbols, wins, tumbles, lit cells, board effects, banners, free
+  spins panels, the eagle moment, the scene change and the near-miss highlight.
+  `CLASSIC_ANIMATIONS=1 THEME=canyon` builds it with the shared animations instead.
 - `themes/<theme>/palette.js`: how the colours written in the shared components are turned into the
   theme's colours while the code is bundled. The first theme has none and is built exactly as written.
 - `themes/<theme>/theme.json`: the page title and backdrop.
