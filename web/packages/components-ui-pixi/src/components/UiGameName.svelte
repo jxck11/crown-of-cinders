@@ -24,6 +24,8 @@
 			fontWeight: '600',
 			lineHeight: REM * 2,
 			fill: WHITE,
+			// a thin dark edge keeps the clock readable over a bright sky or a cloud
+			stroke: { color: 0x000000, width: 3, alpha: 0.55 },
 		},
 	} as const;
 
