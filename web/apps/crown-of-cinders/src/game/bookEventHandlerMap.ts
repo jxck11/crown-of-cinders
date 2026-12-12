@@ -10,6 +10,7 @@ import { winLevelMap, type WinLevel } from './winLevelMap';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
+import { KING_CAST_LANDS } from './constants';
 
 const wait = (time: number) => waitForTimeout(time / stateBetDerived.timeScale());
 
@@ -31,6 +32,16 @@ const musicForGameType = () =>
 	});
 
 let winBeforeSpin = 0;
+let winsThisSpin = 0;
+
+// How hard the Ash King throws his fire at a win: by its size in bets, and harder deep in a run of
+// tumbles. Book amounts are in hundredths of the base bet.
+const castPower = (amount: number) => {
+	const bets = amount / 100;
+	if (bets >= 10 || winsThisSpin >= 5) return 3;
+	if (bets >= 1 || winsThisSpin >= 3) return 2;
+	return 1;
+};
 
 // Shows a win. Big wins (by multiplier of the base bet) get a banner, other wins a quick count up.
 const presentWin = async ({ amount, duration }: { amount: number; duration: number }) => {
@@ -71,6 +82,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		stateGame.winFocus = false;
+		winsThisSpin = 0;
 		eventEmitter.broadcast({ type: 'kingPose', name: 'spin' });
 		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
 	},
@@ -81,9 +93,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			amount: bookEvent.totalWin,
 			wins: bookEvent.wins.map((win) => ({ amount: win.win, positions: uniquePositions(win.positions) })),
 		});
-		eventEmitter.broadcast({ type: 'kingPose', name: 'win_small' });
+		// the Ash King throws fire at the winning cells; it lands as they finish their dance, and the
+		// embers light under it
+		const positions = _.flatten(bookEvent.wins.map((win) => win.positions));
+		winsThisSpin += 1;
+		const power = castPower(bookEvent.totalWin);
+		eventEmitter.broadcast({ type: 'kingCast', cells: uniquePositions(positions), power, win: true });
 		stateGame.winFocus = true;
-		await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
+		await Promise.all([animateSymbols({ positions }), wait(KING_CAST_LANDS[power])]);
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
 		if (bookEvent.amount > 0) {
@@ -98,16 +115,20 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await wait(260);
 	},
 	igniteEmbers: async (bookEvent: BookEventOfType<'igniteEmbers'>) => {
-		if (bookEvent.embers.length > 0) {
+		if (bookEvent.embers.length === 0) return;
+		// Ember Spins: the Ash King lights the cells himself; the reels start while his fire is in the air
+		eventEmitter.broadcast({ type: 'kingCast', cells: bookEvent.embers, power: 1 });
+		wait(KING_CAST_LANDS[1]).then(() => {
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ember', forcePlay: true });
-		}
-		stateGameDerived.setEmbers(bookEvent.embers);
+			stateGameDerived.setEmbers(bookEvent.embers);
+		});
 	},
 	coolEmbers: async () => {
 		stateGameDerived.clearEmbers();
 	},
 	phoenixRise: async (bookEvent: BookEventOfType<'phoenixRise'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_phoenix', forcePlay: true });
+		eventEmitter.broadcast({ type: 'kingPose', name: 'phoenix' });
 		eventEmitter.broadcast({ type: 'phoenixFlash', positions: bookEvent.positions });
 		await Promise.all([animateSymbols({ positions: bookEvent.positions }), wait(450)]);
 		stateGameDerived.setEmberGrid(bookEvent.embers);
@@ -119,7 +140,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_explode', forcePlay: true });
-		eventEmitter.broadcast({ type: 'kingPose', name: 'tumble' });
 		await eventEmitter.broadcastAsync({
 			type: 'tumbleBoardExplode',
 			explodingPositions: bookEvent.explodingSymbols,
@@ -192,6 +212,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	featureStart: async (bookEvent: BookEventOfType<'featureStart'>) => {
 		stateGame.feature = bookEvent.feature;
 		if (bookEvent.embers.length > 0) {
+			// the cells that start lit: the Ash King lights them
+			eventEmitter.broadcast({ type: 'kingCast', cells: bookEvent.embers, power: 2 });
+			await wait(KING_CAST_LANDS[2]);
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ember', forcePlay: true });
 			stateGameDerived.setEmbers(bookEvent.embers);
 			await wait(500);
@@ -239,8 +262,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
-		// the Ash King keeps count: a run of dead spins wears on him
-		eventEmitter.broadcast({ type: 'kingPose', name: bookEvent.amount > 0 ? 'round_win' : 'round_miss' });
+		// the round is over: the Ash King turns back from the board
+		eventEmitter.broadcast({ type: 'kingPose', name: 'round_end' });
 	},
 	// front end only: rebuilds the feature state when a round is resumed
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
