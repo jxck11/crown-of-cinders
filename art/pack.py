@@ -50,6 +50,8 @@ for n in SYMS:
 # ---- fx atlas: painted effects used by the win, burst and big win animations ----
 atlas("fx", [(n, load(f"{FX}/{n}.png")) for n in [f'burst_{i}' for i in range(12)] + [f'coin_{i}' for i in range(8)] + ['shock', 'flare', 'rays', 'puff', 'shard']])
 
+load(f"{FX}/fog.png").save(os.path.join(SPR, "fog.webp"), quality=80, alpha_quality=80, method=6)
+
 # ---- ui atlas ----
 ui = ['win_smoulder', 'win_blaze', 'win_inferno', 'win_rebirth', 'win_max', 'buy_ember', 'buy_freespins', 'buy_inferno', 'buy_phoenix', 'btn_gold', 'btn_dark', 'btn_round', 'panel9']
 atlas("ui", [(n, load(f"{B}/extras_png/{n}.png")) for n in ui])

@@ -15,6 +15,16 @@
 	const props: Props = $props();
 	const context = getContext();
 
+	// a falling symbol stretches a little along its path
+	let lastY = props.tumbleSymbol.symbolY.current;
+	let stretch = $state(0);
+	$effect(() => {
+		const y = props.tumbleSymbol.symbolY.current;
+		const moved = y - lastY;
+		lastY = y;
+		stretch = props.tumbleSymbol.symbolState === 'static' ? Math.max(0, Math.min(0.14, moved / 160)) : 0;
+	});
+
 	// dust and sparks where the symbol comes down
 	$effect(() => {
 		if (props.tumbleSymbol.symbolState !== 'land') return;
@@ -35,6 +45,7 @@
 	animating={props.tumbleSymbol.symbolState === 'explosion'}
 >
 	<Symbol
+		{stretch}
 		state={props.tumbleSymbol.symbolState}
 		rawSymbol={props.tumbleSymbol.rawSymbol}
 		oncomplete={() => {

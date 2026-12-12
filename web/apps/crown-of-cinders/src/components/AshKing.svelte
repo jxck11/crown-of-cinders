@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type KingPose = 'win_small' | 'win_big' | 'trigger';
+	export type KingPose = 'win_small' | 'win_big' | 'trigger' | 'spin' | 'tumble';
 	export type EmitterEventAshKing = { type: 'kingPose'; name: KingPose };
 </script>
 
@@ -25,7 +25,63 @@
 	const texture = (key: string) => context.stateApp.loadedAssets[key] as PIXI.Texture;
 	const radians = (degrees: number) => (degrees * Math.PI) / 180;
 	const REST = rig.rest as Channels;
-	const POSES = rig.poses as unknown as Record<string, { keys?: Keys; loop?: Loop; rest?: Channels }>;
+	// Smaller moves written here, on top of the ones in the rig file. Times in ms, values as in the rig.
+	const EXTRA_POSES: Record<string, { keys: Keys }> = {
+		// a spin starts: he glances at the board and lifts the sceptre a touch
+		spin: {
+			keys: {
+				'head.rotation': [[0, 0], [150, -5], [450, -3], [850, 0]],
+				'head.y': [[0, 0], [150, 4], [600, 0]],
+				'arm.y': [[0, 0], [170, -16], [520, 0]],
+				'flames.scale': [[0, 1], [200, 1.2], [700, 1]],
+			},
+		},
+		// symbols burn away: he pumps the sceptre and the fire jumps
+		tumble: {
+			keys: {
+				'root.y': [[0, 0], [90, 7], [260, -10], [560, 0]],
+				'shoulders.y': [[0, 0], [110, 5], [280, -8], [600, 0]],
+				'head.rotation': [[0, 0], [200, -4], [600, 0]],
+				'arm.y': [[0, 0], [110, 8], [270, -40], [420, 4], [650, 0]],
+				'arm.rotation': [[0, 0], [270, -4], [650, 0]],
+				'jaw.y': [[0, 0], [200, 9], [520, 0]],
+				'flare.alpha': [[0, 0], [200, 0.75], [800, 0]],
+				'flames.scale': [[0, 1], [240, 1.55], [900, 1]],
+			},
+		},
+		// idle: taps the sceptre on the ground
+		fidget_tap: {
+			keys: {
+				'arm.y': [[0, 0], [300, -38], [400, 7], [520, -5], [700, 0]],
+				'root.y': [[0, 0], [400, 0], [450, 3], [700, 0]],
+				'flames.scale': [[0, 1], [400, 1], [460, 1.45], [1000, 1]],
+				'flare.alpha': [[0, 0], [400, 0], [460, 0.5], [1000, 0]],
+			},
+		},
+		// idle: turns to look across the hall, then back
+		fidget_look: {
+			keys: {
+				'head.rotation': [[0, 0], [450, 7], [1500, 6], [2000, 0]],
+				'root.rotation': [[0, 0], [500, 1.5], [1500, 1.5], [2100, 0]],
+				'flare.alpha': [[0, 0], [600, 0.3], [1400, 0.3], [2000, 0]],
+			},
+		},
+		// idle: draws himself up and lets the fire swell
+		fidget_swell: {
+			keys: {
+				'root.scale': [[0, 1], [600, 1.025], [1300, 1.025], [1900, 1]],
+				'shoulders.y': [[0, 0], [600, -9], [1300, -9], [1900, 0]],
+				'head.y': [[0, 0], [600, -6], [1300, -6], [1900, 0]],
+				'heat.alpha': [[0, 0], [700, 0.5], [1300, 0.5], [2100, 0]],
+				'flames.scale': [[0, 1], [700, 1.5], [1300, 1.4], [2100, 1]],
+			},
+		},
+	};
+	const FIDGETS = ['fidget_tap', 'fidget_look', 'fidget_swell'];
+	const POSES = { ...(rig.poses as object), ...EXTRA_POSES } as unknown as Record<
+		string,
+		{ keys?: Keys; loop?: Loop; rest?: Channels }
+	>;
 
 	const sprite = (key: keyof typeof rig.parts, textureKey: string = key) => {
 		const part = rig.parts[key];
@@ -75,6 +131,35 @@
 
 	root.addChild(wingLeft, wingRight, body, shoulderLeft, shoulderRight, chain, heat, head, arm);
 
+	// sparks that lift off the crown and the sceptre, in the puppet's own units
+	const sparkLayer = new PIXI.Container();
+	root.addChild(sparkLayer);
+	const sparks = Array.from({ length: 36 }, () => {
+		const item = new PIXI.Sprite(texture('spark.png'));
+		item.anchor.set(0.5);
+		item.blendMode = 'add';
+		item.visible = false;
+		sparkLayer.addChild(item);
+		return { item, x: 0, y: 0, vx: 0, vy: 0, life: 0, span: 1, size: 0 };
+	});
+	const throwSpark = (x: number, y: number, power: number) => {
+		const spark = sparks.find((entry) => entry.life <= 0);
+		if (!spark) return;
+		spark.x = x + (Math.random() - 0.5) * 50;
+		spark.y = y - 30;
+		spark.vx = (Math.random() - 0.5) * 120 * power;
+		spark.vy = -(120 + Math.random() * 240) * power;
+		spark.span = spark.life = 0.7 + Math.random() * 0.9;
+		spark.size = 16 + Math.random() * 26;
+	};
+	let sparkDebt = 0;
+	let burstAt = -1; // ms into a pose at which the sceptre throws a burst
+	let tumbles = 0; // tumbles so far in this spin; the fire builds with each one
+	let chainHeat = 0;
+	let blinkIn = 3000;
+	let blink = 0;
+	let fidgetIn = 6000;
+
 	let baseScale = 0.44;
 	let mirror = -1;
 
@@ -98,7 +183,7 @@
 
 	let time = 0;
 	let featureMix = 0;
-	let pose: { keys: Keys; elapsed: number; length: number; hold: boolean; fade: number } | null = null;
+	let pose: { keys: Keys; elapsed: number; length: number; hold: boolean; fade: number; big: boolean } | null = null;
 
 	// What the last pose added on top of the standing loop. When a pose is replaced or ends away from
 	// rest, this is carried over and eased out, so the puppet never jumps from one frame to the next.
@@ -122,9 +207,15 @@
 	const play = (name: string, hold = false) => {
 		const keys = POSES[name]?.keys;
 		if (!keys) return;
+		// a big move is not cut short by a small one
+		if (pose && !pose.hold && pose.big && pose.elapsed < pose.length && (name === 'spin' || name === 'tumble' || name === 'win_small')) return;
+		if (name === 'spin') tumbles = 0;
+		if (name === 'tumble') tumbles += 1;
+		burstAt = name === 'trigger' ? 420 : name === 'fidget_tap' ? 400 : name === 'tumble' ? 270 : -1;
+		fidgetIn = 7000 + Math.random() * 6000;
 		const length = Math.max(...Object.values(keys).map((track) => track[track.length - 1][0]));
 		handOver();
-		pose = { keys, elapsed: 0, length, hold, fade: 1 };
+		pose = { keys, elapsed: 0, length, hold, fade: 1, big: name === 'win_big' || name === 'trigger' };
 	};
 
 	const sample = (track: number[][], at: number) => {
@@ -174,6 +265,28 @@
 				});
 			});
 
+			// More life while standing: a slower second sway under the rig's breathing, a blink now and
+			// then, and a small move of his own when nothing has happened for a while.
+			value['head.rotation'] += 1.3 * Math.sin(time / 2900) + 0.7 * Math.sin(time / 1730);
+			value['root.rotation'] += 0.45 * Math.sin(time / 4700);
+			value['root.scale'] += 0.006 * Math.sin(time / 1900);
+			value['arm.rotation'] += 0.6 * Math.sin(time / 2300);
+			value['crown.y'] += 1.6 * Math.sin(time / 1900 + 1);
+			blinkIn -= delta;
+			if (blinkIn <= 0) {
+				blinkIn = 2600 + Math.random() * 3800;
+				blink = 1;
+			}
+			blink = Math.max(0, blink - delta / 170);
+			value['eyes.alpha'] -= 0.85 * Math.sin(Math.min(1, blink) * Math.PI);
+			// each tumble in a row stokes him; it dies down once the spin is over
+			chainHeat += (Math.min(tumbles, 6) / 6 - chainHeat) * Math.min(1, delta / 400);
+			value['flames.scale'] += chainHeat * 0.7;
+			value['heat.alpha'] += chainHeat * 0.8;
+			value['flare.alpha'] += chainHeat * 0.5;
+			fidgetIn -= delta;
+			if (fidgetIn <= 0 && !pose && !feature) play(FIDGETS[Math.floor(Math.random() * FIDGETS.length)]);
+
 			// a reel still turning with a bonus in reach: lean in and hold until it stops
 			const anticipating = context.stateGame.board.some((reel) => reel.reelState.anticipating);
 			if (anticipating && !pose?.hold) play('near_miss', true);
@@ -197,6 +310,10 @@
 					offsets[channel] = (sample(track, current.elapsed) - REST[channel]) * weight;
 					value[channel] += offsets[channel];
 				});
+				if (burstAt >= 0 && current.elapsed >= burstAt) {
+					burstAt = -1;
+					for (let index = 0; index < 16; index += 1) throwSpark(rig.staff_flame.x, rig.staff_flame.y + value['arm.y'], 2.2);
+				}
 				const finished = current.hold ? current.fade <= 0 : current.elapsed >= current.length;
 				if (finished) {
 					handOver();
@@ -238,9 +355,38 @@
 				if (index < crownFlames.length) entry.item.y = entry.y + value['crown.y'];
 			});
 		};
+		const sparkTick = (ticker: PIXI.Ticker) => {
+			if (!root.visible) return;
+			const seconds = Math.min(ticker.deltaMS, 50) / 1000;
+			sparkDebt += seconds * (5 + chainHeat * 14 + featureMix * 6);
+			while (sparkDebt >= 1) {
+				sparkDebt -= 1;
+				const from = Math.random() < 0.3 ? rig.staff_flame : rig.crown_flames[Math.floor(Math.random() * rig.crown_flames.length)];
+				// crown sparks follow the head: close enough at this size without tracking its tilt
+				throwSpark(from.x, from.y, 1);
+			}
+			sparks.forEach((spark) => {
+				if (spark.life <= 0) {
+					spark.item.visible = false;
+					return;
+				}
+				spark.life -= seconds;
+				spark.vx *= 1 - seconds * 1.2;
+				spark.vy += 60 * seconds;
+				spark.x += (spark.vx + Math.sin(time / 300 + spark.size) * 30) * seconds;
+				spark.y += spark.vy * seconds;
+				const left = Math.max(0, spark.life / spark.span);
+				spark.item.visible = true;
+				spark.item.position.set(spark.x, spark.y);
+				spark.item.width = spark.item.height = spark.size * (0.4 + 0.6 * left);
+				spark.item.alpha = Math.min(1, left * 2);
+			});
+		};
 		PIXI.Ticker.shared.add(tick);
+		PIXI.Ticker.shared.add(sparkTick);
 		return () => {
 			PIXI.Ticker.shared.remove(tick);
+			PIXI.Ticker.shared.remove(sparkTick);
 		};
 	});
 </script>

@@ -5,6 +5,7 @@ import { createGetEmptyPaddedBoard } from 'utils-slots';
 import { SYMBOL_SIZE, REEL_PADDING, BOARD_DIMENSIONS, WIN_TIERS } from './constants';
 import { eventEmitter } from './eventEmitter';
 import type { Bet, BookEventOfType } from './typesBookEvent';
+import type { Position } from './types';
 import { bookEventHandlerMap } from './bookEventHandlerMap';
 
 export const { getEmptyBoard } = createGetEmptyPaddedBoard({ reelsDimensions: BOARD_DIMENSIONS });
@@ -73,4 +74,14 @@ export const getEmberTier = (value: number) => {
 	if (value >= 50) return 'high' as const;
 	if (value >= 10) return 'mid' as const;
 	return 'low' as const;
+};
+
+// Symbols burn away in a ripple, left to right and top to bottom, not all at once.
+// Returns the wait in milliseconds before the symbol at `position` goes.
+export const getExplodeDelay = (position: Position, positions: Position[]) => {
+	const rank = positions.filter(
+		(other) => other.reel < position.reel || (other.reel === position.reel && other.row < position.row),
+	).length;
+	const step = Math.min(45, 420 / Math.max(1, positions.length));
+	return (rank * step) / stateBetDerived.timeScale();
 };

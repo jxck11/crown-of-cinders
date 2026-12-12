@@ -1,5 +1,7 @@
 <script lang="ts" module>
-	export type EmitterEventBoardFx = { type: 'fxLand'; x: number; y: number; name: string };
+	export type EmitterEventBoardFx =
+		| { type: 'fxLand'; x: number; y: number; name: string }
+		| { type: 'fxEmber'; x: number; y: number; value: number };
 </script>
 
 <script lang="ts">
@@ -11,7 +13,7 @@
 
 	import { getContext } from '../game/context';
 	import { BOARD_SIZES, SYMBOL_SIZE, SYMBOL_FX_COLOR, BOARD_DIMENSIONS } from '../game/constants';
-	import { getSymbolX, getSymbolY } from '../game/utils';
+	import { getSymbolX, getSymbolY, getExplodeDelay } from '../game/utils';
 	import type { Position } from '../game/types';
 
 	// Every effect that plays over the board: the burst when symbols burn away, sparks and glints on
@@ -202,8 +204,10 @@
 			explodingPositions.forEach((position) => {
 				const name = context.stateGame.tumbleBoardBase[position.reel]?.[position.row]?.rawSymbol.name ?? '';
 				const point = symbolPoint(position);
-				burstAt(point.x, point.y, name, 0.1 + Math.random() * 0.05);
+				burstAt(point.x, point.y, name, 0.1 + getExplodeDelay(position, explodingPositions) / 1000);
 			});
+			// a big group going up jolts the board
+			if (explodingPositions.length >= 6) shake = Math.min(1, 0.45 + explodingPositions.length * 0.03);
 		},
 		boardWithAnimateSymbols: ({ symbolPositions }) => {
 			symbolPositions.forEach((position) => {
@@ -213,7 +217,19 @@
 			});
 		},
 		fxLand: ({ x, y, name }) => landAt(x, y, name),
+		fxEmber: ({ x, y, value }) => {
+			const hot = value >= 10;
+			spawn({ key: 'shock.png', x, y, life: 0.4, size0: 50, size1: hot ? 190 : 150, alpha: 0.8 });
+			spawn({ key: 'flare.png', x: x + 22, y: y + 24, life: 0.45, size0: 40, size1: hot ? 170 : 120, fadeIn: 0.15, spin: 2 });
+			for (let index = 0; index < (hot ? 9 : 5); index += 1) {
+				const angle = random(0, Math.PI * 2);
+				const speed = random(60, 220);
+				spawn({ key: 'spark.png', x: x + 22, y: y + 24, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 50, gravity: 300, drag: 2, life: random(0.35, 0.7), size0: random(8, 16), size1: 2 });
+			}
+		},
 	});
+
+	let shake = 0;
 
 	parentContext.addToParent(root);
 
@@ -221,6 +237,13 @@
 		let idle = 1.5;
 		const tick = (ticker: PIXI.Ticker) => {
 			const delta = (Math.min(ticker.deltaMS, 50) / 1000) * Math.max(1, stateBetDerived.timeScale());
+
+			if (shake > 0) {
+				shake = Math.max(0, shake - delta * 3.2);
+				const reach = shake * shake * 9;
+				context.stateGame.shake.x = shake > 0 ? (Math.random() - 0.5) * 2 * reach : 0;
+				context.stateGame.shake.y = shake > 0 ? (Math.random() - 0.5) * 2 * reach : 0;
+			}
 
 			// a glint crosses a resting symbol now and then, so the board is never completely still
 			idle -= delta;

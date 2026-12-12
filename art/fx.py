@@ -211,5 +211,13 @@ def coins(frames=8, n=96, ss=4):
         out.save(os.path.join(OUT, f"coin_{f}.png"))
 
 
-flames(); burst(); shock(); flare(); rays(); puff(); shard(); win_frame(); coins()
+def fog(n=512):
+    """Drifting smoke for the hall: tiles in both directions, white with soft alpha so it can be tinted."""
+    a = fbm((n, n), (3, 3), 5, 71)
+    b = fbm((n, n), (6, 6), 4, 79)
+    v = np.clip((a * .75 + b * .25 - .36) / .42, 0, 1) ** 1.5
+    save("fog", np.ones((n, n, 3), np.float32), v * .85)
+
+
+fog(); flames(); burst(); shock(); flare(); rays(); puff(); shard(); win_frame(); coins()
 print("fx written to", OUT)

@@ -71,6 +71,8 @@ export const stateGame = $state({
 	tumbleBoardBase: [] as TumbleSymbol[][],
 	// ember multiplier of every cell, [reel][row] with rows top to bottom, 0 is unlit
 	embers: emptyEmbers(),
+	// the board jolts when a large group burns away; offset in board units
+	shake: { x: 0, y: 0 },
 });
 
 // Board position and scale for each layout. The board is 600x500 before scaling.

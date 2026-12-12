@@ -16,6 +16,7 @@
 		state: SymbolState;
 		rawSymbol: RawSymbol;
 		oncomplete?: () => void;
+		stretch?: number; // taller and thinner by this much, used while the symbol is falling
 	};
 
 	const props: Props = $props();
@@ -72,6 +73,7 @@
 			// swells and whitens for a beat, then is gone inside the burst
 			glow.set(1, { duration: 60 });
 			flash.set(1, { duration: 100 / speed });
+			tilt.set(0.12, { duration: 45 / speed }).then(() => tilt.set(-0.12, { duration: 55 / speed }));
 			await scale.set(1.26, { duration: 110 / speed, easing: cubicOut });
 			scale.set(0.35, { duration: 170 / speed, easing: cubicIn });
 			await alpha.set(0, { duration: 170 / speed, easing: cubicIn });
@@ -121,13 +123,14 @@
 			mode={props.state === 'win' ? 'win' : props.state === 'land' ? 'land' : 'idle'}
 			{size}
 			scale={scale.current}
-			squash={squash.current}
+			squash={squash.current - (props.stretch ?? 0)}
 			alpha={alpha.current}
 		/>
 	{:else}
-		{@const width = size * scale.current * (1 + squash.current)}
-		{@const height = size * scale.current * (1 - squash.current)}
-		{@const drop = (size * squash.current) / 2}
+		{@const press = squash.current - (props.stretch ?? 0)}
+		{@const width = size * scale.current * (1 + press)}
+		{@const height = size * scale.current * (1 - press)}
+		{@const drop = (size * Math.max(0, press)) / 2}
 		<Sprite
 			key="{props.rawSymbol.name}.png"
 			anchor={0.5}

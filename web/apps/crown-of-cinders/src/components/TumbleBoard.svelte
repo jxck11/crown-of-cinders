@@ -27,7 +27,7 @@
 	import TumbleBoardBase from './TumbleBoardBase.svelte';
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardMask from './BoardMask.svelte';
-	import { getSymbolY } from '../game/utils';
+	import { getSymbolY, getExplodeDelay } from '../game/utils';
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
 
@@ -88,6 +88,7 @@
 			const getPromises = () =>
 				explodingPositions.map(async (position) => {
 					const tumbleSymbol = context.stateGame.tumbleBoardBase[position.reel][position.row];
+					await waitForTimeout(getExplodeDelay(position, explodingPositions));
 					tumbleSymbol.symbolState = 'explosion';
 					await waitForResolve((resolve) => (tumbleSymbol.oncomplete = resolve));
 				});

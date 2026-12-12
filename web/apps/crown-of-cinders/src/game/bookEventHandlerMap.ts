@@ -70,6 +70,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 
 		stateGame.gameType = bookEvent.gameType;
+		eventEmitter.broadcast({ type: 'kingPose', name: 'spin' });
 		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
@@ -111,6 +112,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_explode', forcePlay: true });
+		eventEmitter.broadcast({ type: 'kingPose', name: 'tumble' });
 		await eventEmitter.broadcastAsync({
 			type: 'tumbleBoardExplode',
 			explodingPositions: bookEvent.explodingSymbols,
