@@ -191,63 +191,70 @@ def H2():   # folding fan
 
 
 # ---- H1: the fox mask, in parts ---------------------------------------------------------------
-JAW_HINGE = (C, 384)
-MASK_FLAMES = [(C - 118, 96, 84), (C + 118, 96, 84)]      # foxfire over the ears: base x, base y, height
+HEAD_FLAMES = [(C - 146, 44, 84), (C + 146, 44, 84)]      # foxfire over the ear tips: base x, base y, height
+MASK_S, MASK_DY = .86, 60                                  # the face is drawn large for the side figure and set into the symbol box at this scale
+JAW_HINGE = (C, MASK_DY + 420 * MASK_S)
+MASK_FLAMES = [(C + (x - C) * MASK_S, MASK_DY + y * MASK_S, h * MASK_S) for x, y, h in HEAD_FLAMES]
+
+
+def head_parts():
+    """The fox's own face on a 512 box: lean and sharp, tall ears, long slanted eyes, a narrow muzzle. Same parts as the mask."""
+    p = {}
+    poly = lambda pts, fill, sw=SW + 1: f'<polygon points="{P(pts)}" fill="{fill}" stroke="{INK}" stroke-width="{sw}" stroke-linejoin="round"/>'
+    h = ""
+    for sx in (-1, 1):   # ears: tall and narrow, red inside, dipped in ink at the tip
+        ear = [(C + sx * 58, 196), (C + sx * 150, 18), (C + sx * 186, 222)]
+        h += poly(ear, WHITE)
+        h += f'<polygon points="{P([(C + sx * 96, 190), (C + sx * 148, 74), (C + sx * 166, 206)])}" fill="{RED}"/>'
+        h += f'<polygon points="{P([(C + sx * 150, 18), (C + sx * 126, 64), (C + sx * 160, 68)])}" fill="{INK}" stroke="{INK}" stroke-width="{SW}" stroke-linejoin="round"/>'
+    right = [(C, 150), (C + 84, 158), (C + 150, 208), (C + 172, 262), (C + 226, 306), (C + 164, 322), (C + 184, 372), (C + 112, 366), (C + 56, 412), (C + 34, 432)]
+    face = right + [(2 * C - x, y) for x, y in reversed(right[:-0 or None])][:-1]
+    face = right + [(2 * C - x, y) for x, y in reversed(right)][:-1]
+    h += poly(face, WHITE)
+    cid = "fh"
+    h += f'<clipPath id="{cid}"><polygon points="{P(face)}"/></clipPath><g clip-path="url(#{cid})">'
+    h += f'<polygon points="{P([(C + 70, 140), (C + 240, 300), (C + 190, 380), (C + 60, 440), (C + 120, 330), (C + 110, 220)])}" fill="{PAPER_D}" opacity=".65"/>'
+    # red markings: a flame on the brow, a sweep over each eye, two strokes on each cheek
+    h += f'<path d="M{C},156 C{C + 20},186 {C + 16},214 {C},240 C{C - 16},214 {C - 20},186 {C},156 Z" fill="{RED}"/><circle cx="{C}" cy="200" r="7" fill="{GOLD}"/>'
+    for sx in (-1, 1):
+        h += f'<path d="M{C + sx * 34},258 C{C + sx * 70},226 {C + sx * 120},212 {C + sx * 160},222 C{C + sx * 122},228 {C + sx * 84},246 {C + sx * 44},274 Z" fill="{RED}"/>'
+        for k in range(2):
+            y = 318 + k * 26
+            h += f'<path d="M{C + sx * (196 - k * 20)},{y - 8} L{C + sx * (126 - k * 10)},{y + 8}" stroke="{RED}" stroke-width="9" stroke-linecap="round"/>'
+    h += '</g>'
+    # the muzzle: a slim wedge, the nose at its tip
+    h += f'<polygon points="{P([(C - 40, 322), (C, 308), (C + 40, 322), (C + 26, 404), (C, 420), (C - 26, 404)])}" fill="{PAPER}" opacity=".9"/>'
+    h += f'<path d="M{C - 19},388 Q{C},380 {C + 19},388 L{C},410 Z" fill="{INK}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+    h += line(f"M{C},410 L{C},424", 5)
+    # eye sockets: long, slanted up and out, with a heavy upper lid that flicks past the corner
+    for sx in (-1, 1):
+        h += f'<path d="M{C + sx * 34},304 C{C + sx * 62},268 {C + sx * 102},254 {C + sx * 140},258 C{C + sx * 118},288 {C + sx * 78},306 {C + sx * 34},304 Z" fill="{INK}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+        h += line(f"M{C + sx * 30},306 C{C + sx * 62},266 {C + sx * 104},250 {C + sx * 168},244", 8)
+    p["head"] = h
+    # the chin: its top edge is the line of the mouth, a slight smirk; it drops to open the mouth
+    p["jaw"] = (f'<path d="M{C - 48},418 Q{C - 22},436 {C},424 Q{C + 22},436 {C + 48},418 L{C + 30},452 L{C},468 L{C - 30},452 Z" fill="{WHITE}" stroke="{INK}" stroke-width="{SW + 1}" stroke-linejoin="round"/>')
+    m = f'<path d="M{C - 40},424 Q{C},414 {C + 40},424 L{C + 30},452 L{C},462 L{C - 30},452 Z" fill="{INK}"/>'
+    m += f'<path d="M{C - 28},428 Q{C},420 {C + 28},428 L{C + 20},448 L{C},454 L{C - 20},448 Z" fill="{TEAL}"/>'
+    m += "".join(f'<path d="M{C + x - 6},424 l6,15 l6,-15 Z" fill="{WHITE}"/>' for x in (-24, 24))
+    p["mouth"] = m
+    e = f = ""
+    for sx in (-1, 1):
+        eye = f"M{C + sx * 44},300 C{C + sx * 66},274 {C + sx * 100},262 {C + sx * 130},264 C{C + sx * 110},286 {C + sx * 78},300 {C + sx * 44},300 Z"
+        e += f'<path d="{eye}" fill="{GOLD}"/><ellipse cx="{C + sx * 88}" cy="282" rx="4.5" ry="13" fill="{INK}" transform="rotate({sx * 18} {C + sx * 88} 282)"/><circle cx="{C + sx * 78}" cy="278" r="3.5" fill="{WHITE}"/>'
+        f += f'<ellipse cx="{C + sx * 88}" cy="282" rx="76" ry="40" fill="url(#hot)"/><path d="{eye}" fill="#fff"/>'
+        f += f'<path d="M{C + sx * 130},264 L{C + sx * 226},226 L{C + sx * 134},276 Z" fill="{GOLD_L}" opacity=".85"/>'
+    p["eyes"] = e
+    p["eye_flare"] = f
+    cr = rope([(C - 88, 172), (C - 40, 154), (C, 150), (C + 40, 154), (C + 88, 172)], 11)
+    cr += circ(C, 146, 20, GOLD, SW - 1) + f'<path d="M{C - 11},150 h22" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/><circle cx="{C - 6}" cy="139" r="4.5" fill="{GOLD_L}"/>'
+    p["crown"] = cr
+    return p
 
 
 def mask_parts():
-    """White festival fox mask. Returns (defs, parts): head, jaw, mouth, eyes, eye_flare, crown."""
-    p = {}
-    h = ""
-    for sx in (-1, 1):   # ears
-        ear = f"M{C + sx * 62},176 C{C + sx * 70},110 {C + sx * 110},56 {C + sx * 168},36 C{C + sx * 190},96 {C + sx * 190},160 {C + sx * 164},214 Z"
-        h += ol(ear, WHITE, SW + 1)
-        h += f'<path d="M{C + sx * 98},160 C{C + sx * 106},116 {C + sx * 128},84 {C + sx * 156},66 C{C + sx * 166},106 {C + sx * 164},150 {C + sx * 148},186 Z" fill="{RED}"/>'
-    face = smooth([(C, 128), (C + 92, 136), (C + 172, 196), (C + 180, 262), (C + 130, 318), (C + 84, 356), (C + 44, 384), (C, 392),
-                   (C - 44, 384), (C - 84, 356), (C - 130, 318), (C - 180, 262), (C - 172, 196), (C - 92, 136)], k=.8)
-    h += ol(face, WHITE, SW + 1)
-    h += f'<clipPath id="mf"><path d="{face}"/></clipPath><g clip-path="url(#mf)">'
-    h += f'<path d="M{C + 60},120 C{C + 150},170 {C + 190},250 {C + 120},330 C{C + 150},260 {C + 130},190 {C + 60},120 Z" fill="{PAPER_D}" opacity=".7"/>'
-    # red markings: brow flames, cheek whisker strokes, and the mark on the forehead
-    for sx in (-1, 1):
-        h += f'<path d="M{C + sx * 40},212 C{C + sx * 76},176 {C + sx * 128},176 {C + sx * 160},204 C{C + sx * 124},196 {C + sx * 82},204 {C + sx * 50},230 Z" fill="{RED}"/>'
-        for k in range(3):
-            y = 296 + k * 22
-            h += f'<path d="M{C + sx * (176 - k * 22)},{y - 14} Q{C + sx * (128 - k * 14)},{y} {C + sx * (96 - k * 8)},{y + 14 - k * 2}" fill="none" stroke="{RED}" stroke-width="9" stroke-linecap="round"/>'
-    h += f'<path d="M{C},140 C{C + 18},166 {C + 18},190 {C},214 C{C - 18},190 {C - 18},166 {C},140 Z" fill="{RED}"/>'
-    h += f'<circle cx="{C}" cy="176" r="8" fill="{GOLD}"/>'
-    h += '</g>'
-    # eye sockets (the lit eyes are a separate part) and the nose
-    for sx in (-1, 1):
-        h += ol(f"M{C + sx * 44},262 C{C + sx * 70},232 {C + sx * 112},226 {C + sx * 142},240 C{C + sx * 120},266 {C + sx * 84},280 {C + sx * 44},262 Z", INK, 3)
-    h += ol(f"M{C - 22},346 Q{C},336 {C + 22},346 Q{C + 12},372 {C},374 Q{C - 12},372 {C - 22},346 Z", INK, 3)
-    h += line(f"M{C},374 L{C},384", 5)
-    p["head"] = h
-    # lower jaw: slides down to open the mouth
-    jaw = smooth([(C - 70, 372), (C - 30, 366), (C, 370), (C + 30, 366), (C + 70, 372), (C + 54, 416), (C, 440), (C - 54, 416)], k=.8)
-    j = ol(jaw, WHITE, SW + 1)
-    j += f'<path d="M{C - 40},404 Q{C},426 {C + 40},404" fill="none" stroke="{RED}" stroke-width="9" stroke-linecap="round"/>'
-    j += line(f"M{C - 62},376 Q{C - 30},392 {C},382 Q{C + 30},392 {C + 62},376", 5)
-    p["jaw"] = j
-    # inside of the mouth, hidden by the jaw until it drops
-    m = f'<path d="M{C - 58},376 Q{C},366 {C + 58},376 L{C + 50},408 Q{C},418 {C - 50},408 Z" fill="{INK}"/>'
-    m += f'<path d="M{C - 44},380 Q{C},372 {C + 44},380 L{C + 38},402 Q{C},410 {C - 38},402 Z" fill="{TEAL}"/>'
-    m += "".join(f'<path d="M{C + x - 8},377 l8,16 l8,-16 Z" fill="{WHITE}"/>' for x in (-34, -12, 12, 34))
-    p["mouth"] = m
-    e = ""
-    f = ""
-    for sx in (-1, 1):
-        eye = f"M{C + sx * 54},260 C{C + sx * 76},240 {C + sx * 108},236 {C + sx * 130},244 C{C + sx * 112},262 {C + sx * 84},270 {C + sx * 54},260 Z"
-        e += f'<path d="{eye}" fill="{GOLD}"/><ellipse cx="{C + sx * 92}" cy="252" rx="5" ry="11" fill="{INK}"/><circle cx="{C + sx * 84}" cy="248" r="3.5" fill="{WHITE}"/>'
-        f += f'<ellipse cx="{C + sx * 92}" cy="252" rx="70" ry="38" fill="url(#hot)"/><path d="{eye}" fill="#fff"/>'
-        f += f'<path d="M{C + sx * 130},244 L{C + sx * 214},214 L{C + sx * 132},256 Z" fill="{GOLD_L}" opacity=".85"/>'
-    p["eyes"] = e
-    p["eye_flare"] = f
-    # headpiece: a twisted cord across the brow with a gold bell
-    cr = rope([(C - 96, 132), (C - 40, 116), (C, 112), (C + 40, 116), (C + 96, 132)], 12)
-    cr += circ(C, 106, 24, GOLD, SW - 1) + f'<path d="M{C - 14},110 h28" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><circle cx="{C - 8}" cy="98" r="5" fill="{GOLD_L}"/>'
-    p["crown"] = cr
-    return "", p
+    """The fox symbol: the same face as the fox spirit beside the board, set into the symbol box. Returns (defs, parts)."""
+    t = f'translate({C * (1 - MASK_S)},{MASK_DY}) scale({MASK_S})'
+    return "", {k: f'<g transform="{t}">{v}</g>' for k, v in head_parts().items()}
 
 
 @sym
