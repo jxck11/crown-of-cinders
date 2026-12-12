@@ -3,8 +3,9 @@
 
 	export type KingPose = 'win_small' | 'win_big' | 'trigger' | 'spin' | 'tumble' | 'round_win' | 'round_miss';
 	export type EmitterEventAshKing = { type: 'kingPose'; name: KingPose };
-	// While the big win banner is up, AshKingFront lends him a layer above the dark overlay.
-	export const kingStage: { front: PIXI_TYPES.Container | null } = { front: null };
+	// AshKingFront lends him two higher layers: 'over' is above the board, 'front' is above the dark
+	// overlay of the big win banner.
+	export const kingStage: { front: PIXI_TYPES.Container | null; over: PIXI_TYPES.Container | null } = { front: null, over: null };
 </script>
 
 <script lang="ts">
@@ -47,28 +48,29 @@
 				'flames.scale': [[0, 1], [420, 1], [480, 1.8], [1100, 1]],
 			},
 		},
-		// a spin starts: he sweeps his free hand at the board, ordering the reels on
-		spin_command: {
+		// a spin starts: he tips the sceptre at the board and embers jump from it, ordering the reels on
+		spin_point: {
 			keys: {
-				'hand.rotation': [[0, 0], [110, -12], [330, 82], [500, 72], [900, 0]],
-				'hand.y': [[0, 0], [330, -90], [500, -84], [900, 0]],
-				'hand.x': [[0, 0], [330, -30], [900, 0]],
-				'head.rotation': [[0, 0], [330, -9], [600, -7], [950, 0]],
-				'root.rotation': [[0, 0], [110, 1], [330, -2.5], [900, 0]],
-				'flare.alpha': [[0, 0], [330, 0.6], [900, 0]],
-				'flames.scale': [[0, 1], [340, 1.4], [900, 1]],
+				'arm.rotation': [[0, 0], [110, -6], [320, 24], [480, 20], [880, 0]],
+				'arm.y': [[0, 0], [110, 8], [320, -70], [480, -64], [880, 0]],
+				'arm.x': [[0, 0], [320, 26], [880, 0]],
+				'head.rotation': [[0, 0], [320, 8], [600, 6], [950, 0]],
+				'root.rotation': [[0, 0], [110, -1], [320, 2.5], [900, 0]],
+				'flare.alpha': [[0, 0], [320, 0.6], [900, 0]],
+				'flames.scale': [[0, 1], [330, 1.7], [900, 1]],
 			},
 		},
-		// a win: he points a claw at the board
+		// a win: he levels the sceptre at the board and holds it there
 		win_point: {
 			keys: {
-				'hand.rotation': [[0, 0], [100, -12], [300, 98], [390, 88], [900, 90], [1300, 0]],
-				'hand.y': [[0, 0], [300, -150], [900, -146], [1300, 0]],
-				'hand.x': [[0, 0], [300, -40], [900, -38], [1300, 0]],
-				'head.rotation': [[0, 0], [300, -10], [900, -9], [1300, 0]],
-				'root.rotation': [[0, 0], [100, 1.2], [300, -3], [900, -2.5], [1300, 0]],
+				'arm.rotation': [[0, 0], [100, -7], [300, 28], [390, 24], [900, 25], [1300, 0]],
+				'arm.y': [[0, 0], [100, 10], [300, -90], [900, -86], [1300, 0]],
+				'arm.x': [[0, 0], [300, 34], [900, 32], [1300, 0]],
+				'head.rotation': [[0, 0], [300, 10], [900, 9], [1300, 0]],
+				'root.rotation': [[0, 0], [100, -1.2], [300, 3], [900, 2.5], [1300, 0]],
+				'shoulders.y': [[0, 0], [300, -8], [900, -7], [1300, 0]],
 				'flare.alpha': [[0, 0], [300, 0.8], [1300, 0]],
-				'flames.scale': [[0, 1], [320, 1.5], [1300, 1]],
+				'flames.scale': [[0, 1], [320, 1.8], [900, 1.6], [1300, 1]],
 			},
 		},
 		// a win: he holds the sceptre high, then brings it down
@@ -88,24 +90,24 @@
 		// a win: he throws his head back and laughs
 		win_laugh: {
 			keys: {
-				'head.rotation': [[0, 0], [200, 9], [340, 5], [480, 9], [620, 5], [760, 9], [1150, 0]],
+				'head.rotation': [[0, 0], [200, -9], [340, -5], [480, -9], [620, -5], [760, -9], [1150, 0]],
 				'head.y': [[0, 0], [200, -18], [340, -8], [480, -18], [620, -8], [760, -18], [1150, 0]],
 				'jaw.y': [[0, 0], [180, 18], [320, 6], [460, 18], [600, 6], [740, 18], [1050, 0]],
 				'shoulders.y': [[0, 0], [200, -14], [340, -2], [480, -14], [620, -2], [760, -14], [1150, 0]],
 				'root.y': [[0, 0], [200, -6], [340, 0], [480, -6], [620, 0], [760, -6], [1150, 0]],
-				'hand.rotation': [[0, 0], [300, 16], [800, 14], [1150, 0]],
+				'arm.y': [[0, 0], [200, -16], [340, -4], [480, -16], [620, -4], [760, -16], [1150, 0]],
 				'flare.alpha': [[0, 0], [220, 0.7], [1150, 0]],
 				'flames.scale': [[0, 1], [220, 1.5], [1150, 1]],
 			},
 		},
-		// a win: he leans over the board, weight forward
+		// a win: he leans over the board, weight forward on the sceptre
 		win_lean: {
 			keys: {
-				'root.rotation': [[0, 0], [120, 1.5], [380, -6], [900, -5.5], [1300, 0]],
-				'root.x': [[0, 0], [380, -30], [900, -28], [1300, 0]],
-				'head.rotation': [[0, 0], [380, -8], [900, -7], [1300, 0]],
+				'root.rotation': [[0, 0], [120, -1.5], [380, 6], [900, 5.5], [1300, 0]],
+				'root.x': [[0, 0], [380, 30], [900, 28], [1300, 0]],
+				'head.rotation': [[0, 0], [380, 8], [900, 7], [1300, 0]],
 				'head.y': [[0, 0], [380, 10], [1300, 0]],
-				'hand.rotation': [[0, 0], [380, 34], [900, 30], [1300, 0]],
+				'arm.rotation': [[0, 0], [380, 6], [900, 5], [1300, 0]],
 				'heat.alpha': [[0, 0], [400, 0.4], [1300, 0]],
 				'flare.alpha': [[0, 0], [380, 0.6], [1300, 0]],
 				'flames.scale': [[0, 1], [400, 1.4], [1300, 1]],
@@ -117,8 +119,8 @@
 				'root.scale': [[0, 1], [100, 0.985], [360, 1.05], [800, 1.045], [1200, 1]],
 				'shoulders.y': [[0, 0], [360, -16], [800, -14], [1200, 0]],
 				'head.y': [[0, 0], [360, -12], [1200, 0]],
-				'arm.rotation': [[0, 0], [360, 5], [1200, 0]],
-				'hand.rotation': [[0, 0], [360, -14], [1200, 0]],
+				'arm.rotation': [[0, 0], [360, -5], [1200, 0]],
+				'arm.y': [[0, 0], [360, -30], [800, -26], [1200, 0]],
 				'heat.alpha': [[0, 0], [360, 0.6], [1200, 0]],
 				'flare.alpha': [[0, 0], [300, 1], [1200, 0]],
 				'flames.scale': [[0, 1], [360, 1.8], [1200, 1]],
@@ -142,50 +144,48 @@
 				'arm.rotation': [[0, 0], [250, -5], [620, 0]],
 				'root.y': [[0, 0], [90, 8], [250, -14], [370, 8], [620, 0]],
 				'shoulders.y': [[0, 0], [90, 6], [250, -12], [620, 0]],
-				'head.rotation': [[0, 0], [250, -6], [620, 0]],
+				'head.rotation': [[0, 0], [250, 6], [620, 0]],
 				'jaw.y': [[0, 0], [250, 12], [540, 0]],
 				'flare.alpha': [[0, 0], [250, 0.8], [800, 0]],
 				'flames.scale': [[0, 1], [260, 1.7], [900, 1]],
 			},
 		},
-		// symbols burn away: he sweeps the sceptre across the board
+		// symbols burn away: he sweeps the sceptre across at the board
 		tumble_sweep: {
 			keys: {
-				'arm.rotation': [[0, 0], [140, 10], [360, -18], [520, -13], [820, 0]],
-				'arm.x': [[0, 0], [360, -40], [820, 0]],
+				'arm.rotation': [[0, 0], [140, -9], [360, 22], [520, 16], [820, 0]],
+				'arm.x': [[0, 0], [360, 34], [820, 0]],
 				'arm.y': [[0, 0], [360, -60], [820, 0]],
-				'root.rotation': [[0, 0], [140, 1], [360, -3], [820, 0]],
-				'head.rotation': [[0, 0], [360, -7], [820, 0]],
+				'root.rotation': [[0, 0], [140, -1], [360, 3], [820, 0]],
+				'head.rotation': [[0, 0], [360, 7], [820, 0]],
 				'flare.alpha': [[0, 0], [300, 0.7], [850, 0]],
-				'flames.scale': [[0, 1], [320, 1.6], [900, 1]],
+				'flames.scale': [[0, 1], [320, 1.7], [900, 1]],
 			},
 		},
-		// symbols burn away: he roars, both arms flung out
+		// symbols burn away: he roars and shakes the sceptre
 		tumble_roar: {
 			keys: {
-				'head.rotation': [[0, 0], [90, -3], [220, 9], [650, 0]],
+				'head.rotation': [[0, 0], [90, 3], [220, -9], [650, 0]],
 				'head.y': [[0, 0], [90, 6], [220, -18], [650, 0]],
 				'jaw.y': [[0, 0], [200, 24], [520, 20], [750, 0]],
 				'shoulders.y': [[0, 0], [220, -14], [700, 0]],
-				'hand.rotation': [[0, 0], [220, -30], [700, 0]],
-				'hand.x': [[0, 0], [220, -26], [700, 0]],
-				'arm.rotation': [[0, 0], [220, 9], [700, 0]],
+				'arm.y': [[0, 0], [220, -50], [330, -30], [440, -50], [700, 0]],
+				'arm.rotation': [[0, 0], [220, 8], [700, 0]],
 				'heat.alpha': [[0, 0], [220, 0.6], [900, 0]],
 				'flames.scale': [[0, 1], [240, 1.9], [950, 1]],
 			},
 		},
-		// a reel is still turning with the bonus in reach: he leans in, claw raised, and holds
+		// a reel is still turning with the bonus in reach: he leans in, sceptre levelled at it, and holds
 		near_miss: {
 			keys: {
-				'root.rotation': [[0, 0], [120, 1.5], [520, -8]],
-				'root.x': [[0, 0], [520, -40]],
-				'head.rotation': [[0, 0], [600, -11]],
+				'root.rotation': [[0, 0], [120, -1.5], [520, 7]],
+				'root.x': [[0, 0], [520, 36]],
+				'head.rotation': [[0, 0], [600, 10]],
 				'head.y': [[0, 0], [600, 12]],
-				'hand.rotation': [[0, 0], [600, 64]],
-				'hand.y': [[0, 0], [600, -110]],
+				'arm.rotation': [[0, 0], [600, 16]],
+				'arm.y': [[0, 0], [600, -50]],
 				'flare.alpha': [[0, 0], [600, 0.6]],
-				'flames.scale': [[0, 1], [600, 1.4]],
-				'arm.rotation': [[0, 0], [500, 4]],
+				'flames.scale': [[0, 1], [600, 1.6]],
 			},
 		},
 		// free spins are won: a great strike of the sceptre, the body heats up and the wings burst out
@@ -197,8 +197,6 @@
 				'head.rotation': [[0, 0], [380, -4], [600, 8], [1700, 6], [2200, 0]],
 				'head.y': [[0, 0], [380, -14], [600, -20], [1700, -16], [2200, 0]],
 				'jaw.y': [[0, 0], [600, 34], [1700, 30], [2100, 0]],
-				'hand.rotation': [[0, 0], [600, -40], [1700, -36], [2200, 0]],
-				'hand.x': [[0, 0], [600, -30], [2200, 0]],
 				'shoulders.y': [[0, 0], [380, -18], [600, 6], [900, -10], [2200, 0]],
 				'flare.alpha': [[0, 0], [600, 1], [1800, 1], [2400, 0.35]],
 				'heat.alpha': [[0, 0], [600, 1], [2400, 0.6]],
@@ -207,7 +205,7 @@
 				'flames.scale': [[0, 1], [600, 2.3], [2400, 1.4]],
 			},
 		},
-		// the big win banner: he rears up and roars, wings out, sceptre and claw raised, then strikes
+		// the big win banner: he rears up and roars, wings out, sceptre raised, then strikes
 		win_big: {
 			keys: {
 				'root.y': [[0, 0], [120, 10], [420, -50], [1900, -46], [2150, 12], [2400, 0]],
@@ -218,9 +216,6 @@
 				'shoulders.y': [[0, 0], [420, -26], [1900, -24], [2400, 0]],
 				'arm.y': [[0, 0], [120, 16], [460, -260], [1850, -250], [2050, 20], [2200, -8], [2400, 0]],
 				'arm.rotation': [[0, 0], [460, -11], [1850, -10], [2050, 0]],
-				'hand.rotation': [[0, 0], [120, -10], [460, 150], [1900, 144], [2400, 0]],
-				'hand.y': [[0, 0], [460, -150], [1900, -146], [2400, 0]],
-				'hand.x': [[0, 0], [460, -70], [1900, -66], [2400, 0]],
 				'flare.alpha': [[0, 0], [420, 1], [1900, 1], [2600, 0]],
 				'heat.alpha': [[0, 0], [420, 1], [1900, 1], [2800, 0]],
 				'wings.alpha': [[0, 0], [300, 1], [1900, 1], [2600, 0]],
@@ -236,7 +231,6 @@
 				'head.rotation': [[0, 0], [1000, 6], [2300, 5], [3100, 0]],
 				'root.y': [[0, 0], [1000, 7], [2300, 7], [3100, 0]],
 				'arm.rotation': [[0, 0], [1000, 3], [2300, 3], [3100, 0]],
-				'hand.rotation': [[0, 0], [1000, -7], [2300, -7], [3100, 0]],
 				'flames.scale': [[0, 1], [1000, 0.55], [2300, 0.6], [3100, 1]],
 				'eyes.alpha': [[0, 1], [1000, 0.6], [2300, 0.65], [3100, 1]],
 			},
@@ -253,9 +247,9 @@
 		// idle: turns to look across the hall, then back
 		fidget_look: {
 			keys: {
-				'head.rotation': [[0, 0], [150, -2], [550, 11], [1500, 10], [1900, -1.5], [2100, 0]],
-				'head.x': [[0, 0], [550, 10], [1500, 10], [2000, 0]],
-				'root.rotation': [[0, 0], [600, 2.2], [1500, 2.2], [2100, 0]],
+				'head.rotation': [[0, 0], [150, 2], [550, -11], [1500, -10], [1900, 1.5], [2100, 0]],
+				'head.x': [[0, 0], [550, -10], [1500, -10], [2000, 0]],
+				'root.rotation': [[0, 0], [600, -2.2], [1500, -2.2], [2100, 0]],
 				'flare.alpha': [[0, 0], [600, 0.3], [1400, 0.3], [2000, 0]],
 			},
 		},
@@ -269,24 +263,15 @@
 				'flames.scale': [[0, 1], [700, 1.6], [1300, 1.5], [2100, 1]],
 			},
 		},
-		// idle: flexes the claws of his free hand and looks at them
-		fidget_claw: {
-			keys: {
-				'hand.rotation': [[0, 0], [150, -6], [500, 46], [700, 38], [900, 46], [1100, 38], [1700, 0]],
-				'hand.y': [[0, 0], [500, -70], [1100, -66], [1700, 0]],
-				'head.rotation': [[0, 0], [500, -7], [1100, -7], [1700, 0]],
-				'head.y': [[0, 0], [500, 8], [1100, 8], [1700, 0]],
-			},
-		},
 	};
-	const SPIN_MOVES = ['spin_strike', 'spin_command'];
+	const SPIN_MOVES = ['spin_strike', 'spin_point'];
 	const WIN_MOVES = ['win_point', 'win_raise', 'win_laugh', 'win_lean', 'win_swell', 'win_nod'];
 	const TUMBLE_MOVES = ['tumble_pump', 'tumble_sweep', 'tumble_roar'];
-	const FIDGETS = ['fidget_tap', 'fidget_look', 'fidget_swell', 'fidget_claw'];
+	const FIDGETS = ['fidget_tap', 'fidget_look', 'fidget_swell'];
 	// when the sceptre lands in a move, ms in: sparks fly from its foot
 	const STRIKES: Record<string, number> = { spin_strike: 420, win_raise: 1100, tumble_pump: 370, trigger: 600, win_big: 2050, fidget_tap: 400 };
-	// when the claw is flung out in a move: embers fly from it toward the board
-	const CASTS: Record<string, number> = { spin_command: 330, win_point: 300, win_big: 460 };
+	// when the sceptre is levelled at the board in a move: embers fly from its head toward the board
+	const CASTS: Record<string, number> = { spin_point: 320, win_point: 300, tumble_sweep: 360 };
 	const BIG = ['win_big', 'trigger'];
 	const DEAD_SPINS_PER_SLUMP = 6;
 	const last: Record<string, string> = {};
@@ -387,17 +372,19 @@
 	let deadSpins = 0;
 	let gloating = false; // the big win banner is up
 	let gloatMix = 0;
+	let casting = 0; // embers still to leave the sceptre head, a few each frame
 
 	let baseScale = 0.4;
 	let mirror = -1;
 
-	// where his belt is, in the main layout's units
+	// Where his belt is, in the main layout's units. On wide screens he stands left of the board with
+	// the sceptre on the board's side, and is drawn over the board so the sceptre can reach across it.
 	const placement = $derived.by(() => {
 		const type = context.stateLayoutDerived.layoutType();
-		if (type === 'portrait') return { x: 400, y: 459, scale: 0.39, mirror: false };
-		if (type === 'tablet') return { x: 500, y: 318, scale: 0.3, mirror: false };
-		if (type === 'landscape') return { x: 196, y: 590, scale: 0.4, mirror: true };
-		return { x: 190, y: 518, scale: 0.385, mirror: true };
+		if (type === 'portrait') return { x: 400, y: 459, scale: 0.39, mirror: false, over: false };
+		if (type === 'tablet') return { x: 500, y: 318, scale: 0.3, mirror: false, over: false };
+		if (type === 'landscape') return { x: 190, y: 590, scale: 0.4, mirror: false, over: true };
+		return { x: 184, y: 518, scale: 0.385, mirror: false, over: true };
 	});
 
 	$effect(() => {
@@ -518,8 +505,9 @@
 
 	onMount(() => {
 		const tick = (ticker: PIXI.Ticker) => {
-			// in front of the dark overlay while the big win banner is up, at home otherwise
-			const stage = kingStage.front ?? home;
+			// in front of the dark overlay while the big win banner is up, over the board on wide screens,
+			// behind it otherwise
+			const stage = kingStage.front ?? (placement?.over ? kingStage.over : null) ?? home;
 			if (root.parent !== stage) stage.addChild(ground, root);
 			if (!root.visible) return;
 			const delta = Math.min(ticker.deltaMS, 50);
@@ -566,7 +554,7 @@
 				value['head.y'] += (-14 - 10 * laugh) * gloat;
 				value['jaw.y'] += (10 + 12 * laugh) * gloat;
 				value['shoulders.y'] += (-10 - 8 * laugh) * gloat;
-				value['hand.rotation'] += 26 * gloat;
+				value['arm.y'] += (-40 - 14 * laugh) * gloat;
 				value['flare.alpha'] += 0.5 * gloat;
 			}
 			blinkIn -= delta;
@@ -608,8 +596,8 @@
 					offsets[channel] = (sample(track, current.elapsed) - REST[channel]) * weight;
 					value[channel] += offsets[channel];
 				});
-				// his claw shakes while he waits on the last reel
-				if (current.hold === 'reel') value['hand.rotation'] += 3 * Math.sin(time / 38) * weight;
+				// the sceptre shakes in his grip while he waits on the last reel
+				if (current.hold === 'reel') value['arm.rotation'] += 1.2 * Math.sin(time / 38) * weight;
 				if (strikeAt >= 0 && current.elapsed >= strikeAt) {
 					strikeAt = -1;
 					for (let index = 0; index < 22; index += 1) throwSpark(rig.staff_foot.x, rig.staff_foot.y + 20, 2.4);
@@ -617,10 +605,7 @@
 				}
 				if (castAt >= 0 && current.elapsed >= castAt) {
 					castAt = -1;
-					const tip = rig.sleeve.elbow_l;
-					for (let index = 0; index < 14; index += 1) {
-						throwSpark(tip.x - 160 + value['hand.x'], tip.y + value['hand.y'], 1, { x: -620, y: -40 });
-					}
+					casting = 14;
 				}
 				const finished = current.hold === 'reel' ? current.fade <= 0 : !current.hold && current.elapsed >= current.length;
 				if (finished) {
@@ -663,6 +648,17 @@
 			chain.y = rig.parts['king_chain.png'].position.y + value['shoulders.y'] / 2;
 			arm.position.set(armPivot.x + value['arm.x'], armPivot.y + value['arm.y']);
 			arm.rotation = radians(value['arm.rotation']);
+			if (casting > 0) {
+				// from the head of the sceptre, wherever the arm has carried it, across to the board
+				const headX = rig.staff_flame.x - armPivot.x;
+				const headY = rig.staff_flame.y - 60 - armPivot.y;
+				const turn = arm.rotation;
+				const fromX = arm.x + headX * Math.cos(turn) - headY * Math.sin(turn);
+				const fromY = arm.y + headX * Math.sin(turn) + headY * Math.cos(turn);
+				for (let index = 0; index < 3 && casting > 0; index += 1, casting -= 1) {
+					throwSpark(fromX, fromY, 1, { x: 900, y: 260 });
+				}
+			}
 			const elbow = rig.sleeve.elbow_l;
 			hand.position.set(elbow.x + value['hand.x'], elbow.y + value['hand.y']);
 			hand.rotation = radians(handTurn - handSwing * 0.6);
