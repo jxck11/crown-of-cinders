@@ -117,3 +117,9 @@ export const WIN_TIERS = [
 	{ alias: 'blaze', text: 'BLAZE', min: 100, duration: 7000 },
 	{ alias: 'smoulder', text: 'SMOULDER', min: 20, duration: 5000 },
 ] as const;
+
+// The Ash King throws fire at the board. A cast has a power of 1 to 3; these are, in ms at normal
+// speed, when the fire leaves the sceptre, how long it flies, and so when it lands.
+export const KING_CAST_AT = { 1: 240, 2: 300, 3: 520 } as const;
+export const KING_CAST_FLIGHT = { 1: 380, 2: 400, 3: 400 } as const;
+export const KING_CAST_LANDS = { 1: 620, 2: 700, 3: 920 } as const;
