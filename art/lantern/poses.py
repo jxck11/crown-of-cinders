@@ -1,7 +1,7 @@
 """Rest values and reactions of the side figure. Shared with the first theme so both figures move the same way;
 the channel names are explained in the packed king_rig.json."""
-REST = {"root.x": 0, "root.y": 0, "root.rotation": 0, "root.scale": 1, "head.rotation": 0, "head.y": 0, "jaw.y": 0, "crown.y": 0,
-        "shoulders.y": 0, "arm.rotation": 0, "arm.y": 0, "wings.alpha": 0, "wings.rotation": 0, "eyes.alpha": 1, "flare.alpha": 0,
+REST = {"root.x": 0, "root.y": 0, "root.rotation": 0, "root.scale": 1, "head.rotation": 0, "head.x": 0, "head.y": 0, "jaw.y": 0, "crown.y": 0,
+        "shoulders.y": 0, "arm.rotation": 0, "arm.x": 0, "arm.y": 0, "hand.rotation": 0, "hand.x": 0, "hand.y": 0, "cape.skew": 0, "tabard.rotation": 0, "torso.scale": 1, "wings.alpha": 0, "wings.rotation": 0, "eyes.alpha": 1, "flare.alpha": 0,
         "heat.alpha": 0, "flames.scale": 1}
 
 # Poses. "peak" is the pose at its strongest (design units and degrees; a positive angle turns clockwise).

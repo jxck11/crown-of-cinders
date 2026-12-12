@@ -101,6 +101,7 @@
 							x={22}
 							y={24}
 							text={meta?.text.title ?? THEME.boostName}
+							scale={Math.min(1, 11 / (meta?.text.title ?? THEME.boostName).length)}
 							style={{ ...small, fontWeight: '800', fontSize: 17, fill: 0xffd56b }}
 						/>
 						<Text
