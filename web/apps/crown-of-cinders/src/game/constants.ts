@@ -71,18 +71,34 @@ export const SPIN_OPTIONS_FAST = {
 
 // size of each symbol's art relative to one cell
 export const SYMBOL_SIZE_RATIO: Record<RawSymbol['name'], number> = {
-	H1: 1.04,
-	H2: 1.04,
-	H3: 1.04,
-	H4: 1.02,
-	L1: 0.92,
-	L2: 0.92,
-	L3: 0.92,
-	L4: 0.92,
-	L5: 0.92,
-	W: 1.06,
-	P: 1.14,
-	S: 1.12,
+	H1: 1.14,
+	H2: 1.1,
+	H3: 1.1,
+	H4: 1.14,
+	L1: 1.06,
+	L2: 1.06,
+	L3: 1.0,
+	L4: 1.06,
+	L5: 1.06,
+	W: 1.18,
+	P: 1.22,
+	S: 1.22,
+};
+
+// colour of the shards a symbol throws off when it burns away
+export const SYMBOL_FX_COLOR: Record<string, number> = {
+	H1: 0xc9c4d2,
+	H2: 0xffc23a,
+	H3: 0xffc23a,
+	H4: 0xffb020,
+	L1: 0xff4d6a,
+	L2: 0xff9a2e,
+	L3: 0xffd84a,
+	L4: 0xe05ab8,
+	L5: 0x9a90b4,
+	W: 0xffc23a,
+	P: 0xff7a2a,
+	S: 0xffd34a,
 };
 
 export const EMBER_CAP = 256;
@@ -101,3 +117,9 @@ export const WIN_TIERS = [
 	{ alias: 'blaze', text: 'BLAZE', min: 100, duration: 7000 },
 	{ alias: 'smoulder', text: 'SMOULDER', min: 20, duration: 5000 },
 ] as const;
+
+// The Ash King throws fire at the board. A cast has a power of 1 to 3; these are, in ms at normal
+// speed, when the fire leaves the sceptre, how long it flies, and so when it lands.
+export const KING_CAST_AT = { 1: 240, 2: 300, 3: 520 } as const;
+export const KING_CAST_FLIGHT = { 1: 380, 2: 400, 3: 400 } as const;
+export const KING_CAST_LANDS = { 1: 620, 2: 700, 3: 920 } as const;

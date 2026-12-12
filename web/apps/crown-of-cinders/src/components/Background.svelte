@@ -5,6 +5,7 @@
 
 	import { getContext } from '../game/context';
 	import BackgroundEmbers from './BackgroundEmbers.svelte';
+	import BackgroundLife from './BackgroundLife.svelte';
 
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
@@ -29,6 +30,10 @@
 	<FadeContainer show={isFeature} duration={SECOND} zIndex={-1}>
 		<Sprite key="bgFeature" {...spriteProps} />
 	</FadeContainer>
+{/if}
+
+{#if context.stateApp.loadedAssets?.['flame_0.png'] && context.stateApp.loadedAssets?.['rays.png'] && context.stateApp.loadedAssets?.fog}
+	<BackgroundLife />
 {/if}
 
 {#if context.stateApp.loadedAssets?.['spark.png']}

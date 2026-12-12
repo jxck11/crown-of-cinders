@@ -121,7 +121,7 @@ def background(name, hot):
             bx, by, bs = x + pw / 2, 1000 + kx * 40, .8 + kx * .25
             g += f'<circle cx="{bx}" cy="{by - 60 * bs}" r="{230 * bs}" fill="url(#pool)" opacity="{.7 + .3 * k}"/>'
             g += f'<g transform="translate({bx},{by}) scale({bs})"><path d="M-62,0 H62 L44,46 H-44 Z" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="5" stroke-linejoin="round"/><rect x="-70" y="-10" width="140" height="16" rx="6" fill="url(#goldH)" stroke="{GOLD_INK}" stroke-width="4"/>'
-            g += f'<path d="M-10,46 H10 L16,110 H-16 Z" fill="{stone_lo}" stroke="#000" stroke-width="4"/>{flames(0, -4, 44 + 10 * k, 130 + 50 * k, seed=kx * 2 + (sx > 0) + 30, licks=3, glow=False)}</g>'
+            g += f'<path d="M-10,46 H10 L16,110 H-16 Z" fill="{stone_lo}" stroke="#000" stroke-width="4"/><g filter="url(#b8)" opacity=".7">{flames(0, -4, 40 + 8 * k, 96 + 36 * k, seed=kx * 2 + (sx > 0) + 30, licks=3, glow=False)}</g></g>'  # only a soft glow of fire in the art: the flames themselves are drawn live by the game
             g += '</g>'
             later += g
     # ---- tattered banners on the two outer pillar pairs ----

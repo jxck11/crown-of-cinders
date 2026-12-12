@@ -14,8 +14,8 @@
 </script>
 
 <Container
-	x={context.stateGameDerived.boardLayout().x}
-	y={context.stateGameDerived.boardLayout().y}
+	x={context.stateGameDerived.boardLayout().x + context.stateGame.shake.x}
+	y={context.stateGameDerived.boardLayout().y + context.stateGame.shake.y}
 	scale={context.stateGameDerived.boardLayout().scale}
 	pivot={context.stateGameDerived.boardLayout().pivot}
 >

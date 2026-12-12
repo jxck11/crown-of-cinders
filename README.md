@@ -51,7 +51,7 @@ Inter, and `UiSprite` draws themed panels.
 ## Art and audio
 
 Every graphic is vector art written as SVG by the Python files in `art/`, rendered to PNG with resvg and
-packed into the files the game loads. Rebuilding needs Python 3 with `pillow` and `fonttools`, and Node.
+packed into the files the game loads. Rebuilding needs Python 3 with `pillow`, `fonttools`, `numpy` and `scipy`, and Node.
 
 ```
 cd art && npm install
@@ -67,6 +67,8 @@ python audio/gen_audio.py web/apps/crown-of-cinders/static/assets/audio
 | `symbols.py` | The 12 symbols |
 | `scene.py` | Base and free spins backgrounds, and the board frame with its glow overlay |
 | `extras.py` | Phoenix parts, title logo, win plates, buy cards, panels, buttons, ember cells, particles and the flame strip |
+| `relight.py` | Gives the symbols volume: builds a height field from each drawing and lights it (key light, fire light from below, specular) |
+| `fx.py` | Effects painted with noise instead of vector shapes: the looping fire, the burst sequence, shock ring, flare, light rays, smoke, shards, coins and the win frame |
 | `pack.py` | Builds the atlases and single images under `static/assets/sprites` and `static/assets/symbols` |
 | `cover.py` | The cover image at 3000x4000: art only, with the title, and split into background and character layers. Run `python3 cover.py build/cover && node render.mjs build/cover build/cover_png 1` (about two minutes) |
 | `preview.py`, `mock.py` | Review sheets and mock screens in `art/build/preview` (not shipped) |
