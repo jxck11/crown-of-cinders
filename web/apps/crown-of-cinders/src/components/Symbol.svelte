@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { cubicOut, sineInOut } from 'svelte/easing';
+	import { backOut, cubicIn, cubicOut, sineInOut } from 'svelte/easing';
 
 	import { Container, Sprite } from 'pixi-svelte';
 	import { stateBetDerived } from 'state-shared';
@@ -23,6 +23,11 @@
 	const scale = new Tween(1);
 	const alpha = new Tween(1);
 	const glow = new Tween(0);
+	// squash: wider and shorter (positive) or taller and thinner (negative), with the foot kept in place
+	const squash = new Tween(0);
+	// flash: the symbol drawn again in light over itself
+	const flash = new Tween(0);
+	const tilt = new Tween(0);
 	const size = $derived(SYMBOL_SIZE * (SYMBOL_SIZE_RATIO[props.rawSymbol.name] ?? 1));
 	const isSpecial = $derived(['S', 'W', 'P'].includes(props.rawSymbol.name));
 
@@ -35,7 +40,8 @@
 
 	let token = 0;
 
-	// All symbol motion is done in code: land bounce, win pulse and the burn-away explosion.
+	// All symbol motion is done in code: the landing squash, the win dance and the burn-away.
+	// Sparks, bursts and shards are drawn by BoardFx above the board.
 	const run = async (state: SymbolState) => {
 		const current = ++token;
 		const speed = stateBetDerived.timeScale();
@@ -43,27 +49,45 @@
 		if (state === 'land') {
 			alpha.set(1, { duration: 0 });
 			glow.set(0, { duration: 0 });
-			// a soft squash from full size and back, with no jump in size at either end
-			await scale.set(0.93, { duration: 80 / speed, easing: cubicOut });
-			await scale.set(1, { duration: 200 / speed, easing: sineInOut });
+			scale.set(1, { duration: 0 });
+			// hits the floor, spreads, springs up a little taller, then settles
+			await squash.set(0.16, { duration: 70 / speed, easing: cubicOut });
+			await squash.set(-0.07, { duration: 120 / speed, easing: sineInOut });
+			await squash.set(0, { duration: 130 / speed, easing: sineInOut });
 		} else if (state === 'win') {
 			alpha.set(1, { duration: 0 });
+			squash.set(0, { duration: 0 });
 			glow.set(1, { duration: 120 / speed });
-			await scale.set(1.18, { duration: 240 / speed, easing: cubicOut });
+			flash.set(0.85, { duration: 90 / speed }).then(() => flash.set(0, { duration: 300 / speed }));
+			tilt.set(-0.09, { duration: 120 / speed, easing: cubicOut })
+				.then(() => tilt.set(0.08, { duration: 200 / speed, easing: sineInOut }))
+				.then(() => tilt.set(-0.04, { duration: 180 / speed, easing: sineInOut }))
+				.then(() => tilt.set(0, { duration: 180 / speed, easing: sineInOut }));
+			await scale.set(1.24, { duration: 220 / speed, easing: backOut });
 			await scale.set(1, { duration: 220 / speed, easing: sineInOut });
-			await scale.set(1.1, { duration: 180 / speed, easing: cubicOut });
-			await scale.set(1, { duration: 180 / speed, easing: sineInOut });
+			flash.set(0.5, { duration: 80 / speed }).then(() => flash.set(0, { duration: 260 / speed }));
+			await scale.set(1.14, { duration: 180 / speed, easing: cubicOut });
+			await scale.set(1, { duration: 200 / speed, easing: sineInOut });
 		} else if (state === 'explosion') {
+			// swells and whitens for a beat, then is gone inside the burst
 			glow.set(1, { duration: 60 });
-			scale.set(1.4, { duration: 280 / speed, easing: cubicOut });
-			await alpha.set(0, { duration: 280 / speed });
+			flash.set(1, { duration: 100 / speed });
+			await scale.set(1.26, { duration: 110 / speed, easing: cubicOut });
+			scale.set(0.35, { duration: 170 / speed, easing: cubicIn });
+			await alpha.set(0, { duration: 170 / speed, easing: cubicIn });
 		} else if (state === 'postWinStatic') {
 			scale.set(1, { duration: 0 });
 			alpha.set(1, { duration: 0 });
+			squash.set(0, { duration: 0 });
+			flash.set(0, { duration: 0 });
+			tilt.set(0, { duration: 0 });
 			glow.set(0.45, { duration: 0 });
 		} else {
 			scale.set(1, { duration: 0 });
 			alpha.set(1, { duration: 0 });
+			squash.set(0, { duration: 0 });
+			flash.set(0, { duration: 0 });
+			tilt.set(0, { duration: 0 });
 			glow.set(0, { duration: 0 });
 		}
 
@@ -78,12 +102,14 @@
 
 <Container x={props.x} y={props.y}>
 	{#if glow.current > 0}
+		{@const burning = props.state === 'explosion'}
 		<Sprite
-			key={props.state === 'explosion' ? 'glow.png' : 'win_frame.png'}
+			key={burning ? 'glow.png' : 'win_frame.png'}
 			anchor={0.5}
-			alpha={glow.current * (props.state === 'explosion' ? alpha.current : 1)}
-			width={SYMBOL_SIZE * (props.state === 'explosion' ? 1.7 * scale.current : 1.02)}
-			height={SYMBOL_SIZE * (props.state === 'explosion' ? 1.7 * scale.current : 1.02)}
+			blendMode="add"
+			alpha={glow.current * (burning ? alpha.current : 0.82 + 0.18 * scale.current)}
+			width={SYMBOL_SIZE * (burning ? 1.7 * scale.current : 1.2 + (scale.current - 1) * 0.5)}
+			height={SYMBOL_SIZE * (burning ? 1.7 * scale.current : 1.2 + (scale.current - 1) * 0.5)}
 		/>
 	{/if}
 	{#if isSpecial && props.state !== 'explosion' && props.state !== 'spin'}
@@ -95,15 +121,33 @@
 			mode={props.state === 'win' ? 'win' : props.state === 'land' ? 'land' : 'idle'}
 			{size}
 			scale={scale.current}
+			squash={squash.current}
 			alpha={alpha.current}
 		/>
 	{:else}
+		{@const width = size * scale.current * (1 + squash.current)}
+		{@const height = size * scale.current * (1 - squash.current)}
+		{@const drop = (size * squash.current) / 2}
 		<Sprite
 			key="{props.rawSymbol.name}.png"
 			anchor={0.5}
+			y={drop}
+			rotation={tilt.current}
 			alpha={alpha.current}
-			width={size * scale.current}
-			height={size * scale.current}
+			{width}
+			{height}
 		/>
+		{#if flash.current > 0}
+			<Sprite
+				key="{props.rawSymbol.name}.png"
+				anchor={0.5}
+				y={drop}
+				rotation={tilt.current}
+				blendMode="add"
+				alpha={flash.current * alpha.current}
+				{width}
+				{height}
+			/>
+		{/if}
 	{/if}
 </Container>

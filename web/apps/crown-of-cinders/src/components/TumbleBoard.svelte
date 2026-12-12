@@ -17,16 +17,19 @@
 <script lang="ts">
 	import _ from 'lodash';
 	import { Tween } from 'svelte/motion';
-	import { backOut } from 'svelte/easing';
+	import { quadIn } from 'svelte/easing';
+
+	import { stateBetDerived } from 'state-shared';
 
 	import { BoardContext } from 'components-shared';
-	import { waitForResolve } from 'utils-shared/wait';
+	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 
 	import TumbleBoardBase from './TumbleBoardBase.svelte';
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardMask from './BoardMask.svelte';
 	import { getSymbolY } from '../game/utils';
 	import { getContext } from '../game/context';
+	import { SYMBOL_SIZE } from '../game/constants';
 
 	const context = getContext();
 
@@ -101,15 +104,17 @@
 		tumbleBoardSlideDown: async () => {
 			const getPromises = () =>
 				_.flatten(
-					context.stateGameDerived.tumbleBoardCombined().map((tumbleReel) => {
+					context.stateGameDerived.tumbleBoardCombined().map((tumbleReel, reelIndex) => {
 						return tumbleReel.map(async (tumbleSymbol, symbolIndex) => {
 							const targetY = getSymbolY(symbolIndex - 1); // Refer to initTumbleBoardBase
 							if (targetY !== tumbleSymbol.symbolY.current) {
-								const bounceDuration = 200;
-
+								// falls under gravity: further drops take longer, and the reels follow one another
+								const speed = stateBetDerived.timeScale();
+								const rows = Math.abs(targetY - tumbleSymbol.symbolY.current) / SYMBOL_SIZE;
+								await waitForTimeout((reelIndex * 22) / speed);
 								await tumbleSymbol.symbolY.set(targetY, {
-									duration: bounceDuration,
-									easing: backOut,
+									duration: (150 + 62 * Math.sqrt(rows) * 1.6) / speed,
+									easing: quadIn,
 								});
 
 								if (symbolIndex > 0 && symbolIndex < tumbleReel.length - 1) {

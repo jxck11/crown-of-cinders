@@ -37,12 +37,18 @@ def atlas(name, items, width=2048, pad=4):
 
 
 # ---- game atlas: the original frame names and sizes, plus new particles and the flame strip ----
-items = [(n, load(f"{B}/png2x/{n}.png", (256, 256))) for n in SYMS]
+SYM_PX = 384  # symbols are drawn at up to 1.2 cells of 100 units, so this stays sharp on 3x screens
+FX = f"{B}/fx_png"
+items = [(n, load(f"{B}/relit/{n}.png", (SYM_PX, SYM_PX))) for n in SYMS]
 for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray', 'antic_chevron', 'antic_frame', 'antic_heat', 'cell_tile'] + [f'flame_{i}' for i in range(8)]:
-    items.append((n, load(f"{B}/{'scene_png' if n == 'cell_tile' else 'extras_png'}/{n}.png")))
+    painted = n == 'win_frame' or n.startswith('flame_')
+    items.append((n, load(f"{FX if painted else B + ('/scene_png' if n == 'cell_tile' else '/extras_png')}/{n}.png")))
 atlas("game", items)
 for n in SYMS:
-    load(f"{B}/png2x/{n}.png", (256, 256)).save(os.path.join(SYM, n + ".webp"), quality=92, alpha_quality=96, method=6)
+    load(f"{B}/relit/{n}.png", (256, 256)).save(os.path.join(SYM, n + ".webp"), quality=92, alpha_quality=96, method=6)
+
+# ---- fx atlas: painted effects used by the win, burst and big win animations ----
+atlas("fx", [(n, load(f"{FX}/{n}.png")) for n in [f'burst_{i}' for i in range(12)] + [f'coin_{i}' for i in range(8)] + ['shock', 'flare', 'rays', 'puff', 'shard']])
 
 # ---- ui atlas ----
 ui = ['win_smoulder', 'win_blaze', 'win_inferno', 'win_rebirth', 'win_max', 'buy_ember', 'buy_freespins', 'buy_inferno', 'buy_phoenix', 'btn_gold', 'btn_dark', 'btn_round', 'panel9']
@@ -116,7 +122,7 @@ json.dump({
 import shutil
 pl = ["h1_back", "h1_head", "h1_mouth", "h1_jaw", "h1_eyes", "h1_flare", "s_back", "s_crown", "s_hot", "w_back", "w_plate", "w_text", "w_hot",
       "p_back", "p_tail", "p_wing_l", "p_wing_r", "p_body"]
-atlas("premium", [(n, load(f"{B}/premium_png/{n}.png", (256, 256))) for n in pl], width=1560)
+atlas("premium", [(n, load(f"{B}/premium_relit/{n}.png", (SYM_PX, SYM_PX))) for n in pl], width=1944)
 shutil.copy(f"{B}/premium_anim.json", os.path.join(SPR, "premium_anim.json"))
 
 # ---- single images ----

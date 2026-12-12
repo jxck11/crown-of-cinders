@@ -20,6 +20,7 @@
 	import { FEATURE_NAMES } from '../game/constants';
 	import PressToContinue from './PressToContinue.svelte';
 	import GameText from './GameText.svelte';
+	import WinRays from './WinRays.svelte';
 
 	const FEATURE_LINES: Record<FeatureName, string> = {
 		rebirth: 'EMBERS STAY LIT FOR THE WHOLE FEATURE\nAND GROW UP TO x256',
@@ -61,6 +62,9 @@
 			scale={scale.current * fit}
 		>
 			<!-- positions are in the panel's own pixels, 1200 x 900 with the origin at its centre -->
+			{#if show}
+				<WinRays size={1500} pulse={totalFreeSpins} />
+			{/if}
 			<Sprite key="featurePanel" anchor={0.5} width={1200} height={900} />
 			<GameText anchor={0.5} y={-218} size={70} text={FEATURE_NAMES[feature]} letterSpacing={4} />
 			<Sprite key={FEATURE_SYMBOL[feature]} anchor={0.5} x={-250} y={-30} width={210} height={210} />

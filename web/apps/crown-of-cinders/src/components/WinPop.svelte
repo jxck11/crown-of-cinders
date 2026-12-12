@@ -4,7 +4,9 @@
 
 <script lang="ts">
 	import { Tween } from 'svelte/motion';
-	import { backOut, cubicIn } from 'svelte/easing';
+	import { backOut, cubicIn, cubicOut } from 'svelte/easing';
+
+	import { waitForTimeout } from 'utils-shared/wait';
 
 	import { stateBetDerived } from 'state-shared';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
@@ -28,8 +30,10 @@
 			amount = emitterEvent.amount;
 			rise.set(0, { duration: 0 });
 			alpha.set(1, { duration: 0 });
-			await scale.set(0.4, { duration: 0 });
-			await scale.set(1, { duration: 260 / speed, easing: backOut });
+			await scale.set(0.3, { duration: 0 });
+			await scale.set(1.25, { duration: 170 / speed, easing: cubicOut });
+			await scale.set(1, { duration: 150 / speed, easing: backOut });
+			await waitForTimeout(140 / speed);
 			rise.set(-40, { duration: 520 / speed });
 			await alpha.set(0, { duration: 520 / speed, easing: cubicIn });
 		},

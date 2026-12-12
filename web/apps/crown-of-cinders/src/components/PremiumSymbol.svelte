@@ -20,6 +20,7 @@
 		mode: 'idle' | 'land' | 'win';
 		size: number;
 		scale: number;
+		squash?: number;
 		alpha: number;
 	};
 	type FlamePoint = { x: number; y: number; height: number; wide?: boolean };
@@ -98,7 +99,11 @@
 			}
 			modeTime += delta;
 
-			root.scale.set((props.size / BOX) * props.scale);
+			// the landing squash spreads the symbol and keeps its foot where it is
+			const squash = props.squash ?? 0;
+			const unit = (props.size / BOX) * props.scale;
+			root.scale.set(unit * (1 + squash), unit * (1 - squash));
+			root.y = (props.size * squash) / 2;
 			root.alpha = props.alpha;
 
 			// Nothing switches from one frame to the next: the win move eases in and out, and the landing

@@ -27,6 +27,8 @@
 	import TumbleBoard from './TumbleBoard.svelte';
 	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import WinPop from './WinPop.svelte';
+	import BoardFx from './BoardFx.svelte';
+	import BoardContainer from './BoardContainer.svelte';
 	import PhoenixFlash from './PhoenixFlash.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
@@ -85,6 +87,9 @@
 			<Anticipations layer="front" />
 			<BoardFrame layer="front" />
 			<Embers layer="label" />
+			<BoardContainer>
+				<BoardFx />
+			</BoardContainer>
 			<TumbleWinAmount />
 			<WinPop />
 			<FreeSpinRetrigger />
