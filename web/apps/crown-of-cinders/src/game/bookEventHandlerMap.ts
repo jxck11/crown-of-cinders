@@ -76,7 +76,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win', forcePlay: true });
-		eventEmitter.broadcast({ type: 'winPopShow', amount: bookEvent.totalWin });
+		eventEmitter.broadcast({
+			type: 'winPopShow',
+			amount: bookEvent.totalWin,
+			wins: bookEvent.wins.map((win) => ({ amount: win.win, positions: uniquePositions(win.positions) })),
+		});
 		eventEmitter.broadcast({ type: 'kingPose', name: 'win_small' });
 		stateGame.winFocus = true;
 		await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
@@ -233,8 +237,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
 	},
-	finalWin: async () => {
+	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		// the Ash King keeps count: a run of dead spins wears on him
+		eventEmitter.broadcast({ type: 'kingPose', name: bookEvent.amount > 0 ? 'round_win' : 'round_miss' });
 	},
 	// front end only: rebuilds the feature state when a round is resumed
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
