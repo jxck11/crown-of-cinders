@@ -104,16 +104,17 @@ const panelLayout = () => {
 	const type = stateLayoutDerived.layoutType();
 	if (type === 'desktop') {
 		return {
-			counter: { x: -175, y: BOARD_SIZES.height / 2, scale: 1 },
-			// below the Ember Spins panel, which owns the space beside the middle of the board
+			// the Ash King owns the left side; the counter sits above the Ember Spins panel and the tumble
+			// win below it
+			counter: { x: BOARD_SIZES.width + 175, y: BOARD_SIZES.height / 2 - 195, scale: 0.9 },
 			tumbleWin: { x: BOARD_SIZES.width + 175, y: BOARD_SIZES.height / 2 + 190, scale: 1 },
 		};
 	}
 	if (type === 'landscape') {
-		// the right side holds the spin buttons, so both panels go on the left
+		// the Ash King stands on the left, so both panels go between the board and the spin buttons
 		return {
-			counter: { x: -170, y: BOARD_SIZES.height / 2 - 90, scale: 0.95 },
-			tumbleWin: { x: -170, y: BOARD_SIZES.height / 2 + 75, scale: 0.95 },
+			counter: { x: BOARD_SIZES.width + 156, y: 76, scale: 0.95 },
+			tumbleWin: { x: BOARD_SIZES.width + 156, y: 224, scale: 0.95 },
 		};
 	}
 	if (type === 'portrait') {

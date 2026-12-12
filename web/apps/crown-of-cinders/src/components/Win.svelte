@@ -22,6 +22,7 @@
 	import WinSparks from './WinSparks.svelte';
 	import WinTitle from './WinTitle.svelte';
 	import WinRays from './WinRays.svelte';
+	import AshKingFront from './AshKingFront.svelte';
 
 	const context = getContext();
 
@@ -64,6 +65,9 @@
 					{@const level = TIER_LEVEL[reached.alias] ?? 0}
 					{#if tier}
 						<CanvasSizeRectangle backgroundColor={0x07040a} backgroundAlpha={0.78} />
+						<MainContainer>
+							<AshKingFront />
+						</MainContainer>
 					{/if}
 					<OnMount
 						onmount={async () => {

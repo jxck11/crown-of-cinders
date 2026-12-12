@@ -30,7 +30,8 @@
 	const layout = $derived.by(() => {
 		const type = context.stateLayoutDerived.layoutType();
 		if (type === 'desktop') return { full: true, x: 1222, y: 318, scale: 1 };
-		if (type === 'landscape') return { full: false, x: 205, y: 300, scale: 1.25 };
+		// the Ash King stands on the left, so on wide phones the switch sits right of the board, above the bet
+		if (type === 'landscape') return { full: false, x: 1245, y: 690, scale: 1.05 };
 		if (type === 'tablet') return { full: false, x: 150, y: 150, scale: 1 };
 		return { full: false, x: 162, y: 985, scale: 1.2 };
 	});
