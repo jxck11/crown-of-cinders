@@ -25,7 +25,7 @@
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, KING_CAST_AT, KING_CAST_FLIGHT } from '../game/constants';
-	import rig from '../../static/assets/sprites/king_rig.json';
+	import rig from '$themeStatic/assets/sprites/king_rig.json';
 
 	// The Ash King stands beside the board (behind it on upright phones) as a jointed puppet.
 	// king_rig.json holds the parts and where they join; this file moves them.

@@ -10,7 +10,7 @@
 	import { getContextParent } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
-	import recipes from '../../static/assets/sprites/premium_anim.json';
+	import recipes from '$themeStatic/assets/sprites/premium_anim.json';
 
 	// The Ash King, Crown, Wild and Phoenix symbols are built from layers so they can move:
 	// fire that always burns, a small idle motion, a flash when they land and a bigger move on a win.

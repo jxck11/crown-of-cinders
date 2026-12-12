@@ -1,0 +1,5 @@
+{
+	"title": "Foxfire Festival",
+	"background": "#0b0f26",
+	"remove": ["assets/fonts/Cinzel.woff2", "assets/fonts/Cinzel-OFL.txt"]
+}

@@ -1,0 +1,1028 @@
+{
+ "note": "The Ash King as a puppet. Everything is in pixels at container scale 1, measured from his base point (0,0): bottom centre of the figure, about 720 px below the crown tips, at the level of his belt; his boots and the foot of the sceptre stand at 'floor', 390 px lower. king_dais is the step he stands on: draw it first and do not move it with the poses. king_sleeve is one sleeve hanging down from its anchor: stretch one copy from each 'sleeve.shoulder' to the matching elbow (elbow_l follows king_hand, elbow_r follows king_arm). Draw the sprites in 'order', each with its 'anchor' and 'position'. king_wing_l is king_wing.png with scale.x = -1 and position.x negated. Sprites in 'head_group' sit in one container that pivots on 'head_pivot'. king_heat and king_eye_flare use additive blending. crown_flames and staff_flame are not sprites here: play the flame_0..7 strip from game.json at those points (anchor 0.5,1), scaled to 'height'; crown flames belong to the head group, the staff flame follows king_arm. Angles are degrees, positive is clockwise.",
+ "channels": {
+  "root.x/y/rotation/scale": "the whole figure, about the base point",
+  "head.rotation/y": "the head container",
+  "jaw.y": "king_jaw moves down this far, king_mouth half as far",
+  "crown.y": "king_crown and the crown flames",
+  "shoulders.y": "both shoulders; king_chain moves half as far",
+  "arm.rotation/x/y": "king_arm (sceptre arm, turns about the fist) and the staff flame",
+  "hand.rotation/x/y": "king_hand (free arm, turns about the elbow)",
+  "cape.skew": "king_cape leans this many degrees about the neck",
+  "tabard.rotation": "king_tabard swings from the belt",
+  "torso.scale": "king_torso stretches upward from the floor",
+  "head.x": "the head container",
+  "wings.alpha/rotation": "both wings; the left wing turns the opposite way",
+  "eyes.alpha": "king_eyes",
+  "flare.alpha": "king_eye_flare",
+  "heat.alpha": "king_heat",
+  "flames.scale": "height of the crown and staff flames"
+ },
+ "order": [
+  "king_dais.png",
+  "king_wing_l",
+  "king_wing_r",
+  "king_cape.png",
+  "king_sleeve_l",
+  "king_sleeve_r",
+  "king_torso.png",
+  "king_tabard.png",
+  "king_hand.png",
+  "king_shoulder_l.png",
+  "king_shoulder_r.png",
+  "king_chain.png",
+  "king_heat.png",
+  "crown_flames",
+  "king_head.png",
+  "king_mouth.png",
+  "king_jaw.png",
+  "king_eyes.png",
+  "king_eye_flare.png",
+  "king_crown.png",
+  "king_arm.png",
+  "staff_flame"
+ ],
+ "sleeve": {
+  "length": 252,
+  "shoulder_l": {
+   "x": -282.0,
+   "y": -360.0
+  },
+  "shoulder_r": {
+   "x": 282.0,
+   "y": -360.0
+  },
+  "elbow_l": {
+   "x": -366.0,
+   "y": -180.0
+  },
+  "elbow_r": {
+   "x": 426.0,
+   "y": -90.0
+  }
+ },
+ "floor": {
+  "x": 0.0,
+  "y": 390.0
+ },
+ "staff_foot": {
+  "x": 312.0,
+  "y": 390.0
+ },
+ "hand_tip": {
+  "x": -351.6,
+  "y": 96.0
+ },
+ "head_group": [
+  "crown_flames",
+  "king_head.png",
+  "king_mouth.png",
+  "king_jaw.png",
+  "king_eyes.png",
+  "king_eye_flare.png",
+  "king_crown.png"
+ ],
+ "parts": {
+  "king_wing.png": {
+   "size": {
+    "w": 734,
+    "h": 828
+   },
+   "anchor": {
+    "x": 0.0817,
+    "y": 0.9577
+   },
+   "position": {
+    "x": 72.0,
+    "y": -180.0
+   }
+  },
+  "king_dais.png": {
+   "size": {
+    "w": 916,
+    "h": 139
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.3525
+   },
+   "position": {
+    "x": 0.0,
+    "y": 390.0
+   }
+  },
+  "king_cape.png": {
+   "size": {
+    "w": 970,
+    "h": 934
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0931
+   },
+   "position": {
+    "x": 0.0,
+    "y": -492.0
+   }
+  },
+  "king_torso.png": {
+   "size": {
+    "w": 538,
+    "h": 1026
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.962
+   },
+   "position": {
+    "x": 0.0,
+    "y": 390.0
+   }
+  },
+  "king_tabard.png": {
+   "size": {
+    "w": 172,
+    "h": 381
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0147
+   },
+   "position": {
+    "x": 0.0,
+    "y": -98.4
+   }
+  },
+  "king_hand.png": {
+   "size": {
+    "w": 158,
+    "h": 306
+   },
+   "anchor": {
+    "x": 0.4114,
+    "y": 0.0458
+   },
+   "position": {
+    "x": -366.0,
+    "y": -180.0
+   }
+  },
+  "king_sleeve.png": {
+   "size": {
+    "w": 144,
+    "h": 256
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.0078
+   },
+   "position": {
+    "x": 0.0,
+    "y": -420.0
+   }
+  },
+  "king_shoulder_l.png": {
+   "size": {
+    "w": 404,
+    "h": 343
+   },
+   "anchor": {
+    "x": 0.5396,
+    "y": 0.414
+   },
+   "position": {
+    "x": -240.0,
+    "y": -402.0
+   }
+  },
+  "king_shoulder_r.png": {
+   "size": {
+    "w": 404,
+    "h": 343
+   },
+   "anchor": {
+    "x": 0.4629,
+    "y": 0.414
+   },
+   "position": {
+    "x": 240.0,
+    "y": -402.0
+   }
+  },
+  "king_chain.png": {
+   "size": {
+    "w": 328,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.3224
+   },
+   "position": {
+    "x": 0.0,
+    "y": -486.0
+   }
+  },
+  "king_heat.png": {
+   "size": {
+    "w": 1122,
+    "h": 915
+   },
+   "anchor": {
+    "x": 0.3316,
+    "y": 1.1432
+   },
+   "position": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "king_head.png": {
+   "size": {
+    "w": 494,
+    "h": 448
+   },
+   "anchor": {
+    "x": 0.4858,
+    "y": 1.0625
+   },
+   "position": {
+    "x": 0.0,
+    "y": -528.0
+   }
+  },
+  "king_mouth.png": {
+   "size": {
+    "w": 88,
+    "h": 49
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 1.102
+   },
+   "position": {
+    "x": 0.0,
+    "y": -528.0
+   }
+  },
+  "king_jaw.png": {
+   "size": {
+    "w": 105,
+    "h": 57
+   },
+   "anchor": {
+    "x": 0.5048,
+    "y": 0.0877
+   },
+   "position": {
+    "x": 0.0,
+    "y": -579.0
+   }
+  },
+  "king_eyes.png": {
+   "size": {
+    "w": 277,
+    "h": 42
+   },
+   "anchor": {
+    "x": 0.5018,
+    "y": 0.5762
+   },
+   "position": {
+    "x": 0.0,
+    "y": -720.8
+   }
+  },
+  "king_eye_flare.png": {
+   "size": {
+    "w": 480,
+    "h": 105
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.6114
+   },
+   "position": {
+    "x": 0.0,
+    "y": -720.8
+   }
+  },
+  "king_crown.png": {
+   "size": {
+    "w": 189,
+    "h": 53
+   },
+   "anchor": {
+    "x": 0.5026,
+    "y": 0.5189
+   },
+   "position": {
+    "x": 0.0,
+    "y": -862.5
+   }
+  },
+  "king_arm.png": {
+   "size": {
+    "w": 287,
+    "h": 1184
+   },
+   "anchor": {
+    "x": 0.2404,
+    "y": 0.4873
+   },
+   "position": {
+    "x": 312.0,
+    "y": -240.0
+   }
+  }
+ },
+ "head_pivot": {
+  "x": 0.0,
+  "y": -528.0
+ },
+ "crown_flames": [
+  {
+   "x": -153.3,
+   "y": -973.8,
+   "height": 88
+  },
+  {
+   "x": 153.3,
+   "y": -973.8,
+   "height": 88
+  }
+ ],
+ "staff_flame": {
+  "x": 402.0,
+  "y": -666.0,
+  "height": 90
+ },
+ "rest": {
+  "root.x": 0.0,
+  "root.y": 0.0,
+  "root.rotation": 0,
+  "root.scale": 1,
+  "head.rotation": 0,
+  "head.x": 0.0,
+  "head.y": 0.0,
+  "jaw.y": 0.0,
+  "crown.y": 0.0,
+  "shoulders.y": 0.0,
+  "arm.rotation": 0,
+  "arm.x": 0.0,
+  "arm.y": 0.0,
+  "hand.rotation": 0,
+  "hand.x": 0.0,
+  "hand.y": 0.0,
+  "cape.skew": 0,
+  "tabard.rotation": 0,
+  "torso.scale": 1,
+  "wings.alpha": 0,
+  "wings.rotation": 0,
+  "eyes.alpha": 1,
+  "flare.alpha": 0,
+  "heat.alpha": 0,
+  "flames.scale": 1
+ },
+ "poses": {
+  "idle": {
+   "note": "Always running in the base game: slow breathing, a slight sway of the sceptre, eyes and crown flames flickering.",
+   "peak": {
+    "shoulders.y": -4.8,
+    "head.y": -2.4,
+    "flames.scale": 1.1
+   },
+   "loop": {
+    "shoulders.y": [
+     4.8,
+     3800
+    ],
+    "head.y": [
+     2.4,
+     3800
+    ],
+    "arm.rotation": [
+     0.8,
+     5600
+    ],
+    "eyes.alpha": [
+     0.12,
+     1300
+    ],
+    "flames.scale": [
+     0.12,
+     420
+    ]
+   }
+  },
+  "win_small": {
+   "note": "A nod: the head dips, the eyes flare once.",
+   "peak": {
+    "head.rotation": 0,
+    "head.y": 9.6,
+    "flare.alpha": 0.7,
+    "flames.scale": 1.35,
+    "shoulders.y": 3.6
+   },
+   "keys": {
+    "head.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      160,
+      9.6
+     ],
+     [
+      520,
+      0.0
+     ]
+    ],
+    "flare.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      160,
+      0.7
+     ],
+     [
+      700,
+      0
+     ]
+    ],
+    "flames.scale": [
+     [
+      0,
+      1
+     ],
+     [
+      200,
+      1.35
+     ],
+     [
+      800,
+      1
+     ]
+    ],
+    "shoulders.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      200,
+      3.6
+     ],
+     [
+      600,
+      0.0
+     ]
+    ]
+   }
+  },
+  "win_big": {
+   "note": "He rears up, throws the head back and roars: jaw open on the fire inside, wings out, sceptre raised and brought down.",
+   "peak": {
+    "root.y": -24.0,
+    "root.scale": 1.05,
+    "head.rotation": -5,
+    "head.y": -15.6,
+    "jaw.y": 24.0,
+    "flare.alpha": 1,
+    "heat.alpha": 1,
+    "wings.alpha": 1,
+    "wings.rotation": -10,
+    "flames.scale": 1.9,
+    "shoulders.y": -13.2,
+    "arm.y": -66.0,
+    "arm.rotation": -7
+   },
+   "keys": {
+    "root.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      350,
+      -24.0
+     ],
+     [
+      1900,
+      -24.0
+     ],
+     [
+      2400,
+      0.0
+     ]
+    ],
+    "root.scale": [
+     [
+      0,
+      1
+     ],
+     [
+      350,
+      1.05
+     ],
+     [
+      1900,
+      1.05
+     ],
+     [
+      2400,
+      1
+     ]
+    ],
+    "head.rotation": [
+     [
+      0,
+      0
+     ],
+     [
+      350,
+      -5
+     ],
+     [
+      1900,
+      -5
+     ],
+     [
+      2300,
+      0
+     ]
+    ],
+    "head.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      350,
+      -15.6
+     ],
+     [
+      1900,
+      -15.6
+     ],
+     [
+      2300,
+      0.0
+     ]
+    ],
+    "jaw.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      300,
+      0.0
+     ],
+     [
+      480,
+      24.0
+     ],
+     [
+      1800,
+      20.4
+     ],
+     [
+      2100,
+      0.0
+     ]
+    ],
+    "flare.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      350,
+      1
+     ],
+     [
+      1900,
+      1
+     ],
+     [
+      2600,
+      0
+     ]
+    ],
+    "heat.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      400,
+      1
+     ],
+     [
+      1900,
+      1
+     ],
+     [
+      2800,
+      0
+     ]
+    ],
+    "wings.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      300,
+      1
+     ],
+     [
+      1900,
+      1
+     ],
+     [
+      2600,
+      0
+     ]
+    ],
+    "wings.rotation": [
+     [
+      0,
+      14
+     ],
+     [
+      450,
+      -10
+     ],
+     [
+      1900,
+      -6
+     ],
+     [
+      2600,
+      10
+     ]
+    ],
+    "flames.scale": [
+     [
+      0,
+      1
+     ],
+     [
+      400,
+      1.9
+     ],
+     [
+      1900,
+      1.7
+     ],
+     [
+      2600,
+      1
+     ]
+    ],
+    "shoulders.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      350,
+      -13.2
+     ],
+     [
+      1900,
+      -13.2
+     ],
+     [
+      2400,
+      0.0
+     ]
+    ],
+    "arm.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      400,
+      -66.0
+     ],
+     [
+      1700,
+      -66.0
+     ],
+     [
+      1850,
+      8.4
+     ],
+     [
+      2100,
+      0.0
+     ]
+    ],
+    "arm.rotation": [
+     [
+      0,
+      0
+     ],
+     [
+      400,
+      -7
+     ],
+     [
+      1700,
+      -7
+     ],
+     [
+      1850,
+      0
+     ]
+    ]
+   }
+  },
+  "near_miss": {
+   "note": "Two bonus symbols are in and a reel is still turning: he leans toward the board and stares, eyes narrowing to a hot line.",
+   "peak": {
+    "root.rotation": -7,
+    "root.x": -18.0,
+    "head.rotation": -9,
+    "head.y": 6.0,
+    "flare.alpha": 0.55,
+    "flames.scale": 1.3,
+    "arm.rotation": 3
+   },
+   "keys": {
+    "root.rotation": [
+     [
+      0,
+      0
+     ],
+     [
+      500,
+      -7
+     ]
+    ],
+    "root.x": [
+     [
+      0,
+      0.0
+     ],
+     [
+      500,
+      -18.0
+     ]
+    ],
+    "head.rotation": [
+     [
+      0,
+      0
+     ],
+     [
+      600,
+      -9
+     ]
+    ],
+    "head.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      600,
+      6.0
+     ]
+    ],
+    "flare.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      600,
+      0.55
+     ]
+    ],
+    "flames.scale": [
+     [
+      0,
+      1
+     ],
+     [
+      600,
+      1.3
+     ]
+    ],
+    "arm.rotation": [
+     [
+      0,
+      0
+     ],
+     [
+      500,
+      3
+     ]
+    ]
+   },
+   "release": "Hold until the reel stops, then go back to rest over 500 ms (a miss), or straight into 'trigger'."
+  },
+  "trigger": {
+   "note": "Free spins are won: he strikes the sceptre on the ground, the body heats up and the wings burst out and stay.",
+   "peak": {
+    "root.y": -12.0,
+    "head.rotation": 0,
+    "head.y": -8.4,
+    "jaw.y": 15.6,
+    "flare.alpha": 1,
+    "heat.alpha": 1,
+    "wings.alpha": 1,
+    "wings.rotation": -6,
+    "flames.scale": 2.1,
+    "arm.y": 9.6,
+    "shoulders.y": -8.4
+   },
+   "keys": {
+    "arm.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      300,
+      -72.0
+     ],
+     [
+      420,
+      9.6
+     ],
+     [
+      700,
+      0.0
+     ]
+    ],
+    "root.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      300,
+      -12.0
+     ],
+     [
+      460,
+      3.6
+     ],
+     [
+      800,
+      0.0
+     ]
+    ],
+    "jaw.y": [
+     [
+      0,
+      0.0
+     ],
+     [
+      420,
+      15.6
+     ],
+     [
+      1500,
+      15.6
+     ],
+     [
+      1900,
+      0.0
+     ]
+    ],
+    "flare.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      1600,
+      1
+     ],
+     [
+      2200,
+      0.35
+     ]
+    ],
+    "heat.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      420,
+      1
+     ],
+     [
+      2200,
+      0.6
+     ]
+    ],
+    "wings.alpha": [
+     [
+      0,
+      0
+     ],
+     [
+      420,
+      0
+     ],
+     [
+      700,
+      1
+     ]
+    ],
+    "wings.rotation": [
+     [
+      0,
+      18
+     ],
+     [
+      420,
+      18
+     ],
+     [
+      800,
+      -6
+     ],
+     [
+      1400,
+      0
+     ]
+    ],
+    "flames.scale": [
+     [
+      0,
+      1
+     ],
+     [
+      420,
+      2.1
+     ],
+     [
+      2200,
+      1.4
+     ]
+    ]
+   }
+  },
+  "free_spins": {
+   "note": "His standing look for the whole of free spins: wings out and beating slowly, body glowing, hotter eyes, taller crown flames.",
+   "peak": {
+    "wings.alpha": 1,
+    "wings.rotation": -4,
+    "heat.alpha": 0.6,
+    "flare.alpha": 0.35,
+    "flames.scale": 1.45,
+    "shoulders.y": -4.8,
+    "head.y": -2.4
+   },
+   "rest": {
+    "wings.alpha": 1,
+    "heat.alpha": 0.6,
+    "flare.alpha": 0.35,
+    "flames.scale": 1.4
+   },
+   "loop": {
+    "wings.rotation": [
+     4,
+     2600
+    ],
+    "shoulders.y": [
+     4.8,
+     3000
+    ],
+    "head.y": [
+     2.4,
+     3000
+    ],
+    "heat.alpha": [
+     0.15,
+     1900
+    ],
+    "flames.scale": [
+     0.15,
+     380
+    ],
+    "arm.rotation": [
+     0.8,
+     5600
+    ]
+   }
+  }
+ }
+}

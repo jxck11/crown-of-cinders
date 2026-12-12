@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { THEME } from '$theme';
 	import { onMount } from 'svelte';
 	import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { FadeContainer } from 'components-pixi';
@@ -100,23 +101,9 @@
 	);
 
 	const playWord = $derived(stateUrlDerived.social() ? 'play' : 'bet');
-	const CARDS = $derived([
-		{
-			key: 'intro_embers.png',
-			title: 'EMBER MULTIPLIERS',
-			text: 'Every win lights its cells. Lit cells multiply later wins and grow with every burn.',
-		},
-		{
-			key: 'intro_rebirth.png',
-			title: 'REBIRTH FREE SPINS',
-			text: '3 or more Crowns start free spins where embers never cool, up to x256 per cell.',
-		},
-		{
-			key: 'intro_phoenix.png',
-			title: 'PHOENIX RISING',
-			text: `The Phoenix doubles every ember on the grid. Win up to 50,000 times your ${playWord}!`,
-		},
-	]);
+	const CARDS = $derived(
+		THEME.loadingCards(playWord).map((card, index) => ({ key: ['intro_embers.png', 'intro_rebirth.png', 'intro_phoenix.png'][index], ...card })),
+	);
 	const CARD = { width: 520, height: 800 };
 	const intro = $derived.by(() => {
 		if (upright) {

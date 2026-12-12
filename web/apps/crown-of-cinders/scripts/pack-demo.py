@@ -125,7 +125,9 @@ shim = r'''<script>
 
 html = open(os.path.join(src, 'index.html'), encoding='utf-8').read()
 html = re.sub(r'<link rel="icon" href="[^"]*" />', lambda m: '<link rel="icon" href="%s" />' % fav, html, count=1)
-html = re.sub(r'<title>.*?</title>', '<title>Crown of Cinders preview</title>\n<meta name="claude:search" content="Playable preview of Crown of Cinders, a 6x5 tumbling ways slot game with ember multipliers and free spins. Press the round spin button to play rounds with play money; bonus rounds can be bought from the Buy Bonus button. Dark castle and fire artwork with a gold frame.">', html, count=1, flags=re.S)
+name = re.search(r'<title>(.*?)</title>', html, re.S).group(1).strip()
+about = 'Playable preview of Crown of Cinders, a 6x5 tumbling ways slot game with ember multipliers and free spins. Press the round spin button to play rounds with play money; bonus rounds can be bought from the Buy Bonus button. Dark castle and fire artwork with a gold frame.' if name == 'Crown of Cinders' else 'Playable preview of ' + name + ', a 6x5 tumbling ways slot game with cell multipliers and free spins. Press the round spin button to play rounds with play money; bonus rounds can be bought from the Buy Bonus button.'
+html = re.sub(r'<title>.*?</title>', lambda m: '<title>%s preview</title>\n<meta name="claude:search" content="%s">' % (name, about), html, count=1, flags=re.S)
 html = html.replace('<head>', '<head>\n' + shim, 1)
 open(out, 'w', encoding='utf-8').write(html)
 print(out, round(len(html) / 1e6, 1), 'MB', len(table), 'files embedded')

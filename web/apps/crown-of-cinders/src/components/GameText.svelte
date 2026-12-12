@@ -20,6 +20,7 @@
 <script lang="ts">
 	import { Text, type TextProps } from 'pixi-svelte';
 
+	import { THEME } from '$theme';
 	import { FONT_FAMILY, COLORS } from '../game/constants';
 
 	type Props = Omit<TextProps, 'style'> & {
@@ -39,7 +40,7 @@
 	style={{
 		fontFamily: FONT_FAMILY,
 		fontWeight: '900',
-		fontSize: size,
+		fontSize: size * THEME.fontScale,
 		align: 'center',
 		letterSpacing: letterSpacing ?? 2,
 		fill: fill ?? GOLD,
