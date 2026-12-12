@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { THEME } from '$theme';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
 
@@ -68,7 +69,7 @@
 					/>
 
 					{#if layout.full}
-						<GameText anchor={0.5} x={center.x} y={30} size={25} text={meta?.text.title ?? 'EMBER SPINS'} />
+						<GameText anchor={0.5} x={center.x} y={30} size={25} text={meta?.text.title ?? THEME.boostName} />
 						<Text
 							anchor={0.5}
 							x={center.x}
@@ -98,7 +99,7 @@
 							anchor={{ x: 0, y: 0.5 }}
 							x={22}
 							y={24}
-							text={meta?.text.title ?? 'EMBER SPINS'}
+							text={meta?.text.title ?? THEME.boostName}
 							style={{ ...small, fontWeight: '800', fontSize: 17, fill: 0xffd56b }}
 						/>
 						<Text

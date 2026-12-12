@@ -10,7 +10,7 @@
 	import { getContextParent } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
-	import rig from '../../static/assets/sprites/king_rig.json';
+	import rig from '$themeStatic/assets/sprites/king_rig.json';
 
 	// The Ash King stands beside the board (behind it on upright phones) as a jointed puppet.
 	// king_rig.json holds the parts, the rest pose and the reactions; this file only plays them:

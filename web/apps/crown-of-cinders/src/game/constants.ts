@@ -1,11 +1,13 @@
+import { THEME } from '$theme';
+
 import type { RawSymbol, SymbolState } from './types';
 
 export const SYMBOL_SIZE = 100;
 export const REEL_PADDING = 0.5;
 
-export const GAME_NAME = 'CROWN OF CINDERS';
+export const GAME_NAME = THEME.gameName;
 export const GAME_VERSION = '0.1.0';
-export const FONT_FAMILY = 'Cinzel';
+export const FONT_FAMILY = THEME.fontFamily;
 
 export const COLORS = {
 	gold: 0xffd34a,
@@ -86,34 +88,17 @@ export const SYMBOL_SIZE_RATIO: Record<RawSymbol['name'], number> = {
 };
 
 // colour of the shards a symbol throws off when it burns away
-export const SYMBOL_FX_COLOR: Record<string, number> = {
-	H1: 0xc9c4d2,
-	H2: 0xffc23a,
-	H3: 0xffc23a,
-	H4: 0xffb020,
-	L1: 0xff4d6a,
-	L2: 0xff9a2e,
-	L3: 0xffd84a,
-	L4: 0xe05ab8,
-	L5: 0x9a90b4,
-	W: 0xffc23a,
-	P: 0xff7a2a,
-	S: 0xffd34a,
-};
+export const SYMBOL_FX_COLOR: Record<string, number> = THEME.symbolFxColor;
 
 export const EMBER_CAP = 256;
 
-export const FEATURE_NAMES = {
-	rebirth: 'REBIRTH SPINS',
-	inferno: 'INFERNO SPINS',
-	phoenix: 'PHOENIX RISING',
-} as const;
+export const FEATURE_NAMES = THEME.featureNames;
 
 // win banners: multiplier of the base bet needed for each tier
 export const WIN_TIERS = [
-	{ alias: 'max', text: 'MAX WIN', min: 50000, duration: 14000 },
-	{ alias: 'rebirth', text: 'REBIRTH', min: 5000, duration: 12000 },
-	{ alias: 'inferno', text: 'INFERNO', min: 500, duration: 9000 },
-	{ alias: 'blaze', text: 'BLAZE', min: 100, duration: 7000 },
-	{ alias: 'smoulder', text: 'SMOULDER', min: 20, duration: 5000 },
+	{ alias: 'max', text: THEME.tierText.max, min: 50000, duration: 14000 },
+	{ alias: 'rebirth', text: THEME.tierText.rebirth, min: 5000, duration: 12000 },
+	{ alias: 'inferno', text: THEME.tierText.inferno, min: 500, duration: 9000 },
+	{ alias: 'blaze', text: THEME.tierText.blaze, min: 100, duration: 7000 },
+	{ alias: 'smoulder', text: THEME.tierText.smoulder, min: 20, duration: 5000 },
 ] as const;

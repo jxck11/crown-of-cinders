@@ -5,7 +5,7 @@
 
 	import { getContext } from '../game/context';
 	import BackgroundEmbers from './BackgroundEmbers.svelte';
-	import BackgroundLife from './BackgroundLife.svelte';
+	import { BackgroundLife } from '$theme';
 
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());

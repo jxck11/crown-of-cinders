@@ -48,6 +48,34 @@ The shared packages in `web/packages` come from the web SDK. The changes made fo
 small: the pay table and rules modals accept game content, the interface font is the bundled
 Inter, and `UiSprite` draws themed panels.
 
+## Themes
+
+The game has two looks that share the rules, the math and every component. `THEME` picks one when the
+front end is built; the default is the first.
+
+| THEME | Game | Art | Static files |
+| --- | --- | --- | --- |
+| `cinders` (default) | Crown of Cinders | `art/` | `web/apps/crown-of-cinders/static` |
+| `lantern` | Foxfire Festival | `art/lantern/` | `web/apps/crown-of-cinders/themes/lantern/static` |
+
+```
+cd web
+pnpm run build --filter=crown-of-cinders                 # Crown of Cinders
+THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
+```
+
+`THEME=lantern` also works in front of `dev`, `storybook` and `build:demo`. What a theme is made of:
+
+- `src/themes/<theme>/index.ts`: its name, symbol names, feature names, rules text, title font, and any
+  component only it has (the background animation).
+- `themes/<theme>/static`: its art, laid over `static` when it is built. The file names are the same in
+  every theme, so the components do not know which one they draw.
+- `themes/<theme>/palette.js`: how the colours written in the shared components are turned into the
+  theme's colours while the code is bundled. The first theme has none and is built exactly as written.
+- `themes/<theme>/theme.json`: the page title and backdrop.
+
+`cd art/lantern && sh build.sh` redraws the lantern theme (it uses the Node modules installed in `art`).
+
 ## Art and audio
 
 Every graphic is vector art written as SVG by the Python files in `art/`, rendered to PNG with resvg and

@@ -1,3 +1,5 @@
+import { THEME } from '$theme';
+
 // Symbol pictures for the HTML pay table.
 // each path is written out in full so that the bundler can find the file
 export const SYMBOL_IMAGES = {
@@ -15,17 +17,4 @@ export const SYMBOL_IMAGES = {
 	S: new URL('../../assets/symbols/S.webp', import.meta.url).href,
 } as const;
 
-export const SYMBOL_LABELS = {
-	H1: 'Ash King',
-	H2: 'Burning Sceptre',
-	H3: 'Flame Chalice',
-	H4: 'Cinder Ring',
-	L1: 'Ruby',
-	L2: 'Amber',
-	L3: 'Topaz',
-	L4: 'Garnet',
-	L5: 'Obsidian',
-	W: 'Wild',
-	P: 'Phoenix',
-	S: 'Crown',
-} as const;
+export const SYMBOL_LABELS = THEME.symbolLabels;
