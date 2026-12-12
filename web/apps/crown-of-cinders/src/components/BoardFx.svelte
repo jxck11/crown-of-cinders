@@ -100,28 +100,6 @@
 
 	const random = (low: number, high: number) => low + Math.random() * (high - low);
 
-	// a lick of fire that leaps up from a point and burns out
-	const fireAt = (x: number, y: number, height: number, delay = 0, count = 3) => {
-		for (let index = 0; index < count; index += 1) {
-			const tall = height * random(0.7, 1.1);
-			const shift = count > 1 ? (index / (count - 1) - 0.5) * height * 0.7 : 0;
-			spawn({
-				frames: 'flame_',
-				frameCount: 8,
-				aspect: 1.5,
-				x: x + shift + random(-6, 6),
-				y: y - tall * 0.55,
-				vy: -random(30, 70),
-				delay: delay + index * 0.04,
-				life: random(0.4, 0.55),
-				size0: tall * 0.75,
-				size1: tall * 0.45,
-				alpha: 0.9,
-				fadeIn: 0.15,
-			});
-		}
-	};
-
 	const burstAt = (x: number, y: number, name: string, delay: number) => {
 		const colour = SYMBOL_FX_COLOR[name] ?? 0xffc23a;
 		const strong = ['H1', 'S', 'W', 'P'].includes(name) ? 1.25 : 1;
@@ -209,8 +187,9 @@
 			spawn({ key: 'puff.png', add: false, tint: 0x6a5560, x: x + side * 18, y: foot, vx: side * random(50, 90), vy: -12, drag: 3, life: 0.4, size0: 16, size1: heavy ? 60 : 40, alpha: heavy ? 0.4 : 0.22, spin: side * 2 });
 		}
 		if (!heavy) return;
-		fireAt(x, foot, 120, 0, 4);
-		spawn({ key: 'glow.png', tint: 0xff7a2a, x, y: foot - 20, life: 0.5, size0: 120, size1: 200, alpha: 0.4, fadeIn: 0.2 });
+		// a clean gold pulse of the cell's frame, no fire and no ring
+		spawn({ key: 'win_frame.png', x, y, life: 0.38, size0: SYMBOL_SIZE * 1.02, size1: SYMBOL_SIZE * 1.32, alpha: 0.9 });
+		spawn({ key: 'glow.png', tint: 0xffc65a, x, y, life: 0.35, size0: 110, size1: 170, alpha: 0.28 });
 		for (let index = 0; index < 10; index += 1) {
 			const angle = random(Math.PI, Math.PI * 2);
 			const speed = random(120, 300);
@@ -240,8 +219,7 @@
 		fxLand: ({ x, y, name }) => landAt(x, y, name),
 		fxEmber: ({ x, y, value }) => {
 			const hot = value >= 10;
-			fireAt(x, y + 44, hot ? 100 : 74, 0, hot ? 3 : 2);
-			spawn({ key: 'flare.png', x: x + 22, y: y + 24, life: 0.45, size0: 40, size1: hot ? 170 : 120, fadeIn: 0.15, spin: 2 });
+			spawn({ key: 'win_frame.png', x, y, life: 0.34, size0: SYMBOL_SIZE * 1.0, size1: SYMBOL_SIZE * (hot ? 1.3 : 1.2), alpha: hot ? 0.9 : 0.7 });
 			for (let index = 0; index < (hot ? 9 : 5); index += 1) {
 				const angle = random(0, Math.PI * 2);
 				const speed = random(60, 220);

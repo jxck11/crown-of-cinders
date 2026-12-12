@@ -35,9 +35,9 @@
 
 	// premium symbols are drawn from moving layers except while the reel spins or the symbol burns away
 	const layered = $derived(
-		(PREMIUM_NAMES as readonly string[]).includes(props.rawSymbol.name) &&
-			props.state !== 'spin' &&
-			props.state !== 'explosion',
+		// also while the reel spins: swapping between a flat picture and the layers on landing made
+		// the glow behind the mask and crown pop in and out
+		(PREMIUM_NAMES as readonly string[]).includes(props.rawSymbol.name) && props.state !== 'explosion',
 	);
 
 	const context = getContext();
@@ -47,6 +47,12 @@
 		const out =
 			context.stateGame.winFocus && !['win', 'postWinStatic', 'explosion', 'spin'].includes(props.state);
 		untrack(() => dim.set(out ? 1 : 0, { duration: out ? 160 : 120 }));
+	});
+
+	// darkened by colour, not by fading: a faded layered symbol shows its own layers through each other
+	const shadeTint = $derived.by(() => {
+		const level = Math.round(255 * (1 - 0.68 * dim.current));
+		return (level << 16) | (level << 8) | level;
 	});
 
 	let token = 0;
@@ -112,7 +118,7 @@
 	});
 </script>
 
-<Container x={props.x} y={props.y} alpha={1 - 0.66 * dim.current}>
+<Container x={props.x} y={props.y}>
 	{#if glow.current > 0}
 		{@const burning = props.state === 'explosion'}
 		<Sprite
@@ -124,7 +130,7 @@
 			height={SYMBOL_SIZE * (burning ? 1.7 * scale.current : 1.2 + (scale.current - 1) * 0.5)}
 		/>
 	{/if}
-	{#if isSpecial && props.state !== 'explosion' && props.state !== 'spin'}
+	{#if isSpecial && props.state !== 'explosion'}
 		<Sprite key="glow.png" anchor={0.5} alpha={0.35} width={SYMBOL_SIZE * 1.5} height={SYMBOL_SIZE * 1.5} />
 	{/if}
 	{#if layered}
@@ -138,6 +144,7 @@
 				scale={scale.current}
 				squash={squash.current - (props.stretch ?? 0)}
 				alpha={alpha.current}
+				shade={dim.current}
 			/>
 		{/key}
 	{:else}
@@ -151,6 +158,7 @@
 			y={drop}
 			rotation={tilt.current}
 			alpha={alpha.current}
+			tint={shadeTint}
 			{width}
 			{height}
 		/>

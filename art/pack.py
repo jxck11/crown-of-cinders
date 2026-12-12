@@ -128,8 +128,17 @@ atlas("premium", [(n, load(f"{B}/premium_relit/{n}.png", (SYM_PX, SYM_PX))) for 
 shutil.copy(f"{B}/premium_anim.json", os.path.join(SPR, "premium_anim.json"))
 
 # ---- single images ----
+def grade(im):
+    # the hall sits back behind the board: a touch darker and softer, with the corners falling away
+    from PIL import ImageFilter, ImageEnhance, ImageChops, ImageDraw
+    im = ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(1.6))).enhance(.86)
+    w, h = im.size
+    v = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(v).ellipse((-w * .18, -h * .18, w * 1.18, h * 1.18), fill=255)
+    v = v.filter(ImageFilter.GaussianBlur(w * .16)).point(lambda a: 120 + a * 135 // 255)
+    return ImageChops.multiply(im, Image.merge("RGB", (v, v, v)))
 for n in ('bg_base', 'bg_feature'):
-    load(f"{B}/scene_png/{n}.png").convert("RGB").save(os.path.join(SPR, n + ".webp"), quality=84, method=6)
+    grade(load(f"{B}/scene_png/{n}.png").convert("RGB")).save(os.path.join(SPR, n + ".webp"), quality=84, method=6)
 for n in ('frame_bg', 'frame_edge', 'frame_glow'):
     load(f"{B}/scene_png/{n}.png", (1416, 1216)).save(os.path.join(SPR, n + ".webp"), quality=92, alpha_quality=96, method=6)
 load(f"{B}/extras_png/logo.png").save(os.path.join(SPR, "logo.webp"), quality=92, alpha_quality=96, method=6)

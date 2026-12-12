@@ -15,12 +15,12 @@
 	const texture = (key: string) => context.stateApp.loadedAssets[key] as PIXI.Texture;
 
 	const TORCHES = [
-		{ x: 0.036, y: 0.522, height: 0.125 },
-		{ x: 0.163, y: 0.507, height: 0.105 },
-		{ x: 0.28, y: 0.49, height: 0.08 },
-		{ x: 0.72, y: 0.49, height: 0.08 },
-		{ x: 0.837, y: 0.507, height: 0.105 },
-		{ x: 0.964, y: 0.522, height: 0.125 },
+		{ x: 0.036, y: 0.526, height: 0.125 },
+		{ x: 0.163, y: 0.511, height: 0.105 },
+		{ x: 0.28, y: 0.493, height: 0.08 },
+		{ x: 0.72, y: 0.493, height: 0.08 },
+		{ x: 0.837, y: 0.511, height: 0.105 },
+		{ x: 0.964, y: 0.526, height: 0.125 },
 	];
 	const WINDOW = { x: 0.5, y: 0.3 };
 
@@ -51,14 +51,30 @@
 	const fogFar = fog(0x7a2a52);
 	const fogNear = fog(0xb8482c);
 
+	// Each torch is a real fire, not a looping picture: soft tongues of flame are born in the bowl,
+	// rise, sway, cool from yellow to red and thin out, with a bright core under them and the odd spark.
+	const lerpColour = (from: number, to: number, t: number) => {
+		const channel = (shift: number) => {
+			const a = (from >> shift) & 255;
+			const b = (to >> shift) & 255;
+			return Math.round(a + (b - a) * t) << shift;
+		};
+		return channel(16) | channel(8) | channel(0);
+	};
 	const torches = TORCHES.map((torch, index) => {
 		const light = add('glow.png');
-		const flames = [0, 1, 2].map((layer) => {
+		const core = add('flame_0.png');
+		core.anchor.set(0.5, 1);
+		const tongues = Array.from({ length: 12 }, (_, n) => {
 			const item = add('flame_0.png');
-			item.anchor.set(0.5, 1);
-			return { item, phase: index * 3 + layer * 3, layer };
+			item.anchor.set(0.5, 0.85);
+			return { item, age: n / 12, life: 0.55 + Math.random() * 0.35, lane: Math.random() - 0.5, sway: Math.random() * 6, frame: n % 8 };
 		});
-		return { ...torch, light, flames, seed: Math.random() * 100 };
+		const sparks = Array.from({ length: 3 }, () => {
+			const item = add('spark.png');
+			return { item, age: Math.random(), life: 1 + Math.random(), lane: Math.random() - 0.5, sway: Math.random() * 6 };
+		});
+		return { ...torch, light, core, tongues, sparks, phase: index * 3, seed: Math.random() * 100 };
 	});
 
 	// free spins: fire along the foot of the hall
@@ -127,17 +143,50 @@
 				const point = at(torch.x, torch.y);
 				// two beats against each other give an uneven flicker
 				const flicker = 0.82 + 0.1 * Math.sin(time * 9 + torch.seed) + 0.08 * Math.sin(time * 23.7 + torch.seed * 2);
-				const height = torch.height * size * heat * 0.62;
-				torch.flames.forEach((flame) => {
-					flame.item.texture = texture(`flame_${(frame + flame.phase) % 8}.png`);
-					flame.item.position.set(point.x + (flame.layer - 1) * height * 0.13, point.y);
-					flame.item.height = height * (flame.layer === 1 ? 1.15 : 0.8) * (0.9 + 0.2 * flicker);
-					flame.item.width = height * (flame.layer === 1 ? 0.78 : 0.56);
-					flame.item.alpha = flame.layer === 1 ? 0.7 : 0.4;
+				const height = torch.height * size * heat * 0.7;
+				// the bright heart of the fire, low in the bowl
+				torch.core.texture = texture(`flame_${(frame + torch.phase) % 8}.png`);
+				torch.core.position.set(point.x, point.y + height * 0.04);
+				torch.core.height = height * 0.62 * (0.9 + 0.2 * flicker);
+				torch.core.width = height * 0.5;
+				torch.core.tint = 0xffe9a8;
+				torch.core.alpha = 0.85;
+				torch.tongues.forEach((tongue) => {
+					tongue.age += delta / tongue.life;
+					if (tongue.age >= 1) {
+						tongue.age = 0;
+						tongue.life = 0.5 + Math.random() * 0.4;
+						tongue.lane = Math.random() - 0.5;
+						tongue.frame = Math.floor(Math.random() * 8);
+					}
+					const t = tongue.age;
+					// narrows toward the tip and leans with the draught
+					const lean = Math.sin(time * 2.3 + tongue.sway + t * 3) * height * 0.07 * t;
+					tongue.item.texture = texture(`flame_${(tongue.frame + Math.floor(t * 6)) % 8}.png`);
+					tongue.item.position.set(point.x + tongue.lane * height * 0.32 * (1 - t * 0.6) + lean, point.y - t * height * 0.95);
+					const body = height * (0.5 - 0.3 * t);
+					tongue.item.width = body * 0.72;
+					tongue.item.height = body * 1.25;
+					tongue.item.rotation = lean / (height * 0.6);
+					tongue.item.tint = t < 0.4 ? lerpColour(0xffd66b, 0xff8a2a, t / 0.4) : lerpColour(0xff8a2a, 0xa3221a, (t - 0.4) / 0.6);
+					tongue.item.alpha = Math.min(1, t * 8) * (1 - t) * 0.55;
+				});
+				torch.sparks.forEach((spark) => {
+					spark.age += delta / spark.life;
+					if (spark.age >= 1) {
+						spark.age = 0;
+						spark.life = 0.9 + Math.random() * 1.2;
+						spark.lane = Math.random() - 0.5;
+					}
+					const t = spark.age;
+					spark.item.position.set(point.x + spark.lane * height * 0.5 + Math.sin(time * 3 + spark.sway) * height * 0.12 * t, point.y - height * (0.3 + t * 1.9));
+					spark.item.width = spark.item.height = height * 0.09 * (1 - t * 0.6);
+					spark.item.alpha = Math.min(1, t * 6) * (1 - t);
 				});
 				torch.light.position.set(point.x, point.y - height * 0.3);
-				torch.light.width = torch.light.height = height * 4.6 * flicker;
-				torch.light.alpha = 0.13 * flicker + surge * 0.06;
+				torch.light.width = torch.light.height = height * 4.2 * flicker;
+				torch.light.tint = 0xff9a4a;
+				torch.light.alpha = 0.2 * flicker + surge * 0.06;
 			});
 
 			floorFire.forEach((fire, index) => {

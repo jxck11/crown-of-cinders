@@ -21,6 +21,7 @@
 		size: number;
 		scale: number;
 		squash?: number;
+		shade?: number; // 0 to 1: darkened while a win elsewhere is read out
 		alpha: number;
 	};
 	type FlamePoint = { x: number; y: number; height: number; wide?: boolean };
@@ -160,11 +161,20 @@
 				layers.p_body.y = home.p_body.y - Math.max(0, swing(1600)) * 0.01 * BOX;
 			}
 
+			// darkened by colour; the light-only layers and the fire go out with it
+			const shade = props.shade ?? 0;
+			const level = Math.round(255 * (1 - 0.68 * shade));
+			const tint = (level << 16) | (level << 8) | level;
+			Object.entries(layers).forEach(([key, item]) => {
+				if (recipe.add.includes(key)) item.visible = shade < 0.5;
+				else item.tint = tint;
+			});
 			const frame = Math.floor(time / 70);
 			flames.forEach((entry) => {
 				entry.item.texture = texture(`flame_${(frame + entry.phase) % 8}.png`);
 				entry.item.height = entry.height * flameBoost;
 				entry.item.width = entry.height * (128 / 192);
+				entry.item.alpha = 1 - shade;
 			});
 		};
 		PIXI.Ticker.shared.add(tick);

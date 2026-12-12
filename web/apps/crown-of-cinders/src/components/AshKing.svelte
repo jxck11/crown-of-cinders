@@ -49,6 +49,73 @@
 				'flames.scale': [[0, 1], [240, 1.55], [900, 1]],
 			},
 		},
+		// Reactions to a win. One is picked each time, never the same twice running, so he does not
+		// repeat one nod on every hit.
+		// eyes flare and the fire lifts, the head stays still
+		win_glare: {
+			keys: {
+				'flare.alpha': [[0, 0], [140, 0.85], [800, 0]],
+				'flames.scale': [[0, 1], [220, 1.4], [900, 1]],
+				'heat.alpha': [[0, 0], [200, 0.35], [900, 0]],
+			},
+		},
+		// turns his head toward the board and back
+		win_turn: {
+			keys: {
+				'head.rotation': [[0, 0], [200, -8], [650, -6], [1000, 0]],
+				'root.rotation': [[0, 0], [260, -1.4], [700, -1.2], [1050, 0]],
+				'flare.alpha': [[0, 0], [220, 0.5], [900, 0]],
+			},
+		},
+		// lifts the sceptre in salute
+		win_salute: {
+			keys: {
+				'arm.y': [[0, 0], [220, -34], [560, -30], [900, 0]],
+				'arm.rotation': [[0, 0], [220, -5], [560, -4], [900, 0]],
+				'shoulders.y': [[0, 0], [240, -5], [900, 0]],
+				'flames.scale': [[0, 1], [260, 1.3], [900, 1]],
+			},
+		},
+		// draws back with a low laugh, jaw open
+		win_laugh: {
+			keys: {
+				'head.rotation': [[0, 0], [220, 5], [420, 3], [620, 5], [1000, 0]],
+				'head.y': [[0, 0], [220, -6], [1000, 0]],
+				'jaw.y': [[0, 0], [200, 10], [330, 4], [460, 10], [590, 4], [900, 0]],
+				'shoulders.y': [[0, 0], [220, -6], [420, -2], [620, -6], [1000, 0]],
+				'flare.alpha': [[0, 0], [220, 0.6], [1000, 0]],
+			},
+		},
+		// leans in, weight forward
+		win_lean: {
+			keys: {
+				'root.y': [[0, 0], [240, 6], [700, 5], [1050, 0]],
+				'root.scale': [[0, 1], [240, 1.03], [700, 1.03], [1050, 1]],
+				'head.y': [[0, 0], [260, 5], [1050, 0]],
+				'heat.alpha': [[0, 0], [300, 0.4], [1050, 0]],
+				'flames.scale': [[0, 1], [300, 1.35], [1050, 1]],
+			},
+		},
+		// other ways to answer a tumble
+		tumble_sweep: {
+			keys: {
+				'arm.rotation': [[0, 0], [160, 7], [380, -9], [700, 0]],
+				'arm.y': [[0, 0], [380, -14], [700, 0]],
+				'root.rotation': [[0, 0], [380, -1.5], [750, 0]],
+				'flare.alpha': [[0, 0], [300, 0.6], [850, 0]],
+				'flames.scale': [[0, 1], [320, 1.5], [900, 1]],
+			},
+		},
+		tumble_roar: {
+			keys: {
+				'head.rotation': [[0, 0], [180, 6], [650, 0]],
+				'head.y': [[0, 0], [180, -8], [650, 0]],
+				'jaw.y': [[0, 0], [160, 13], [520, 11], [750, 0]],
+				'shoulders.y': [[0, 0], [200, -7], [700, 0]],
+				'heat.alpha': [[0, 0], [200, 0.55], [900, 0]],
+				'flames.scale': [[0, 1], [220, 1.7], [950, 1]],
+			},
+		},
 		// idle: taps the sceptre on the ground
 		fidget_tap: {
 			keys: {
@@ -76,6 +143,14 @@
 				'flames.scale': [[0, 1], [700, 1.5], [1300, 1.4], [2100, 1]],
 			},
 		},
+	};
+	const WIN_MOVES = ['win_glare', 'win_turn', 'win_salute', 'win_laugh', 'win_lean', 'win_small'];
+	const TUMBLE_MOVES = ['tumble', 'tumble_sweep', 'tumble_roar'];
+	let lastMove = '';
+	const vary = (moves: string[]) => {
+		const open = moves.filter((move) => move !== lastMove);
+		lastMove = open[Math.floor(Math.random() * open.length)];
+		return lastMove;
 	};
 	const FIDGETS = ['fidget_tap', 'fidget_look', 'fidget_swell'];
 	const POSES = { ...(rig.poses as object), ...EXTRA_POSES } as unknown as Record<
@@ -204,14 +279,16 @@
 		offsets = {};
 	};
 
-	const play = (name: string, hold = false) => {
+	const play = (asked: string, hold = false) => {
+		const small = asked === 'spin' || asked === 'tumble' || asked === 'win_small';
+		// a big move is not cut short by a small one
+		if (pose && !pose.hold && pose.big && pose.elapsed < pose.length && small) return;
+		const name = asked === 'win_small' ? vary(WIN_MOVES) : asked === 'tumble' ? vary(TUMBLE_MOVES) : asked;
 		const keys = POSES[name]?.keys;
 		if (!keys) return;
-		// a big move is not cut short by a small one
-		if (pose && !pose.hold && pose.big && pose.elapsed < pose.length && (name === 'spin' || name === 'tumble' || name === 'win_small')) return;
 		if (name === 'spin') tumbles = 0;
-		if (name === 'tumble') tumbles += 1;
-		burstAt = name === 'trigger' ? 420 : name === 'fidget_tap' ? 400 : name === 'tumble' ? 270 : -1;
+		if (asked === 'tumble') tumbles += 1;
+		burstAt = name === 'trigger' ? 420 : name === 'fidget_tap' ? 400 : asked === 'tumble' ? 270 : -1;
 		fidgetIn = 7000 + Math.random() * 6000;
 		const length = Math.max(...Object.values(keys).map((track) => track[track.length - 1][0]));
 		handOver();
