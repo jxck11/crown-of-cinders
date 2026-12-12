@@ -22,6 +22,7 @@ import {
 const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 	if (rawSymbol.name === 'S') {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_land', forcePlay: true });
+		eventEmitter.broadcast({ type: 'kingScatter' });
 	}
 	if (rawSymbol.name === 'P') {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_wild_land', forcePlay: true });
