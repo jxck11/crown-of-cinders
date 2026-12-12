@@ -21,6 +21,7 @@
 		size: number;
 		scale: number;
 		squash?: number;
+		quiet?: boolean; // while the reel spins: no fire on the symbol, it lights once it has landed
 		shade?: number; // 0 to 1: darkened while a win elsewhere is read out
 		alpha: number;
 	};
@@ -55,6 +56,12 @@
 					item.blendMode = 'add';
 					const position = at(point);
 					item.position.set(position.x + shift * height * 0.6, position.y);
+					// sized here, not only by the ticker: for one frame after it was built the flame used to be
+					// drawn at the full size of its picture, a burst of giant fire over the mask or crown
+					const tall = height * (shift ? 0.8 : 1);
+					item.height = tall;
+					item.width = tall * (128 / 192);
+					item.alpha = props.quiet ? 0 : 1;
 					root.addChild(item);
 					flames.push({ item, height: height * (shift ? 0.8 : 1), phase: index * 3 + flames.length });
 				});
@@ -85,6 +92,7 @@
 	let modeTime = 0;
 	let winMix = 0;
 	let flashed = false;
+	let lit = props.quiet ? 0 : 1;
 	let flashTime = 10000;
 	let lastMode = props.mode;
 	const blinkEvery = 4000 + Math.random() * 3000;
@@ -141,7 +149,7 @@
 			} else if (props.name === 'S') {
 				layers.s_back.rotation = (time / 20000) * Math.PI * 2;
 				layers.s_back.scale.set((1.03 + 0.03 * swing(2400)) * (BOX / layers.s_back.texture.width));
-				layers.s_hot.alpha = Math.max(win, landing, 0.175 + 0.175 * swing(1800));
+				layers.s_hot.alpha = Math.max(win, landing * 0.45, 0.175 + 0.175 * swing(1800));
 				layers.s_crown.rotation = radians(6) * swing(600) * win;
 				flameBoost = mix(1, 1.3);
 			} else if (props.name === 'W') {
@@ -169,12 +177,13 @@
 				if (recipe.add.includes(key)) item.visible = shade < 0.5;
 				else item.tint = tint;
 			});
+			lit = Math.max(0, Math.min(1, lit + (props.quiet ? -delta / 60 : delta / 350)));
 			const frame = Math.floor(time / 70);
 			flames.forEach((entry) => {
 				entry.item.texture = texture(`flame_${(frame + entry.phase) % 8}.png`);
 				entry.item.height = entry.height * flameBoost;
 				entry.item.width = entry.height * (128 / 192);
-				entry.item.alpha = 1 - shade;
+				entry.item.alpha = (1 - shade) * lit;
 			});
 		};
 		PIXI.Ticker.shared.add(tick);

@@ -15,17 +15,29 @@
 	const props: Props = $props();
 	const context = getContext();
 
-	// dust and sparks where the symbol comes down
+	// Dust and sparks where the symbol comes down. The reel is still easing into place when the
+	// symbol is marked as landed, so the effect waits until the symbol has stopped moving; fired
+	// straight away it was drawn half a cell too high, across the symbol above.
 	$effect(() => {
 		if (props.reelSymbol.symbolState !== 'land') return;
-		untrack(() =>
+		let last = NaN;
+		let tries = 0;
+		const settle = () => {
+			const y = props.reelSymbol.symbolY.current;
+			if ((Number.isNaN(last) || Math.abs(y - last) > 0.01) && tries < 40) {
+				last = y;
+				tries += 1;
+				requestAnimationFrame(settle);
+				return;
+			}
 			context.eventEmitter.broadcast({
 				type: 'fxLand',
 				x: getSymbolX(props.reelIndex),
-				y: props.reelSymbol.symbolY.current,
+				y,
 				name: props.reelSymbol.rawSymbol.name,
-			}),
-		);
+			});
+		};
+		untrack(settle);
 	});
 </script>
 

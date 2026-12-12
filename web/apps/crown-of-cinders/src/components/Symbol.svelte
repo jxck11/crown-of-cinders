@@ -145,6 +145,7 @@
 				squash={squash.current - (props.stretch ?? 0)}
 				alpha={alpha.current}
 				shade={dim.current}
+				quiet={props.state === 'spin'}
 			/>
 		{/key}
 	{:else}
