@@ -8,6 +8,7 @@
 
 	import { SYMBOL_SIZE, SYMBOL_SIZE_RATIO } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
+	import { getContext } from '../game/context';
 	import PremiumSymbol, { PREMIUM_NAMES, type PremiumName } from './PremiumSymbol.svelte';
 
 	type Props = {
@@ -38,6 +39,15 @@
 			props.state !== 'spin' &&
 			props.state !== 'explosion',
 	);
+
+	const context = getContext();
+	// goes dark while a win it is not part of is read out
+	const dim = new Tween(0);
+	$effect(() => {
+		const out =
+			context.stateGame.winFocus && !['win', 'postWinStatic', 'explosion', 'spin'].includes(props.state);
+		untrack(() => dim.set(out ? 1 : 0, { duration: out ? 160 : 120 }));
+	});
 
 	let token = 0;
 
@@ -102,7 +112,7 @@
 	});
 </script>
 
-<Container x={props.x} y={props.y}>
+<Container x={props.x} y={props.y} alpha={1 - 0.66 * dim.current}>
 	{#if glow.current > 0}
 		{@const burning = props.state === 'explosion'}
 		<Sprite
@@ -118,14 +128,18 @@
 		<Sprite key="glow.png" anchor={0.5} alpha={0.35} width={SYMBOL_SIZE * 1.5} height={SYMBOL_SIZE * 1.5} />
 	{/if}
 	{#if layered}
-		<PremiumSymbol
-			name={props.rawSymbol.name as PremiumName}
-			mode={props.state === 'win' ? 'win' : props.state === 'land' ? 'land' : 'idle'}
-			{size}
-			scale={scale.current}
-			squash={squash.current - (props.stretch ?? 0)}
-			alpha={alpha.current}
-		/>
+		<!-- built once per symbol: when this cell is handed a different premium symbol it must be rebuilt,
+		     or a crown keeps showing the mask that stood here before (and the other way round) -->
+		{#key props.rawSymbol.name}
+			<PremiumSymbol
+				name={props.rawSymbol.name as PremiumName}
+				mode={props.state === 'win' ? 'win' : props.state === 'land' ? 'land' : 'idle'}
+				{size}
+				scale={scale.current}
+				squash={squash.current - (props.stretch ?? 0)}
+				alpha={alpha.current}
+			/>
+		{/key}
 	{:else}
 		{@const press = squash.current - (props.stretch ?? 0)}
 		{@const width = size * scale.current * (1 + press)}

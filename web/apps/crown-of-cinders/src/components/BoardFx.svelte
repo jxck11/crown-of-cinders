@@ -100,12 +100,33 @@
 
 	const random = (low: number, high: number) => low + Math.random() * (high - low);
 
+	// a lick of fire that leaps up from a point and burns out
+	const fireAt = (x: number, y: number, height: number, delay = 0, count = 3) => {
+		for (let index = 0; index < count; index += 1) {
+			const tall = height * random(0.7, 1.1);
+			const shift = count > 1 ? (index / (count - 1) - 0.5) * height * 0.7 : 0;
+			spawn({
+				frames: 'flame_',
+				frameCount: 8,
+				aspect: 1.5,
+				x: x + shift + random(-6, 6),
+				y: y - tall * 0.55,
+				vy: -random(30, 70),
+				delay: delay + index * 0.04,
+				life: random(0.4, 0.55),
+				size0: tall * 0.75,
+				size1: tall * 0.45,
+				alpha: 0.9,
+				fadeIn: 0.15,
+			});
+		}
+	};
+
 	const burstAt = (x: number, y: number, name: string, delay: number) => {
 		const colour = SYMBOL_FX_COLOR[name] ?? 0xffc23a;
 		const strong = ['H1', 'S', 'W', 'P'].includes(name) ? 1.25 : 1;
-		spawn({ key: 'glow.png', x, y, delay, life: 0.32, size0: 90, size1: 200 * strong, alpha: 0.55 });
-		spawn({ frames: 'burst_', frameCount: 12, x, y, delay, life: 0.5, size0: 150 * strong, size1: 200 * strong, rotation: random(0, 6.28) });
-		spawn({ key: 'shock.png', x, y, delay: delay + 0.03, life: 0.36, size0: 40, size1: 215 * strong, alpha: 0.85 });
+		spawn({ key: 'glow.png', x, y, delay, life: 0.28, size0: 80, size1: 170 * strong, alpha: 0.3 });
+		spawn({ frames: 'burst_', frameCount: 12, x, y, delay, life: 0.45, size0: 120 * strong, size1: 165 * strong, alpha: 0.8, rotation: random(0, 6.28) });
 		for (let index = 0; index < 7; index += 1) {
 			const angle = random(0, Math.PI * 2);
 			const speed = random(150, 360);
@@ -188,8 +209,8 @@
 			spawn({ key: 'puff.png', add: false, tint: 0x6a5560, x: x + side * 18, y: foot, vx: side * random(50, 90), vy: -12, drag: 3, life: 0.4, size0: 16, size1: heavy ? 60 : 40, alpha: heavy ? 0.4 : 0.22, spin: side * 2 });
 		}
 		if (!heavy) return;
-		spawn({ key: 'shock.png', x, y, life: 0.42, size0: 60, size1: 170, alpha: 0.55 });
-		spawn({ key: 'flare.png', x, y: y - 10, life: 0.4, size0: 60, size1: 190, fadeIn: 0.15 });
+		fireAt(x, foot, 120, 0, 4);
+		spawn({ key: 'glow.png', tint: 0xff7a2a, x, y: foot - 20, life: 0.5, size0: 120, size1: 200, alpha: 0.4, fadeIn: 0.2 });
 		for (let index = 0; index < 10; index += 1) {
 			const angle = random(Math.PI, Math.PI * 2);
 			const speed = random(120, 300);
@@ -219,7 +240,7 @@
 		fxLand: ({ x, y, name }) => landAt(x, y, name),
 		fxEmber: ({ x, y, value }) => {
 			const hot = value >= 10;
-			spawn({ key: 'shock.png', x, y, life: 0.4, size0: 50, size1: hot ? 190 : 150, alpha: 0.8 });
+			fireAt(x, y + 44, hot ? 100 : 74, 0, hot ? 3 : 2);
 			spawn({ key: 'flare.png', x: x + 22, y: y + 24, life: 0.45, size0: 40, size1: hot ? 170 : 120, fadeIn: 0.15, spin: 2 });
 			for (let index = 0; index < (hot ? 9 : 5); index += 1) {
 				const angle = random(0, Math.PI * 2);
@@ -291,7 +312,7 @@
 				sprite.visible = true;
 				sprite.position.set(particle.x, particle.y);
 				sprite.width = size;
-				sprite.height = size;
+				sprite.height = size * particle.aspect;
 				sprite.rotation += particle.spin * delta;
 				const rise = particle.fadeIn > 0 ? Math.min(1, t / particle.fadeIn) : 1;
 				const fall = particle.frames ? 1 : particle.fadeIn > 0 ? 1 - Math.max(0, (t - particle.fadeIn) / (1 - particle.fadeIn)) : 1 - t * t;

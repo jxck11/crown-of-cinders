@@ -70,6 +70,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 
 		stateGame.gameType = bookEvent.gameType;
+		stateGame.winFocus = false;
 		eventEmitter.broadcast({ type: 'kingPose', name: 'spin' });
 		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
 	},
@@ -77,6 +78,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_win', forcePlay: true });
 		eventEmitter.broadcast({ type: 'winPopShow', amount: bookEvent.totalWin });
 		eventEmitter.broadcast({ type: 'kingPose', name: 'win_small' });
+		stateGame.winFocus = true;
 		await animateSymbols({ positions: _.flatten(bookEvent.wins.map((win) => win.positions)) });
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
@@ -108,6 +110,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await wait(450);
 	},
 	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
+		stateGame.winFocus = false;
 		eventEmitter.broadcast({ type: 'boardHide' });
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
@@ -130,6 +133,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'boardShow' });
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
+		stateGame.winFocus = false;
 		// inside free spins the banner is kept for the feature total
 		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
 		if (stateGame.gameType === 'freegame') {

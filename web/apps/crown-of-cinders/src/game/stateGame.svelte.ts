@@ -73,6 +73,8 @@ export const stateGame = $state({
 	embers: emptyEmbers(),
 	// the board jolts when a large group burns away; offset in board units
 	shake: { x: 0, y: 0 },
+	// while a win is read out, every symbol that is not part of it goes dark
+	winFocus: false,
 });
 
 // Board position and scale for each layout. The board is 600x500 before scaling.
