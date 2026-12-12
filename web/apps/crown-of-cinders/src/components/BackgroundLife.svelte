@@ -143,7 +143,7 @@
 				const point = at(torch.x, torch.y);
 				// two beats against each other give an uneven flicker
 				const flicker = 0.82 + 0.1 * Math.sin(time * 9 + torch.seed) + 0.08 * Math.sin(time * 23.7 + torch.seed * 2);
-				const height = torch.height * size * heat * 0.7;
+				const height = torch.height * size * heat * 0.8;
 				// the bright heart of the fire, low in the bowl
 				torch.core.texture = texture(`flame_${(frame + torch.phase) % 8}.png`);
 				torch.core.position.set(point.x, point.y + height * 0.04);
@@ -169,7 +169,7 @@
 					tongue.item.height = body * 1.25;
 					tongue.item.rotation = lean / (height * 0.6);
 					tongue.item.tint = t < 0.4 ? lerpColour(0xffd66b, 0xff8a2a, t / 0.4) : lerpColour(0xff8a2a, 0xa3221a, (t - 0.4) / 0.6);
-					tongue.item.alpha = Math.min(1, t * 8) * (1 - t) * 0.55;
+					tongue.item.alpha = Math.min(1, t * 8) * (1 - t) * 0.8;
 				});
 				torch.sparks.forEach((spark) => {
 					spark.age += delta / spark.life;
