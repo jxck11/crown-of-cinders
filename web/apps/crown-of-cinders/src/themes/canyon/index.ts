@@ -4,7 +4,7 @@ import type { Theme } from '../types';
 // Art in /art/canyon, static files in /themes/canyon/static, colours in /themes/canyon/palette.js.
 // The rules and the math are those of the first theme. What a name stands for:
 //   star = a lit cell (ember)      Golden Eagle = the doubling wild (Phoenix)      Dynamite = the scatter (Crown)
-//   Star Spins = the 3x side bet   Showdown / High Noon / Eagle's Bounty = the three free spin features
+//   Star Spins = the 3x side bet   Showdown / High Noon / Eagle Bounty = the three free spin features
 export { default as BackgroundLife } from './BackgroundLife.svelte';
 export const THEME: Theme = {
 	id: 'canyon',
@@ -40,7 +40,7 @@ export const THEME: Theme = {
 		P: 0xffc233,
 		S: 0xe23b30,
 	},
-	featureNames: { rebirth: 'SHOWDOWN SPINS', inferno: 'HIGH NOON SPINS', phoenix: 'EAGLE'S BOUNTY' },
+	featureNames: { rebirth: 'SHOWDOWN SPINS', inferno: 'HIGH NOON SPINS', phoenix: 'EAGLE BOUNTY' },
 	featureLines: {
 		rebirth: 'STARS STAY LIT FOR THE WHOLE FEATURE\nAND GROW UP TO x256',
 		inferno: '6 CELLS START LIT AT x2 TO x5\nA GOLDEN EAGLE WITHIN THE FIRST 4 SPINS',
@@ -66,7 +66,7 @@ export const THEME: Theme = {
 			dialog: `${priced('300x')} Starts the free spins with 6 cells already lit at x2 to x5, and a Golden Eagle is guaranteed on one of the first 4 spins.`,
 		},
 		PHOENIX: {
-			title: 'EAGLE'S BOUNTY',
+			title: 'EAGLE BOUNTY',
 			description: '6 cells start lit. A Golden Eagle on every 3rd spin.',
 			dialog: `${priced('1,000x')} Starts the free spins with 6 cells already lit, and a Golden Eagle is guaranteed on every 3rd spin.`,
 		},
@@ -74,7 +74,7 @@ export const THEME: Theme = {
 	loadingCards: (playWord) => [
 		{ title: 'STAR MULTIPLIERS', text: 'Every win lights its cells. Lit cells multiply later wins and grow with every hit.' },
 		{ title: 'SHOWDOWN FREE SPINS', text: '3 or more Dynamite start free spins where stars never go out, up to x256 per cell.' },
-		{ title: 'EAGLE'S BOUNTY', text: `The Golden Eagle doubles every star on the grid. Win up to 50,000 times your ${playWord}!` },
+		{ title: 'EAGLE BOUNTY', text: `The Golden Eagle doubles every star on the grid. Win up to 50,000 times your ${playWord}!` },
 	],
 	payTable: {
 		bonusName: 'GOLDEN EAGLE',
@@ -91,7 +91,7 @@ export const THEME: Theme = {
 		features: [
 			['Showdown Spins:', 'the standard free spins.'],
 			['High Noon Spins:', 'started by 5 or more Dynamite. 6 cells start lit at x2 to x5 and a Golden Eagle is guaranteed on one of the first 4 spins.'],
-			['Eagle's Bounty:', '6 cells start lit and a Golden Eagle is guaranteed on every 3rd spin.'],
+			['Eagle Bounty:', '6 cells start lit and a Golden Eagle is guaranteed on every 3rd spin.'],
 		],
 		bonusTitle: 'Golden Eagle',
 		bonus: 'The Golden Eagle is a wild that appears in free spins. When it lands it doubles every lit star, up to x256, and lights every unlit cell at x2.',
@@ -99,7 +99,7 @@ export const THEME: Theme = {
 			['Star Spins', `${costs} 3x your ${bet}. 3 random cells start each spin lit at x2 and free spins trigger about 4 times as often.`],
 			['Showdown Spins', `${costs} 100x your ${bet} and starts the free spins.`],
 			['High Noon Spins', `${costs} 300x your ${bet} and starts High Noon Spins.`],
-			['Eagle's Bounty', `${costs} 1,000x your ${bet} and starts Eagle's Bounty.`],
+			['Eagle Bounty', `${costs} 1,000x your ${bet} and starts Eagle Bounty.`],
 		],
 		buyHelp: 'opens the page where you can turn on Star Spins or start a feature directly.',
 		switchName: 'Star Spins switch',

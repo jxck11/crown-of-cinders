@@ -705,7 +705,8 @@
 			sparkDebt += seconds * (5 + chainHeat * 14 + featureMix * 6 + gloatMix * 14);
 			while (sparkDebt >= 1) {
 				sparkDebt -= 1;
-				const from = Math.random() < 0.3 ? rig.staff_flame : rig.crown_flames[Math.floor(Math.random() * rig.crown_flames.length)];
+				// a figure without crown flames (the coyote) throws all its sparks from the staff flame
+				const from = Math.random() < 0.3 || !rig.crown_flames.length ? rig.staff_flame : rig.crown_flames[Math.floor(Math.random() * rig.crown_flames.length)];
 				// crown sparks follow the head: close enough at this size without tracking its tilt
 				throwSpark(from.x, from.y, 1);
 			}
