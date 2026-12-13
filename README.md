@@ -50,21 +50,24 @@ Inter, and `UiSprite` draws themed panels.
 
 ## Themes
 
-The game has two looks that share the rules, the math and every component. `THEME` picks one when the
-front end is built; the default is the first.
+The game has three looks that share the rules and the math. `THEME` picks one when the front end is
+built; the default is the first. The first two also share every component; the third, the garden,
+brings its own scene, symbols, character and effects.
 
 | THEME | Game | Art | Static files |
 | --- | --- | --- | --- |
 | `cinders` (default) | Crown of Cinders | `art/` | `web/apps/crown-of-cinders/static` |
 | `lantern` | Foxfire Festival | `art/lantern/` | `web/apps/crown-of-cinders/themes/lantern/static` |
+| `garden` | Crown of Cinders, storybook style: the Ash King's cinder garden seen from above | `art/garden/` | `web/apps/crown-of-cinders/themes/garden/static` |
 
 ```
 cd web
 pnpm run build --filter=crown-of-cinders                 # Crown of Cinders
 THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
+THEME=garden pnpm run build --filter=crown-of-cinders    # Crown of Cinders, storybook style
 ```
 
-`THEME=lantern` also works in front of `dev`, `storybook` and `build:demo`. What a theme is made of:
+`THEME=<name>` also works in front of `dev`, `storybook` and `build:demo`. What a theme is made of:
 
 - `src/themes/<theme>/index.ts`: its name, symbol names, feature names, rules text, title font, and any
   component only it has (the background animation).
@@ -72,9 +75,14 @@ THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
   every theme, so the components do not know which one they draw.
 - `themes/<theme>/palette.js`: how the colours written in the shared components are turned into the
   theme's colours while the code is bundled. The first theme has none and is built exactly as written.
-- `themes/<theme>/theme.json`: the page title and backdrop.
+- `themes/<theme>/theme.json`: the page title and backdrop, and files of the first theme it does not ship.
+- `src/themes/<theme>/parts.ts`: the scene and the symbol component the theme is drawn with. `cinders` and
+  `lantern` name the shared ones (`src/components/SceneClassic.svelte`, `Symbol.svelte`); `garden` names
+  its own, which live beside it in `src/themes/garden/` with everything else it draws.
+- `src/themes/<theme>/assets.ts`: the files the theme loads.
 
-`cd art/lantern && sh build.sh` redraws the lantern theme (it uses the Node modules installed in `art`).
+`cd art/lantern && sh build.sh` redraws the lantern theme and `cd art/garden && sh build.sh` the garden
+(both use the Node modules installed in `art`).
 
 ## Art and audio
 

@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 
 	import { getContext } from '../game/context';
-	import Symbol from './Symbol.svelte';
+	import { Symbol } from '$theme/parts';
 	import SymbolWrap from './SymbolWrap.svelte';
 	import { getSymbolX } from '../game/utils';
 	import type { ReelSymbol } from '../game/stateGame.svelte';
