@@ -211,16 +211,25 @@
 		item.position.set(x, y);
 		return item;
 	};
-	type Tongue = { item: PIXI.Sprite; core: PIXI.Sprite; height: number; phase: number; from: number };
-	const tongue = (x: number, y: number, height: number, from = 0): Tongue => {
-		const make = () => {
-			const item = new PIXI.Sprite(texture('flame_0.png'));
-			item.anchor.set(0.5, 0.96);
-			item.blendMode = 'add';
-			item.position.set(x, y);
-			return item;
-		};
-		return { item: make(), core: make(), height, phase: Math.random() * 8, from };
+	// The fizz on the fuse is drawn like the rest of the art: flat colours inside a heavy brown
+	// outline, with no soft glow. Three drawings of a spiky burst are shown in turn, a step at a
+	// time, the way a hand-drawn spark is animated.
+	const burst = (spikes: number, turn: number, long: number) => {
+		const shape = (outer: number, inner: number) =>
+			Array.from({ length: spikes * 2 }, (_, index) => {
+				const angle = turn + (index / (spikes * 2)) * Math.PI * 2;
+				// every other spike is longer, so the burst is not a neat star
+				const reach = index % 2 ? inner : outer * (index % 4 === 0 ? long : 1);
+				return [Math.cos(angle) * reach, Math.sin(angle) * reach];
+			}).flat();
+		return new PIXI.Graphics()
+			.poly(shape(62, 30))
+			.fill(0xf2622e)
+			.stroke({ color: 0x3b1a16, width: 11, join: 'round' })
+			.poly(shape(40, 19))
+			.fill(0xffc93c)
+			.poly(shape(20, 10))
+			.fill(0xfff6d8);
 	};
 
 	// build the puppet in the rig's drawing order
@@ -265,9 +274,9 @@
 	const FUSE = { x: rig.staff_flame.x, y: rig.staff_flame.y + 40 };
 	const fuseFire = new PIXI.Container();
 	fuseFire.position.set(FUSE.x, FUSE.y);
-	const fuseGlow = glow(0, -40, 0xffa23a);
-	const fuseTongues = [tongue(0, 0, 170), tongue(-20, 6, 120, 0.25), tongue(20, 6, 120, 0.25), tongue(0, 0, 330, 0.6)];
-	fuseFire.addChild(fuseGlow, ...fuseTongues.flatMap(({ item, core }) => [item, core]));
+	const fuseBursts = [burst(6, 0.2, 1.35), burst(7, 0.75, 1.2), burst(5, -0.3, 1.45)];
+	fuseBursts.forEach((item) => item.position.set(0, -34));
+	fuseFire.addChild(...fuseBursts);
 	const armSprite = sprite('king_arm.png');
 	arm.addChild(armSprite, fuseFire);
 
@@ -542,22 +551,6 @@
 
 	getContextParent().addToParent(home);
 
-	const burn = (entry: Tongue, level: number, lift: number) => {
-		const shown = entry.from > 0 ? clamp((level - entry.from) / 0.3) : 1;
-		entry.item.visible = entry.core.visible = shown > 0.01;
-		if (shown <= 0.01) return;
-		const frame = Math.floor(time / 62 + entry.phase) % 8;
-		const flicker = 1 + 0.13 * Math.sin(time / 97 + entry.phase * 2.3) + 0.07 * Math.sin(time / 41 + entry.phase);
-		const height = entry.height * lift * flicker;
-		entry.item.texture = texture(`flame_${frame}.png`);
-		entry.item.height = height;
-		entry.item.width = entry.height * 0.6 * (1 + (lift - 1) * 0.35);
-		entry.item.alpha = shown;
-		entry.core.texture = texture(`flame_${(frame + 3) % 8}.png`);
-		entry.core.height = height * 0.62;
-		entry.core.width = entry.item.width * 0.6;
-		entry.core.alpha = shown * clamp(0.35 + level * 0.5);
-	};
 	const move = (entry: Mote, seconds: number) => {
 		if (entry.life <= 0) {
 			entry.item.visible = false;
@@ -803,9 +796,14 @@
 			const lift = (1 + 0.45 * level) * (1 + (Math.max(0.4, value.fuse) - 1) * 0.3);
 			const pulse = 1 + 0.06 * Math.sin(time / 170);
 			fuseFire.rotation = -(arm.rotation + root.rotation * mirror);
-			fuseTongues.forEach((entry) => burn(entry, level, lift));
-			fuseGlow.width = fuseGlow.height = (300 + 280 * level) * pulse;
-			fuseGlow.alpha = Math.min(0.8, 0.4 + 0.3 * level);
+			// one drawing at a time, changed twelve times a second; each change also jumps the size
+			const step = Math.floor(time / 84);
+			const jump = 1 + 0.16 * Math.sin(step * 12.9898);
+			fuseBursts.forEach((item, index) => {
+				item.visible = index === step % fuseBursts.length;
+				item.scale.set((0.62 + 0.5 * (lift - 1)) * jump * pulse);
+				item.rotation = (step % 4) * 0.35;
+			});
 
 			// the showdown light: a low red sun behind him and on the boards, and on him
 			const showdown = Math.max(mix, gloat * 0.7);
