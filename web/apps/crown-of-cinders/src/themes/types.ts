@@ -6,6 +6,8 @@ export type Theme = {
 	gameName: string;
 	fontFamily: string; // titles and numbers drawn on the canvas
 	fontScale: number; // evens out faces that run wider or narrower than the first theme's
+	// optional: this theme's own timing for the reels dropping in and out at normal speed
+	spin?: Partial<Record<'reelFallInDelay' | 'reelFallOutDelay' | 'symbolFallInInterval' | 'symbolFallOutInterval' | 'symbolFallInBounceSpeed' | 'symbolFallInBounceSizeMulti', number>>;
 	symbolLabels: Record<'H1' | 'H2' | 'H3' | 'H4' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'W' | 'P' | 'S', string>;
 	symbolFxColor: Record<string, number>; // colour of the pieces a symbol throws off when it wins
 	featureNames: { rebirth: string; inferno: string; phoenix: string };

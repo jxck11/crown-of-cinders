@@ -1,0 +1,5 @@
+{
+	"title": "Coyote Canyon",
+	"background": "#1e0f14",
+	"remove": ["assets/fonts/Cinzel.woff2", "assets/fonts/Cinzel-OFL.txt"]
+}

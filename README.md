@@ -50,18 +50,20 @@ Inter, and `UiSprite` draws themed panels.
 
 ## Themes
 
-The game has two looks that share the rules, the math and every component. `THEME` picks one when the
+The game has three looks that share the rules, the math and every component. `THEME` picks one when the
 front end is built; the default is the first.
 
 | THEME | Game | Art | Static files |
 | --- | --- | --- | --- |
 | `cinders` (default) | Crown of Cinders | `art/` | `web/apps/crown-of-cinders/static` |
 | `lantern` | Foxfire Festival | `art/lantern/` | `web/apps/crown-of-cinders/themes/lantern/static` |
+| `canyon` | Coyote Canyon | `art/canyon/` | `web/apps/crown-of-cinders/themes/canyon/static` |
 
 ```
 cd web
 pnpm run build --filter=crown-of-cinders                 # Crown of Cinders
 THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
+THEME=canyon pnpm run build --filter=crown-of-cinders    # Coyote Canyon
 ```
 
 `THEME=lantern` also works in front of `dev`, `storybook` and `build:demo`. What a theme is made of:
@@ -70,11 +72,18 @@ THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
   component only it has (the background animation).
 - `themes/<theme>/static`: its art, laid over `static` when it is built. The file names are the same in
   every theme, so the components do not know which one they draw.
+- `src/themes/<theme>/components` (optional): the theme's own animations. A file here with the same name
+  as one in `src/components` takes its place while that theme is built (`themes/override-plugin.js`);
+  the shared file is not edited, so the other themes animate as before. Coyote Canyon animates
+  everything this way: its character, symbols, wins, tumbles, lit cells, board effects, banners, free
+  spins panels, the eagle moment, the scene change and the near-miss highlight.
+  `CLASSIC_ANIMATIONS=1 THEME=canyon` builds it with the shared animations instead.
 - `themes/<theme>/palette.js`: how the colours written in the shared components are turned into the
   theme's colours while the code is bundled. The first theme has none and is built exactly as written.
 - `themes/<theme>/theme.json`: the page title and backdrop.
 
 `cd art/lantern && sh build.sh` redraws the lantern theme (it uses the Node modules installed in `art`).
+`cd art/canyon && sh build.sh` does the same for the canyon theme.
 
 ## Art and audio
 

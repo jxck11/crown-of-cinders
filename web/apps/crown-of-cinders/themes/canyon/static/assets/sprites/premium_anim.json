@@ -1,0 +1,87 @@
+{
+ "note": "Layers for the four premium symbols of the canyon theme. Same layout as the first theme's file: see PremiumSymbol.svelte.",
+ "symbols": {
+  "H1": {
+   "layers": [
+    "h1_back",
+    "flames",
+    "h1_head",
+    "h1_mouth",
+    "h1_jaw",
+    "h1_eyes",
+    "h1_flare"
+   ],
+   "add": [
+    "h1_flare"
+   ],
+   "flames": []
+  },
+  "S": {
+   "layers": [
+    "s_back",
+    "flame_back",
+    "s_crown",
+    "s_hot",
+    "flames_front"
+   ],
+   "add": [
+    "s_hot"
+   ],
+   "flame_back": [],
+   "flames_front": [
+    {
+     "x": 0.6186,
+     "y": 0.2075,
+     "height": 0.1875
+    }
+   ]
+  },
+  "W": {
+   "layers": [
+    "w_back",
+    "flame_back",
+    "w_plate",
+    "w_text",
+    "w_hot",
+    "flames_front"
+   ],
+   "add": [
+    "w_hot"
+   ],
+   "text_centre": {
+    "x": 0.5,
+    "y": 0.5223
+   },
+   "flame_back": [],
+   "flames_front": []
+  },
+  "P": {
+   "layers": [
+    "p_back",
+    "p_tail",
+    "p_wing_l",
+    "p_wing_r",
+    "p_body"
+   ],
+   "add": [],
+   "pivots": {
+    "p_wing_l": {
+     "x": 0.3983,
+     "y": 0.4746
+    },
+    "p_wing_r": {
+     "x": 0.6017,
+     "y": 0.4746
+    },
+    "p_tail": {
+     "x": 0.5,
+     "y": 0.718
+    },
+    "p_body": {
+     "x": 0.5,
+     "y": 0.5799
+    }
+   }
+  }
+ }
+}

@@ -7,6 +7,7 @@ import { FONT_FAMILY } from './constants';
 const TITLE_FONTS: Record<string, string> = {
 	Cinzel: new URL('../../assets/fonts/Cinzel.woff2', import.meta.url).href,
 	'RocknRoll One': new URL('../../assets/fonts/RocknRollOne.woff2', import.meta.url).href,
+	'Lilita One': new URL('../../assets/fonts/LilitaOne.woff2', import.meta.url).href,
 };
 const FONTS = [
 	{ family: FONT_FAMILY, src: TITLE_FONTS[FONT_FAMILY], weight: '400 900' },
