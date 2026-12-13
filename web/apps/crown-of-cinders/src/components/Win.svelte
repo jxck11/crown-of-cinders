@@ -21,6 +21,8 @@
 	import GameText from './GameText.svelte';
 	import WinSparks from './WinSparks.svelte';
 	import WinTitle from './WinTitle.svelte';
+	import WinRays from './WinRays.svelte';
+	import AshKingFront from './AshKingFront.svelte';
 
 	const context = getContext();
 
@@ -44,12 +46,14 @@
 	});
 
 	// the banner title climbs through the tiers as the count passes each threshold
-	const getTitle = (countUpAmount: number) => {
-		if (!tier) return '';
+	const getReached = (countUpAmount: number) => {
 		const tiers = getWinTiers();
-		const reached = tiers.find((item) => countUpAmount / 100 >= item.min);
-		return (reached ?? tiers[tiers.length - 1]).text;
+		return tiers.find((item) => countUpAmount / 100 >= item.min) ?? tiers[tiers.length - 1];
 	};
+	const TIER_LEVEL: Record<string, number> = { smoulder: 0, blaze: 1, inferno: 2, rebirth: 3, max: 4 };
+
+	// the banner fits narrow screens: it is laid out 900 units wide
+	const fit = $derived(Math.min(1, (context.stateLayoutDerived.mainLayout().width * 0.94) / 900));
 </script>
 
 <FadeContainer {show} duration={200}>
@@ -57,10 +61,13 @@
 		{#if run > 0}
 			<WinCountUpProvider {amount} {duration} oncomplete={() => {}}>
 				{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
-					{@const title = getTitle(countUpAmount)}
+					{@const reached = getReached(countUpAmount)}
+					{@const level = TIER_LEVEL[reached.alias] ?? 0}
 					{#if tier}
-						<CanvasSizeRectangle backgroundColor={0x07040a} backgroundAlpha={0.72} />
-						<WinSparks emit={!countUpCompleted} />
+						<CanvasSizeRectangle backgroundColor={0x07040a} backgroundAlpha={0.78} />
+						<MainContainer>
+							<AshKingFront />
+						</MainContainer>
 					{/if}
 					<OnMount
 						onmount={async () => {
@@ -69,19 +76,31 @@
 							oncomplete();
 						}}
 					/>
+					{#if tier}
+						<MainContainer>
+							<Container
+								x={context.stateGameDerived.boardLayout().x}
+								y={context.stateGameDerived.boardLayout().y}
+								scale={fit}
+							>
+								<WinRays size={760} pulse={level} />
+							</Container>
+						</MainContainer>
+						<WinSparks emit={!countUpCompleted} {level} />
+					{/if}
 					<MainContainer>
 						<Container
 							x={context.stateGameDerived.boardLayout().x}
 							y={context.stateGameDerived.boardLayout().y}
+							scale={fit}
 						>
 							{#if tier}
-								<Sprite key="glow.png" anchor={0.5} blendMode="add" alpha={0.5} width={900} height={520} />
-								<WinTitle text={title} y={-80} />
+								<WinTitle text={reached.text} alias={reached.alias} y={-90} />
 								<GameText
 									anchor={0.5}
-									y={50}
-									size={84}
-									fill={0xffffff}
+									y={95}
+									size={96}
+									scale={countUpCompleted ? 1.08 : 1 + 0.03 * Math.sin(countUpAmount)}
 									text={bookEventAmountToCurrencyString(countUpAmount)}
 								/>
 							{:else}

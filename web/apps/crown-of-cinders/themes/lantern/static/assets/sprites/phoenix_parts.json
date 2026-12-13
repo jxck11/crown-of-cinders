@@ -1,0 +1,97 @@
+{
+ "note": "Draw the parts in this order with each sprite's anchor set to 'anchor' and its position set to 'position' (pixels, relative to the bird's centre at 0,0). Rotating a sprite then swings it about its joint. Scale the whole container to size the bird; at scale 1 it is about 1000 px wide.",
+ "order": [
+  "phoenix_tail.png",
+  "phoenix_wing_l.png",
+  "phoenix_wing_r.png",
+  "phoenix_body.png"
+ ],
+ "parts": {
+  "phoenix_tail.png": {
+   "size": {
+    "w": 718,
+    "h": 800
+   },
+   "pivot": {
+    "x": 369,
+    "y": 368
+   },
+   "anchor": {
+    "x": 0.5139,
+    "y": 0.46
+   },
+   "position": {
+    "x": 0,
+    "y": -18
+   }
+  },
+  "phoenix_wing_l.png": {
+   "size": {
+    "w": 293,
+    "h": 345
+   },
+   "pivot": {
+    "x": 259,
+    "y": 232
+   },
+   "anchor": {
+    "x": 0.884,
+    "y": 0.6725
+   },
+   "position": {
+    "x": -165,
+    "y": -39
+   }
+  },
+  "phoenix_wing_r.png": {
+   "size": {
+    "w": 293,
+    "h": 345
+   },
+   "pivot": {
+    "x": 34,
+    "y": 232
+   },
+   "anchor": {
+    "x": 0.116,
+    "y": 0.6725
+   },
+   "position": {
+    "x": 165,
+    "y": -39
+   }
+  },
+  "phoenix_body.png": {
+   "size": {
+    "w": 746,
+    "h": 681
+   },
+   "pivot": {
+    "x": 373,
+    "y": 370
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5433
+   },
+   "position": {
+    "x": 0,
+    "y": 0
+   }
+  }
+ },
+ "flap": {
+  "wing_r_degrees": [
+   -12,
+   10
+  ],
+  "wing_l_degrees": [
+   12,
+   -10
+  ],
+  "tail_degrees": [
+   -4,
+   4
+  ]
+ }
+}

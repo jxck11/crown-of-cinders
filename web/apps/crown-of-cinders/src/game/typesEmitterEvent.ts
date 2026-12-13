@@ -10,6 +10,7 @@ import type { EmitterEventFreeSpinOutro } from '../components/FreeSpinOutro.svel
 import type { EmitterEventFreeSpinRetrigger } from '../components/FreeSpinRetrigger.svelte';
 import type { EmitterEventWin } from '../components/Win.svelte';
 import type { EmitterEventSound } from '../components/Sound.svelte';
+import type { EmitterEventBoardFx } from '../components/BoardFx.svelte';
 import type { EmitterEventTransition } from '../components/Transition.svelte';
 
 export type EmitterEventGame =
@@ -25,4 +26,5 @@ export type EmitterEventGame =
 	| EmitterEventFreeSpinOutro
 	| EmitterEventFreeSpinRetrigger
 	| EmitterEventSound
+	| EmitterEventBoardFx
 	| EmitterEventTransition;

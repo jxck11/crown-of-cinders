@@ -1,11 +1,13 @@
+import { THEME } from '$theme';
+
 import type { RawSymbol, SymbolState } from './types';
 
 export const SYMBOL_SIZE = 100;
 export const REEL_PADDING = 0.5;
 
-export const GAME_NAME = 'CROWN OF CINDERS';
+export const GAME_NAME = THEME.gameName;
 export const GAME_VERSION = '0.1.0';
-export const FONT_FAMILY = 'Cinzel';
+export const FONT_FAMILY = THEME.fontFamily;
 
 export const COLORS = {
 	gold: 0xffd34a,
@@ -71,33 +73,38 @@ export const SPIN_OPTIONS_FAST = {
 
 // size of each symbol's art relative to one cell
 export const SYMBOL_SIZE_RATIO: Record<RawSymbol['name'], number> = {
-	H1: 1.04,
-	H2: 1.04,
-	H3: 1.04,
-	H4: 1.02,
-	L1: 0.92,
-	L2: 0.92,
-	L3: 0.92,
-	L4: 0.92,
-	L5: 0.92,
-	W: 1.06,
-	P: 1.14,
-	S: 1.12,
+	H1: 1.14,
+	H2: 1.1,
+	H3: 1.1,
+	H4: 1.14,
+	L1: 1.06,
+	L2: 1.06,
+	L3: 1.0,
+	L4: 1.06,
+	L5: 1.06,
+	W: 1.18,
+	P: 1.22,
+	S: 1.22,
 };
+
+// colour of the shards a symbol throws off when it burns away
+export const SYMBOL_FX_COLOR: Record<string, number> = THEME.symbolFxColor;
 
 export const EMBER_CAP = 256;
 
-export const FEATURE_NAMES = {
-	rebirth: 'REBIRTH SPINS',
-	inferno: 'INFERNO SPINS',
-	phoenix: 'PHOENIX RISING',
-} as const;
+export const FEATURE_NAMES = THEME.featureNames;
 
 // win banners: multiplier of the base bet needed for each tier
 export const WIN_TIERS = [
-	{ alias: 'max', text: 'MAX WIN', min: 50000, duration: 14000 },
-	{ alias: 'rebirth', text: 'REBIRTH', min: 5000, duration: 12000 },
-	{ alias: 'inferno', text: 'INFERNO', min: 500, duration: 9000 },
-	{ alias: 'blaze', text: 'BLAZE', min: 100, duration: 7000 },
-	{ alias: 'smoulder', text: 'SMOULDER', min: 20, duration: 5000 },
+	{ alias: 'max', text: THEME.tierText.max, min: 50000, duration: 14000 },
+	{ alias: 'rebirth', text: THEME.tierText.rebirth, min: 5000, duration: 12000 },
+	{ alias: 'inferno', text: THEME.tierText.inferno, min: 500, duration: 9000 },
+	{ alias: 'blaze', text: THEME.tierText.blaze, min: 100, duration: 7000 },
+	{ alias: 'smoulder', text: THEME.tierText.smoulder, min: 20, duration: 5000 },
 ] as const;
+
+// The Ash King throws fire at the board. A cast has a power of 1 to 3; these are, in ms at normal
+// speed, when the fire leaves the sceptre, how long it flies, and so when it lands.
+export const KING_CAST_AT = { 1: 240, 2: 300, 3: 520 } as const;
+export const KING_CAST_FLIGHT = { 1: 380, 2: 400, 3: 400 } as const;
+export const KING_CAST_LANDS = { 1: 620, 2: 700, 3: 920 } as const;

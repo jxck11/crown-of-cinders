@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { THEME } from '$theme';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
 
@@ -29,7 +30,8 @@
 	const layout = $derived.by(() => {
 		const type = context.stateLayoutDerived.layoutType();
 		if (type === 'desktop') return { full: true, x: 1222, y: 318, scale: 1 };
-		if (type === 'landscape') return { full: false, x: 205, y: 300, scale: 1.25 };
+		// the Ash King stands on the left, so on wide phones the switch sits right of the board, above the bet
+		if (type === 'landscape') return { full: false, x: 1245, y: 690, scale: 1.05 };
 		if (type === 'tablet') return { full: false, x: 150, y: 150, scale: 1 };
 		return { full: false, x: 162, y: 985, scale: 1.2 };
 	});
@@ -68,7 +70,7 @@
 					/>
 
 					{#if layout.full}
-						<GameText anchor={0.5} x={center.x} y={30} size={25} text={meta?.text.title ?? 'EMBER SPINS'} />
+						<GameText anchor={0.5} x={center.x} y={30} size={25} text={meta?.text.title ?? THEME.boostName} />
 						<Text
 							anchor={0.5}
 							x={center.x}
@@ -98,7 +100,8 @@
 							anchor={{ x: 0, y: 0.5 }}
 							x={22}
 							y={24}
-							text={meta?.text.title ?? 'EMBER SPINS'}
+							text={meta?.text.title ?? THEME.boostName}
+							scale={Math.min(1, 11 / (meta?.text.title ?? THEME.boostName).length)}
 							style={{ ...small, fontWeight: '800', fontSize: 17, fill: 0xffd56b }}
 						/>
 						<Text

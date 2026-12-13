@@ -9,7 +9,7 @@
 	import { getSymbolX } from '../game/utils';
 
 	// Highlight for a reel that is still spinning with a bonus in reach.
-	// back: a lit frame, pulsing heat, chevrons running up the reel and flames at its foot (under the symbols)
+	// back: a lit frame, pulsing heat, embers streaming up the reel and tall flames at its foot (under the symbols)
 	// front: a dark veil over the other reels so the lit one stands out
 	type Props = { layer: 'back' | 'front' };
 
@@ -31,7 +31,7 @@
 				.rect(-SYMBOL_SIZE / 2, 0, SYMBOL_SIZE, BOARD_SIZES.height)
 				.fill(0x05020a);
 			group.addChild(veil);
-			return { group, heat: null, chevrons: [], flames: [] };
+			return { group, heat: null, chevrons: [], flames: [], column: null };
 		}
 
 		const sprite = (key: string, width: number, height: number, add = false) => {
@@ -54,22 +54,31 @@
 			.fill(0xffffff);
 		lane.addChild(mask);
 		lane.mask = mask;
-		const chevrons = Array.from({ length: 6 }, () => {
-			const chevron = sprite('antic_chevron.png', 100, 100, true);
-			lane.addChild(chevron);
-			return chevron;
+		// a column of fire in place of arrows: embers streaming up the reel and a glow that climbs with them
+		const chevrons = Array.from({ length: 16 }, (_, index) => {
+			const ember = sprite('spark.png', 16, 16, true);
+			lane.addChild(ember);
+			return Object.assign(ember, {
+				lane: ((index * 37) % 100) / 100 - 0.5,
+				speed: 0.7 + ((index * 53) % 60) / 100,
+				offset: ((index * 29) % 100) / 100,
+				girth: 10 + ((index * 17) % 14),
+			});
 		});
-		const flames = [-30, 0, 30].map((x, index) => {
-			const flame = sprite('flame_0.png', 75, 112, true);
+		const column = sprite('glow.png', 150, 420, true);
+		column.tint = 0xff7a2a;
+		lane.addChild(column);
+		const flames = [-34, -12, 12, 34].map((x, index) => {
+			const flame = sprite('flame_0.png', 84, 150 + (index % 2) * 40, true);
 			flame.anchor.set(0.5, 1);
 			flame.position.set(x, BOARD_SIZES.height + 6);
-			flame.alpha = 0.6;
+			flame.alpha = 0.75;
 			lane.addChild(flame);
 			return { flame, phase: index * 3 };
 		});
 
 		group.addChild(frame, heat, lane);
-		return { group, heat, chevrons, flames };
+		return { group, heat, chevrons, flames, column };
 	});
 
 	parentContext.addToParent(root);
@@ -97,12 +106,19 @@
 				if (!reel.group.visible || props.layer === 'front') return;
 
 				if (reel.heat) reel.heat.alpha = 0.7 + 0.2 * Math.sin((time / 0.6) * Math.PI * 2);
-				const travel = ((time / 0.5) * SYMBOL_SIZE) % SYMBOL_SIZE;
-				reel.chevrons.forEach((chevron, index) => {
-					const y = BOARD_SIZES.height + SYMBOL_SIZE / 2 - index * SYMBOL_SIZE - travel;
-					chevron.y = y;
-					chevron.alpha = 0.2 + 0.4 * Math.max(0, Math.min(1, y / BOARD_SIZES.height));
+				reel.chevrons.forEach((ember) => {
+					// each ember climbs the reel, swaying, and burns out near the top
+					const climb = (time * ember.speed * 0.9 + ember.offset) % 1;
+					ember.x = ember.lane * (SYMBOL_SIZE - 24) + Math.sin(time * 3 + ember.offset * 20) * 7;
+					ember.y = BOARD_SIZES.height * (1 - climb);
+					ember.width = ember.height = ember.girth * (1.2 - climb * 0.7);
+					ember.alpha = Math.min(1, climb * 6) * (1 - climb) * 1.1;
 				});
+				if (reel.column) {
+					const wave = (time / 0.9) % 1;
+					reel.column.y = BOARD_SIZES.height * (1.05 - wave * 1.1);
+					reel.column.alpha = 0.34 * Math.sin(wave * Math.PI);
+				}
 				reel.flames.forEach(({ flame, phase }) => {
 					flame.texture = texture(`flame_${Math.floor(time * 14 + phase) % 8}.png`);
 				});

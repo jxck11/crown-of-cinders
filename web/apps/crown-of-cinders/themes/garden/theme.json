@@ -1,0 +1,28 @@
+{
+	"title": "Crown of Cinders",
+	"background": "#1b1224",
+	"remove": [
+		"assets/fonts/Cinzel.woff2",
+		"assets/fonts/Cinzel-OFL.txt",
+		"assets/sprites/feature_panel.webp",
+		"assets/sprites/fog.webp",
+		"assets/sprites/frame_bg.webp",
+		"assets/sprites/frame_edge.webp",
+		"assets/sprites/frame_glow.webp",
+		"assets/sprites/fx.json",
+		"assets/sprites/fx.webp",
+		"assets/sprites/intro.json",
+		"assets/sprites/intro.webp",
+		"assets/sprites/loading_bg.webp",
+		"assets/sprites/logo_plaque.webp",
+		"assets/sprites/logo_wide.webp",
+		"assets/sprites/phoenix.json",
+		"assets/sprites/phoenix.webp",
+		"assets/sprites/phoenix_parts.json",
+		"assets/sprites/premium.json",
+		"assets/sprites/premium.webp",
+		"assets/sprites/premium_anim.json",
+		"assets/sprites/ui.json",
+		"assets/sprites/ui.webp"
+	]
+}

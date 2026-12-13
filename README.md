@@ -48,10 +48,46 @@ The shared packages in `web/packages` come from the web SDK. The changes made fo
 small: the pay table and rules modals accept game content, the interface font is the bundled
 Inter, and `UiSprite` draws themed panels.
 
+## Themes
+
+The game has three looks that share the rules and the math. `THEME` picks one when the front end is
+built; the default is the first. The first two also share every component; the third, the garden,
+brings its own scene, symbols, character and effects.
+
+| THEME | Game | Art | Static files |
+| --- | --- | --- | --- |
+| `cinders` (default) | Crown of Cinders | `art/` | `web/apps/crown-of-cinders/static` |
+| `lantern` | Foxfire Festival | `art/lantern/` | `web/apps/crown-of-cinders/themes/lantern/static` |
+| `garden` | Crown of Cinders, storybook style: the Ash King's cinder garden seen from above | `art/garden/` | `web/apps/crown-of-cinders/themes/garden/static` |
+
+```
+cd web
+pnpm run build --filter=crown-of-cinders                 # Crown of Cinders
+THEME=lantern pnpm run build --filter=crown-of-cinders   # Foxfire Festival
+THEME=garden pnpm run build --filter=crown-of-cinders    # Crown of Cinders, storybook style
+```
+
+`THEME=<name>` also works in front of `dev`, `storybook` and `build:demo`. What a theme is made of:
+
+- `src/themes/<theme>/index.ts`: its name, symbol names, feature names, rules text, title font, and any
+  component only it has (the background animation).
+- `themes/<theme>/static`: its art, laid over `static` when it is built. The file names are the same in
+  every theme, so the components do not know which one they draw.
+- `themes/<theme>/palette.js`: how the colours written in the shared components are turned into the
+  theme's colours while the code is bundled. The first theme has none and is built exactly as written.
+- `themes/<theme>/theme.json`: the page title and backdrop, and files of the first theme it does not ship.
+- `src/themes/<theme>/parts.ts`: the scene and the symbol component the theme is drawn with. `cinders` and
+  `lantern` name the shared ones (`src/components/SceneClassic.svelte`, `Symbol.svelte`); `garden` names
+  its own, which live beside it in `src/themes/garden/` with everything else it draws.
+- `src/themes/<theme>/assets.ts`: the files the theme loads.
+
+`cd art/lantern && sh build.sh` redraws the lantern theme and `cd art/garden && sh build.sh` the garden
+(both use the Node modules installed in `art`).
+
 ## Art and audio
 
 Every graphic is vector art written as SVG by the Python files in `art/`, rendered to PNG with resvg and
-packed into the files the game loads. Rebuilding needs Python 3 with `pillow` and `fonttools`, and Node.
+packed into the files the game loads. Rebuilding needs Python 3 with `pillow`, `fonttools`, `numpy` and `scipy`, and Node.
 
 ```
 cd art && npm install
@@ -67,6 +103,8 @@ python audio/gen_audio.py web/apps/crown-of-cinders/static/assets/audio
 | `symbols.py` | The 12 symbols |
 | `scene.py` | Base and free spins backgrounds, and the board frame with its glow overlay |
 | `extras.py` | Phoenix parts, title logo, win plates, buy cards, panels, buttons, ember cells, particles and the flame strip |
+| `relight.py` | Gives the symbols volume: builds a height field from each drawing and lights it (key light, fire light from below, specular) |
+| `fx.py` | Effects painted with noise instead of vector shapes: the looping fire, the burst sequence, shock ring, flare, light rays, smoke, shards, coins and the win frame |
 | `pack.py` | Builds the atlases and single images under `static/assets/sprites` and `static/assets/symbols` |
 | `cover.py` | The cover image at 3000x4000: art only, with the title, and split into background and character layers. Run `python3 cover.py build/cover && node render.mjs build/cover build/cover_png 1` (about two minutes) |
 | `preview.py`, `mock.py` | Review sheets and mock screens in `art/build/preview` (not shipped) |

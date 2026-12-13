@@ -37,12 +37,20 @@ def atlas(name, items, width=2048, pad=4):
 
 
 # ---- game atlas: the original frame names and sizes, plus new particles and the flame strip ----
-items = [(n, load(f"{B}/png2x/{n}.png", (256, 256))) for n in SYMS]
+SYM_PX = 384  # symbols are drawn at up to 1.2 cells of 100 units, so this stays sharp on 3x screens
+FX = f"{B}/fx_png"
+items = [(n, load(f"{B}/relit/{n}.png", (SYM_PX, SYM_PX))) for n in SYMS]
 for n in ['ember_low', 'ember_mid', 'ember_high', 'win_frame', 'spark', 'glow', 'flame', 'panel', 'ash', 'streak', 'smoke', 'ring', 'ray', 'antic_chevron', 'antic_frame', 'antic_heat', 'cell_tile'] + [f'flame_{i}' for i in range(8)]:
-    items.append((n, load(f"{B}/{'scene_png' if n == 'cell_tile' else 'extras_png'}/{n}.png")))
+    painted = n == 'win_frame' or n.startswith('flame_')
+    items.append((n, load(f"{FX if painted else B + ('/scene_png' if n == 'cell_tile' else '/extras_png')}/{n}.png")))
 atlas("game", items)
 for n in SYMS:
-    load(f"{B}/png2x/{n}.png", (256, 256)).save(os.path.join(SYM, n + ".webp"), quality=92, alpha_quality=96, method=6)
+    load(f"{B}/relit/{n}.png", (256, 256)).save(os.path.join(SYM, n + ".webp"), quality=92, alpha_quality=96, method=6)
+
+# ---- fx atlas: painted effects used by the win, burst and big win animations ----
+atlas("fx", [(n, load(f"{FX}/{n}.png")) for n in [f'burst_{i}' for i in range(12)] + [f'coin_{i}' for i in range(8)] + ['shock', 'flare', 'rays', 'puff', 'shard']])
+
+load(f"{FX}/fog.png").save(os.path.join(SPR, "fog.webp"), quality=80, alpha_quality=80, method=6)
 
 # ---- ui atlas ----
 ui = ['win_smoulder', 'win_blaze', 'win_inferno', 'win_rebirth', 'win_max', 'buy_ember', 'buy_freespins', 'buy_inferno', 'buy_phoenix', 'btn_gold', 'btn_dark', 'btn_round', 'panel9']
@@ -74,7 +82,7 @@ json.dump({"note": "Draw the parts in this order with each sprite's anchor set t
 rig = json.load(open(f"{B}/king_rig.json"))
 org = rig["origin"]
 kparts, kmeta = [], {}
-for n in ["king_wing", "king_body", "king_shoulder_l", "king_shoulder_r", "king_chain", "king_heat", "king_head", "king_mouth", "king_jaw",
+for n in ["king_wing", "king_dais", "king_cape", "king_torso", "king_tabard", "king_hand", "king_sleeve", "king_shoulder_l", "king_shoulder_r", "king_chain", "king_heat", "king_head", "king_mouth", "king_jaw",
           "king_eyes", "king_eye_flare", "king_crown", "king_arm"]:
     im = load(f"{B}/king_png/{n}.png")
     x0, y0, x1, y1 = im.getbbox()
@@ -88,7 +96,7 @@ for n in ["king_wing", "king_body", "king_shoulder_l", "king_shoulder_r", "king_
 kparts.sort(key=lambda t: -t[1].height)
 atlas("king", kparts)
 rel = lambda p: {**p, "x": round(p["x"] - org["x"], 1), "y": round(p["y"] - org["y"], 1)}
-tr = ("root.x", "root.y", "head.y", "jaw.y", "crown.y", "shoulders.y", "arm.y")
+tr = ("root.x", "root.y", "head.x", "head.y", "jaw.y", "crown.y", "shoulders.y", "arm.x", "arm.y", "hand.x", "hand.y")
 def to_px(d):
     return {k: ([[t, round(v * rig["scale"], 1)] for t, v in val] if isinstance(val, list) and isinstance(val[0], list)
                 else [round(val[0] * rig["scale"], 1), val[1]] if isinstance(val, list) else round(val * rig["scale"], 1)) if k in tr else val
@@ -96,17 +104,23 @@ def to_px(d):
 poses = {n: {k: (to_px(v) if isinstance(v, dict) else v) for k, v in pz.items()} for n, pz in rig["poses"].items()}
 json.dump({
     "note": "The Ash King as a puppet. Everything is in pixels at container scale 1, measured from his base point (0,0): bottom centre of the figure, "
-            "about 1200 px below the crown tips; the cloak and staff run 120 px below it so that edge must stay off screen or behind something. "
+            "about 720 px below the crown tips, at the level of his belt; his boots and the foot of the sceptre stand at 'floor', 390 px lower. "
+            "king_dais is the step he stands on: draw it first and do not move it with the poses. king_sleeve is one sleeve hanging down from its anchor: "
+            "stretch one copy from each 'sleeve.shoulder' to the matching elbow (elbow_l follows king_hand, elbow_r follows king_arm). "
             "Draw the sprites in 'order', each with its 'anchor' and 'position'. king_wing_l is king_wing.png with scale.x = -1 and position.x negated. "
             "Sprites in 'head_group' sit in one container that pivots on 'head_pivot'. king_heat and king_eye_flare use additive blending. "
             "crown_flames and staff_flame are not sprites here: play the flame_0..7 strip from game.json at those points (anchor 0.5,1), scaled to 'height'; "
             "crown flames belong to the head group, the staff flame follows king_arm. Angles are degrees, positive is clockwise.",
     "channels": {"root.x/y/rotation/scale": "the whole figure, about the base point", "head.rotation/y": "the head container",
                  "jaw.y": "king_jaw moves down this far, king_mouth half as far", "crown.y": "king_crown and the crown flames",
-                 "shoulders.y": "both shoulders; king_chain moves half as far", "arm.rotation/y": "king_arm and the staff flame",
+                 "shoulders.y": "both shoulders; king_chain moves half as far", "arm.rotation/x/y": "king_arm (sceptre arm, turns about the fist) and the staff flame",
+                 "hand.rotation/x/y": "king_hand (free arm, turns about the elbow)", "cape.skew": "king_cape leans this many degrees about the neck",
+                 "tabard.rotation": "king_tabard swings from the belt", "torso.scale": "king_torso stretches upward from the floor", "head.x": "the head container",
                  "wings.alpha/rotation": "both wings; the left wing turns the opposite way", "eyes.alpha": "king_eyes",
                  "flare.alpha": "king_eye_flare", "heat.alpha": "king_heat", "flames.scale": "height of the crown and staff flames"},
-    "order": [n if n in ("crown_flames", "staff_flame", "king_wing_l", "king_wing_r") else n + ".png" for n in rig["order"]],
+    "order": [n if n in ("crown_flames", "staff_flame", "king_wing_l", "king_wing_r", "king_sleeve_l", "king_sleeve_r") else n + ".png" for n in rig["order"]],
+    "sleeve": {"length": rig["sleeve"]["length"], **{k: rel(v) for k, v in rig["sleeve"].items() if k != "length"}},
+    "floor": rel(rig["floor"]), "staff_foot": rel(rig["staff_foot"]), "hand_tip": rel(rig["hand_tip"]),
     "head_group": [n if n == "crown_flames" else n + ".png" for n in rig["head_group"]],
     "parts": kmeta, "head_pivot": rel(rig["head_pivot"]), "crown_flames": [rel(f) for f in rig["crown_flames"]], "staff_flame": rel(rig["staff_flame"]),
     "rest": to_px(rig["rest"]), "poses": poses,
@@ -116,7 +130,7 @@ json.dump({
 import shutil
 pl = ["h1_back", "h1_head", "h1_mouth", "h1_jaw", "h1_eyes", "h1_flare", "s_back", "s_crown", "s_hot", "w_back", "w_plate", "w_text", "w_hot",
       "p_back", "p_tail", "p_wing_l", "p_wing_r", "p_body"]
-atlas("premium", [(n, load(f"{B}/premium_png/{n}.png", (256, 256))) for n in pl], width=1560)
+atlas("premium", [(n, load(f"{B}/premium_relit/{n}.png", (SYM_PX, SYM_PX))) for n in pl], width=1944)
 shutil.copy(f"{B}/premium_anim.json", os.path.join(SPR, "premium_anim.json"))
 
 # ---- single images ----

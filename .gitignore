@@ -11,3 +11,8 @@ art/scene
 art/scene_png
 art/*.png
 art/build
+art/lantern/build
+art/garden/build
+art/garden/__pycache__
+web/apps/crown-of-cinders/.static-*
+web/apps/crown-of-cinders/.app-*.html

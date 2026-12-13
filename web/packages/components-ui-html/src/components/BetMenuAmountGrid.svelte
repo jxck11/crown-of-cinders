@@ -34,12 +34,17 @@
 	{#snippet option({ option })}
 		<BaseIcon
 			width="100%"
-			height="2rem"
-			border={option === stateBet.betAmount ? '2px white solid' : '2px black solid'}
+			height="2.4rem"
+			background={option === stateBet.betAmount
+				? 'linear-gradient(180deg, #ffe08a 0%, #f2a93b 55%, #c9781c 100%)'
+				: 'linear-gradient(180deg, #2a1420 0%, #150a12 100%)'}
+			border={option === stateBet.betAmount ? '1.5px solid #fff1c2' : '1.5px solid rgba(255, 198, 90, 0.38)'}
 		/>
 		<BaseButtonContent>
-			<span style="font-size: 1rem;"
-				>{isMaxValue(option) ? i18nDerived.max() : formatValue(option)}</span
+			<span
+				style="font-size: 1rem; font-weight: 700; color: {option === stateBet.betAmount
+					? '#2a1206'
+					: '#f6e3bd'};">{isMaxValue(option) ? i18nDerived.max() : formatValue(option)}</span
 			>
 		</BaseButtonContent>
 	{/snippet}

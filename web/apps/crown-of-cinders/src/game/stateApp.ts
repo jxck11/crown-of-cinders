@@ -1,5 +1,6 @@
 import { createApp } from 'pixi-svelte';
 
-import assets from './assets';
+// each theme names the files it loads
+import assets from '$theme/assets';
 
 export const { stateApp } = createApp({ assets });

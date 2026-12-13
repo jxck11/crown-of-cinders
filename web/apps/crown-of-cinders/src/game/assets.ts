@@ -64,6 +64,18 @@ export default {
 		type: 'sprites',
 		src: new URL('../../assets/sprites/game.json', import.meta.url).href,
 	},
+	fx: {
+		type: 'sprites',
+		src: new URL('../../assets/sprites/fx.json', import.meta.url).href,
+	},
+	fog: {
+		type: 'sprite',
+		src: new URL('../../assets/sprites/fog.webp', import.meta.url).href,
+	},
+	winPlates: {
+		type: 'sprites',
+		src: new URL('../../assets/sprites/ui.json', import.meta.url).href,
+	},
 	king: {
 		type: 'sprites',
 		src: new URL('../../assets/sprites/king.json', import.meta.url).href,

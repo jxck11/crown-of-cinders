@@ -3,6 +3,7 @@
 	import { numberToCurrencyString } from 'utils-shared/amount';
 
 	import config from '../game/config';
+	import { THEME } from '$theme';
 	import { SYMBOL_IMAGES, SYMBOL_LABELS } from '../game/symbolImages';
 
 	const PAYING = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5'] as const;
@@ -41,18 +42,12 @@
 		<p><b>WILD</b> stands in for every paying symbol. It appears on reels 2 to 6.</p>
 	</div>
 	<div class="special">
-		<img src={SYMBOL_IMAGES.P} alt="Phoenix" />
-		<p>
-			<b>PHOENIX</b> is wild. When it lands it doubles every lit ember and lights every unlit cell at
-			x2. It appears in free spins only.
-		</p>
+		<img src={SYMBOL_IMAGES.P} alt={SYMBOL_LABELS.P} />
+		<p><b>{THEME.payTable.bonusName}</b> {THEME.payTable.bonusText}</p>
 	</div>
 	<div class="special">
-		<img src={SYMBOL_IMAGES.S} alt="Crown" />
-		<p>
-			<b>CROWN</b> is the scatter. 3, 4, 5 or 6 Crowns award 8, 10, 12 or 15 free spins. 5 or more
-			Crowns start Inferno Spins.
-		</p>
+		<img src={SYMBOL_IMAGES.S} alt={SYMBOL_LABELS.S} />
+		<p><b>{THEME.payTable.scatterName}</b> {THEME.payTable.scatterText}</p>
 	</div>
 </div>
 

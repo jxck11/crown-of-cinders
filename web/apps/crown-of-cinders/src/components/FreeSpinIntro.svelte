@@ -17,15 +17,13 @@
 	import { waitForResolve } from 'utils-shared/wait';
 
 	import { getContext } from '../game/context';
+	import { THEME } from '$theme';
 	import { FEATURE_NAMES } from '../game/constants';
 	import PressToContinue from './PressToContinue.svelte';
 	import GameText from './GameText.svelte';
+	import WinRays from './WinRays.svelte';
 
-	const FEATURE_LINES: Record<FeatureName, string> = {
-		rebirth: 'EMBERS STAY LIT FOR THE WHOLE FEATURE\nAND GROW UP TO x256',
-		inferno: '6 CELLS START LIT AT x2 TO x5\nA PHOENIX WITHIN THE FIRST 4 SPINS',
-		phoenix: '6 CELLS START LIT\nA PHOENIX RISES ON EVERY 3RD SPIN',
-	};
+	const FEATURE_LINES: Record<FeatureName, string> = THEME.featureLines;
 	const FEATURE_SYMBOL: Record<FeatureName, string> = { rebirth: 'S.png', inferno: 'S.png', phoenix: 'P.png' };
 
 	const context = getContext();
@@ -61,6 +59,9 @@
 			scale={scale.current * fit}
 		>
 			<!-- positions are in the panel's own pixels, 1200 x 900 with the origin at its centre -->
+			{#if show}
+				<WinRays size={1500} pulse={totalFreeSpins} />
+			{/if}
 			<Sprite key="featurePanel" anchor={0.5} width={1200} height={900} />
 			<GameText anchor={0.5} y={-218} size={70} text={FEATURE_NAMES[feature]} letterSpacing={4} />
 			<Sprite key={FEATURE_SYMBOL[feature]} anchor={0.5} x={-250} y={-30} width={210} height={210} />

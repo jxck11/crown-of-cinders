@@ -7,10 +7,12 @@
 
 	import { SYMBOL_SIZE, FONT_FAMILY, COLORS } from '../game/constants';
 	import { getEmberTier } from '../game/utils';
+	import { getContext } from '../game/context';
 
 	type Props = { value: number; layer: 'tile' | 'label'; x: number; y: number };
 
 	const props: Props = $props();
+	const context = getContext();
 
 	const alpha = new Tween(0);
 	const pulse = new Tween(1);
@@ -23,6 +25,10 @@
 		const value = props.value;
 		untrack(async () => {
 			if (value > 0) {
+				// lighting up or growing throws a ring of sparks (once: the tile and label layers share a cell)
+				if (props.layer === 'label' && value !== shown) {
+					context.eventEmitter.broadcast({ type: 'fxEmber', x: props.x, y: props.y, value });
+				}
 				shown = value;
 				alpha.set(1, { duration: 160 });
 				await pulse.set(1.45, { duration: 110, easing: cubicOut });
