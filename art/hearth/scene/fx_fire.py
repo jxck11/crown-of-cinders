@@ -39,9 +39,12 @@ def loop_blend(frames, n):
     return out
 
 
-def sim_flame(n=24, W=192, H=256, S=2, seed=1, width=0.105, wipe=False):
+TURB = float(os.environ.get('TURB', '0.8')); PULL = float(os.environ.get('PULL', '0.02')); COOL = float(os.environ.get('COOL', '1.3'))
+
+
+def sim_flame(n=24, W=192, H=256, S=2, seed=1, width=0.105, wipe=False, vort=0.35):
     w, h = W * S, int(H * 1.3) * S
-    fl = Fluid(w, h, seed=seed, vort=0.35)
+    fl = Fluid(w, h, seed=seed, vort=vort)
     T = np.zeros((h, w), np.float32)
     rng = np.random.default_rng(seed)
     nz = [tile_noise(h, w, 4, seed=seed + i, base=4 if not wipe else 3) for i in range(3)]
@@ -64,23 +67,27 @@ def sim_flame(n=24, W=192, H=256, S=2, seed=1, width=0.105, wipe=False):
             below = (Y > base_y).astype(np.float32)
             src = np.maximum(src, below * (0.7 + 0.3 * n1))
         else:
-            sway = (n1[h // 2, (it * 3) % w] - 0.5) * 16 * S
-            wd = width * w * (0.85 + 0.3 * n2[10, (it * 5) % w])
-            src = np.exp(-((X - cx - sway) / wd) ** 2 - ((Y - base_y) / (9 * S)) ** 2) * (0.45 + 1.0 * smooth(n0, 0.25, 0.75))
+            # a bed of fire: several flickering tongues side by side, wide at the base
+            src = np.zeros_like(T)
+            for q, off in enumerate((-0.62, 0.0, 0.62, -0.3, 0.33)):
+                fl_q = 0.35 + 0.9 * smooth(nz[q % 3][(7 + 31 * q) % h, (it * (3 + q)) % w], 0.25, 0.8)
+                wd = width * w * (0.42 if q < 3 else 0.3)
+                src += np.exp(-((X - cx - off * width * w) / wd) ** 2 - ((Y - base_y) / (7 * S)) ** 2) * fl_q
+            src *= (0.55 + 0.75 * smooth(n0, 0.25, 0.75))
         T = np.maximum(T, np.clip(src * 1.25, 0, 1.25))
         # forces: buoyancy + turbulent kicks where it is hot
         fl.v -= dt * 0.55 * S * T
         sm = np.clip(src, 0, 1)
         fl.v = fl.v * (1 - 0.5 * sm) + (-5.0 * S) * 0.5 * sm
         hot = smooth(T, 0.05, 0.5)
-        fl.u += dt * 1.3 * S * (n1 - 0.5) * hot
+        fl.u += dt * (1.3 if wipe else TURB) * S * (n1 - 0.5) * hot
         fl.v += dt * 0.6 * S * (n2 - 0.5) * hot
         if not wipe:
-            fl.u -= dt * 0.012 * (X - cx) * hot / S            # entrainment pulls the flame together into a tip
+            fl.u -= dt * PULL * (X - cx) * hot / S * np.clip((base_y - Y) / (40.0 * S), 0.2, 1.6)            # entrainment pulls the flame together into a tip
         fl.u *= 0.97; fl.v *= 0.97
         T = fl.step(dt, {'T': T})['T']
         yn = (base_y - Y) / (h * 0.75)
-        cool = 0.006 + 0.022 * np.clip(yn, 0, 1) ** 1.5 + 0.016 * smooth(0.5 - n0, 0.0, 0.2)
+        cool = (0.006 + 0.022 * np.clip(yn, 0, 1) ** 1.5 + 0.016 * smooth(0.5 - n0, 0.0, 0.2)) * (1.0 if wipe else COOL)
         T = np.clip(T * (1 - 0.010) - cool * dt, 0, 1.3)
         T *= fl.edge
         if it >= warm and (it - warm) % sub == sub - 1:
@@ -206,10 +213,10 @@ def strip(frames, path, cols=8, bg=(8, 8, 12)):
 jobs = ['flame', 'burst', 'smoke', 'wipe'] if what == 'all' else [what]
 for j in jobs:
     if j == 'flame':
-        fr = sim_flame(24, 192, 256, S=int(os.environ.get('S', '2')))
+        fr = sim_flame(24, 128, 192, S=int(os.environ.get('S', '2')), width=float(os.environ.get('WIDTH', '0.2')), vort=float(os.environ.get('VORT', '0.25')))
         nm = 'fx_flame_%02d'
     elif j == 'burst':
-        fr = sim_burst(16, 256)
+        fr = sim_burst(12, 256)
         nm = 'fx_burst_%02d'
     elif j == 'smoke':
         fr = sim_smoke(14, 160)

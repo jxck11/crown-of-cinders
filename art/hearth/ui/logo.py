@@ -100,7 +100,7 @@ def build(kind, k, out, flat=None):
     if kind == 'stacked':
         W, H = int(1600 * k), int(1040 * k)
     else:
-        W, H = int(2000 * k), int(520 * k)
+        W, H = int(3120 * k), int(560 * k)
     C = Canvas(W, H, seed=7)
     U = lambda v: v * k
     cx = W / 2
@@ -130,7 +130,7 @@ def build(kind, k, out, flat=None):
         # ---------------- crown device on the O
         cr = crown_shape(C, ox, base1 - U(400 * 0.66) - U(4), U(215), U(190))
     else:
-        size1 = U(330); base = U(385)
+        size1 = U(330); base = U(425)
         run, endx = glyph_run(C, 'CROWN', size1, U(70), base, tracking=U(-4), scales=[1.3, 1, 1, 1, 1], dy=[U(40), 0, 0, 0, 0])
         crown_word = C.union(*[m for _, m, _, _ in run])
         ox = (run[2][2] + run[2][3]) / 2

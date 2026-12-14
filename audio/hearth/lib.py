@@ -478,7 +478,7 @@ def xfade_loop(x, n, xf):
 def grains(sources, dur, rate, seed=0, glen=(0.004, 0.05), pitch=(-12, 12), power=2.5, decay=(60, 900), lo=None, hi=None, pan_w=1.0, dens=None):
     """Granular cloud from real recordings: random short windowed grains, random pitch/level/pan.
     dens: optional array (len = dur*SR) scaling the event probability over time."""
-    r = np.random.default_rng(seed); n = int(round(dur * SR))
+    r = np.random.default_rng(seed); n = int(dur * SR)      # truncation, like every envelope length in sfx.py
     out = np.zeros((n, 2), dtype=np.float32)
     k = r.poisson(rate * dur)
     if dens is not None:
@@ -553,7 +553,10 @@ def stats(x):
     ret = float((hp300 ** 2).sum() / ((mono ** 2).sum() + 1e-20))
     # transient: peak / rms of the high-passed signal in its loudest 50 ms, and attack time 10->90% of peak envelope
     e = np.abs(hp300); w = max(1, int(0.002 * SR)); es = np.convolve(e, np.ones(w) / w, 'same'); ip = int(np.argmax(es))
-    i10 = int(np.argmax(es > 0.1 * es.max())); i90 = int(np.argmax(es > 0.9 * es.max()))
+    # attack of the FIRST event: from the onset (5 % of the peak of the 120 ms that follow it) to 60 % of that peak.
+    # (10-90 % of the global peak is meaningless for arpeggios, risers and cues whose loudest hit comes later.)
+    i0 = int(np.argmax(es > 0.03 * es.max())); first = es[i0:i0 + int(0.12 * SR)]; pk1 = first.max()
+    i10 = i0 + int(np.argmax(first > 0.05 * pk1)); i90 = i0 + int(np.argmax(first > 0.6 * pk1))
     side = (x[:, 0] - x[:, 1]) / 2
     mono_loss = 10 * np.log10(((mono ** 2).mean() + 1e-20) / (((x ** 2).mean()) + 1e-20))
     corr = float(np.corrcoef(x[:, 0], x[:, 1])[0, 1]) if x[:, 0].std() > 0 and x[:, 1].std() > 0 else 1.0

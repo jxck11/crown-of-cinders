@@ -14,38 +14,28 @@
    76800.0,
    true
   ],
-  "bgm_feature_layer_inferno": [
-   175050.0,
-   4800.0,
-   true
-  ],
-  "bgm_feature_layer_phoenix": [
-   180850.0,
-   4800.0,
-   true
-  ],
   "bgm_win_smoulder": [
-   186650.0,
+   175050.0,
    9600.0,
    true
   ],
   "bgm_win_blaze": [
-   197250.0,
+   185650.0,
    9600.0,
    true
   ],
   "bgm_win_inferno": [
-   207850.0,
+   196250.0,
    9600.0,
    true
   ],
   "bgm_win_rebirth": [
-   218450.0,
+   206850.0,
    9600.0,
    true
   ],
   "bgm_win_max": [
-   229050.0,
+   217450.0,
    9600.0,
    true
   ]
@@ -56,12 +46,6 @@
   },
   "bgm_feature": {
    "volume": 0.75
-  },
-  "bgm_feature_layer_inferno": {
-   "volume": 0.7
-  },
-  "bgm_feature_layer_phoenix": {
-   "volume": 0.65
   },
   "bgm_win_smoulder": {
    "volume": 0.8

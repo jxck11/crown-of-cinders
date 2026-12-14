@@ -33,7 +33,8 @@ else:
     stops = [(0.0, (0.012, 0.004, 0.010)), (0.15, (0.13, 0.016, 0.012)), (0.38, (0.50, 0.075, 0.015)), (0.62, (0.90, 0.30, 0.04)),
              (0.82, (1.0, 0.62, 0.16)), (1.0, (1.0, 0.93, 0.66))]
     gm = gradient_map(Lc, stops)
-    out = gm * 0.62 + a * np.array([1.1, 0.8, 0.62], np.float32) * 0.5
+    warm_a = a * 0.4 + L[..., None] * 0.6                      # drain the moon-blue out of the haze before it is relit
+    out = gm * 0.62 + warm_a * np.array([1.18, 0.70, 0.42], np.float32) * 0.5
     # a breath of cold left in the far shadows so the orange has something to burn against
     shadow = (1 - smooth(L, 0.02, 0.22)) * 0.10
     out += shadow[..., None] * np.array([0.02, 0.07, 0.2], np.float32)
@@ -47,15 +48,7 @@ out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(bl, 0, 1))
 out = np.clip(out, 0, 1)
 out = out * out * (3 - 2 * out) * 0.55 + out * 0.45
 
-# vignette + calm centre (the board sits there)
-r = np.hypot((u - 0.5) * 1.0, (v - 0.5) * 1.0)
-vig = 1 - 0.55 * smooth(r, 0.38, 0.78)
-out *= vig[..., None]
-cx = np.exp(-(((u - 0.5) / 0.27) ** 2 + ((v - 0.53) / 0.24) ** 2) ** 1.5)
-out *= (1 - 0.42 * calm * cx)[..., None]
-soft = blur(out, 5 * k)
-cm = (cx * 0.5 * calm)[..., None]
-out = out * (1 - cm) + soft * cm
+# vignette and the calm centre are applied per crop (crops.py), around the board of each layout
 
 # fine grain so gradients do not band after webp
 out += (rng.random((H, W, 1)).astype(np.float32) - 0.5) * 0.012

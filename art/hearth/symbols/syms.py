@@ -61,7 +61,7 @@ def badge(outline, gem_n, color, rivet_n, gem_scale=0.5, rivet_phase=0.0, step=F
         grp.rotation_euler = (math.radians(4 + 5 * math.sin(4 * PI * t) * bell(t, 0.5, 0.5)), 0,
                               math.radians(-13 + 30 * math.sin(2 * PI * t)))
         set_em('gem', 1.0 + 2.2 * bell(t, 0.3, 0.28) + 1.2 * bell(t, 0.75, 0.2))
-    return dict(elev=6, lens=90, margin=1.34, anim=anim)
+    return dict(elev=6, lens=90, margin=1.25, anim=anim)
 
 
 def build_L1():
@@ -383,7 +383,7 @@ def build_W():
     bright = mat_gold(0.0, 'goldbright', (1.0, 0.8, 0.36))
     bb = bright.node_tree.nodes['Principled BSDF']
     bb.inputs['Emission Color'].default_value = (1.0, 0.62, 0.16, 1)
-    S(bright.node_tree, bb.inputs['Emission Strength'], em_socket(bright.node_tree, 1.0, 'letters', 0.85))
+    S(bright.node_tree, bb.inputs['Emission Strength'], em_socket(bright.node_tree, 1.0, 'letters', 0.6))
     grp = empty('seal')
     rnd = random.Random(3)
     ph = [rnd.uniform(0, 6.28) for _ in range(4)]
@@ -409,8 +409,8 @@ def build_W():
             fld.rotation_euler = (math.radians(-90), 0, 0)
         sg = empty('side', grp); sg.rotation_euler = (0, 0, 0 if side < 0 else PI)
         plate = shape_lathe('plate', bar_o, [(0.0, -0.175), (1.0, -0.175, 0.08)], soot, parent=sg)
-        txt, (tw, th_) = text_mesh('WILD', 0.62, 0.05, 0.012, bright, 1.08, parent=sg)
-        k = min(2.3 / tw, 0.66 / th_)
+        txt, (tw, th_) = text_mesh('WILD', 0.62, 0.06, 0.012, bright, 1.15, parent=sg)
+        k = min(2.34 / tw, 0.7 / th_)
         txt.scale = (k, 1, k); txt.location = (0, -0.225, 0.0)
         for sx in (-1, 1):
             rv = ico('rivet', gold, 0.035, 2, smooth=True, parent=sg); rv.location = (sx * 1.27, -0.19, 0)

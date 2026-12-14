@@ -264,30 +264,15 @@ elif MODE == 'bed':
     # coal bed floor (emissive veins) + lumps
     C = Builder('bed')
     C.box((0, 0, -0.02), (CW + 0.02, CH + 0.02, 0.04))
-    for i in range(1500):
+    for i in range(700):
         C.ico((random.uniform(-hw, hw), random.uniform(-hh, hh), 0.0), random.uniform(0.04, 0.1), sub=1, jitter=0.3, scale=(1, 1, 0.6))
     C.finish(mat_coalbed())
-    # ash dusted over the kerb in a few places
-    A = Builder('ashk')
-    for i in range(16):
-        side = random.choice('tblr'); u = random.uniform(-1, 1)
-        if side in 'tb':
-            p = (u * (hw + r), (hh + r * random.uniform(0.3, 1.0)) * (1 if side == 't' else -1))
-        else:
-            p = ((hw + r * random.uniform(0.3, 1.0)) * (1 if side == 'r' else -1), u * (hh + r))
-        A.ico((p[0], p[1], 0.18), random.uniform(0.18, 0.4), sub=3, jitter=0.04, scale=(1.3, 1, 0.42))
-    for i in range(60):
-        a = random.uniform(0, 2 * PI)
-        side = random.choice('tblr'); u = random.uniform(-1.03, 1.03)
-        d = r + random.uniform(-0.02, 0.1)
-        p = (u * (hw + r), (hh + d) * (1 if side == 't' else -1)) if side in 'tb' else ((hw + d) * (1 if side == 'r' else -1), u * (hh + r))
-        A.ico((p[0], p[1], 0.02), random.uniform(0.06, 0.2), sub=2, jitter=0.1, scale=(1.4, 1.1, 0.5))
-    A.finish(mat_ash2(), smooth=True)
+    # (ash and soot over the kerb are added in post: bedpost.py)
     lights()
     W, H = int((CW + 2 * r) * 200), int((CH + 2 * r) * 200)
     PAD = 100                      # room for ash spill and the drop shadow
     ortho(0, 0, (W + 2 * PAD) / 200.0)
-    setup_cycles(sc, W + 2 * PAD, H + 2 * PAD, SAMPLES, transparent=True, look='Standard')
+    setup_cycles(sc, W + 2 * PAD, H + 2 * PAD, SAMPLES, transparent=True, look='Standard', threads=int(os.environ.get('THREADS', '4')))
     render(sc, OUT)
 
 elif MODE == 'icon':

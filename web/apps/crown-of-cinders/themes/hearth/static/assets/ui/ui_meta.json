@@ -1,0 +1,1514 @@
+{
+"ui_spin_idle": {
+"w": 340,
+"h": 340,
+"glow": true,
+"shadow": true
+},
+"ui_spin_hover": {
+"w": 340,
+"h": 340,
+"glow": true,
+"shadow": true
+},
+"ui_spin_pressed": {
+"w": 340,
+"h": 340,
+"glow": true,
+"shadow": true
+},
+"ui_spin_disabled": {
+"w": 340,
+"h": 340,
+"glow": false,
+"shadow": true
+},
+"ui_spin_stop": {
+"w": 340,
+"h": 340,
+"glow": true,
+"shadow": true
+},
+"ui_plate_idle": {
+"w": 160,
+"h": 160,
+"glow": false,
+"shadow": true
+},
+"ui_plate_hover": {
+"w": 160,
+"h": 160,
+"glow": true,
+"shadow": true
+},
+"ui_plate_pressed": {
+"w": 160,
+"h": 160,
+"glow": false,
+"shadow": true
+},
+"ui_plate_disabled": {
+"w": 160,
+"h": 160,
+"glow": false,
+"shadow": true
+},
+"ui_plate_active": {
+"w": 160,
+"h": 160,
+"glow": true,
+"shadow": true
+},
+"ui_step_idle": {
+"w": 150,
+"h": 150,
+"glow": false,
+"shadow": true
+},
+"ui_step_hover": {
+"w": 150,
+"h": 150,
+"glow": true,
+"shadow": true
+},
+"ui_step_pressed": {
+"w": 150,
+"h": 150,
+"glow": false,
+"shadow": true
+},
+"ui_step_disabled": {
+"w": 150,
+"h": 150,
+"glow": false,
+"shadow": true
+},
+"ui_icon_menu": {
+"w": 96,
+"h": 96
+},
+"ui_icon_close": {
+"w": 96,
+"h": 96
+},
+"ui_icon_autoplay": {
+"w": 96,
+"h": 96
+},
+"ui_icon_autoplay_stop": {
+"w": 96,
+"h": 96
+},
+"ui_icon_turbo": {
+"w": 96,
+"h": 96
+},
+"ui_icon_turbo_on": {
+"w": 96,
+"h": 96
+},
+"ui_icon_minus": {
+"w": 96,
+"h": 96
+},
+"ui_icon_plus": {
+"w": 96,
+"h": 96
+},
+"ui_icon_sound_on": {
+"w": 96,
+"h": 96
+},
+"ui_icon_sound_off": {
+"w": 96,
+"h": 96
+},
+"ui_icon_music_on": {
+"w": 96,
+"h": 96
+},
+"ui_icon_music_off": {
+"w": 96,
+"h": 96
+},
+"ui_icon_info": {
+"w": 96,
+"h": 96
+},
+"ui_icon_paytable": {
+"w": 96,
+"h": 96
+},
+"ui_icon_rules": {
+"w": 96,
+"h": 96
+},
+"ui_icon_settings": {
+"w": 96,
+"h": 96
+},
+"ui_icon_history": {
+"w": 96,
+"h": 96
+},
+"ui_icon_fullscreen": {
+"w": 96,
+"h": 96
+},
+"ui_icon_home": {
+"w": 96,
+"h": 96
+},
+"ui_icon_maxbet": {
+"w": 96,
+"h": 96
+},
+"ui_icon_check": {
+"w": 96,
+"h": 96
+},
+"ui_icon_arrow_left": {
+"w": 96,
+"h": 96
+},
+"ui_icon_arrow_right": {
+"w": 96,
+"h": 96
+},
+"ui_icon_arrow_up": {
+"w": 96,
+"h": 96
+},
+"ui_icon_arrow_down": {
+"w": 96,
+"h": 96
+},
+"ui_icon_skip": {
+"w": 96,
+"h": 96
+},
+"ui_icon_play": {
+"w": 96,
+"h": 96
+},
+"ui_icon_coin": {
+"w": 96,
+"h": 96
+},
+"ui_icon_flame": {
+"w": 96,
+"h": 96
+},
+"ui_icon_crown": {
+"w": 96,
+"h": 96
+},
+"ui_icon_ember": {
+"w": 96,
+"h": 96
+},
+"ui_icon_spin": {
+"w": 96,
+"h": 96
+},
+"ui_icon_stop": {
+"w": 96,
+"h": 96
+},
+"ui_icon_turbo_on_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_autoplay_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_autoplay_stop_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_ember_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_flame_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_crown_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_coin_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_check_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_sound_on_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_music_on_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_spin_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_stop_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_icon_play_lit": {
+"w": 96,
+"h": 96,
+"glow": true
+},
+"ui_bar_tile": {
+"w": 512,
+"h": 176,
+"seamless": 64,
+"glow": true
+},
+"ui_spin_seat": {
+"w": 400,
+"h": 400,
+"shadow": true
+},
+"ui_panel9": {
+"w": 240,
+"h": 240,
+"slice": [
+72,
+72,
+72,
+72
+],
+"shadow": true
+},
+"ui_readout": {
+"w": 440,
+"h": 128,
+"slice": [
+72,
+0,
+72,
+0
+],
+"shadow": true,
+"label_y": 35,
+"value_y": 82
+},
+"ui_tooltip9": {
+"w": 120,
+"h": 88,
+"slice": [
+30,
+30,
+30,
+30
+],
+"shadow": true
+},
+"ui_tooltip_tip": {
+"w": 44,
+"h": 28
+},
+"ui_divider_v": {
+"w": 30,
+"h": 140
+},
+"ui_buy_idle": {
+"w": 420,
+"h": 140,
+"shadow": true,
+"glow": true,
+"label_x": 250,
+"label_w": 250
+},
+"ui_buy_hover": {
+"w": 420,
+"h": 140,
+"shadow": true,
+"glow": true,
+"label_x": 250,
+"label_w": 250
+},
+"ui_buy_pressed": {
+"w": 420,
+"h": 140,
+"shadow": true,
+"glow": true,
+"label_x": 250,
+"label_w": 250
+},
+"ui_buy_disabled": {
+"w": 420,
+"h": 140,
+"shadow": true,
+"glow": false,
+"label_x": 250,
+"label_w": 250
+},
+"ui_ember_off": {
+"w": 320,
+"h": 130,
+"shadow": true,
+"glow": false
+},
+"ui_ember_on": {
+"w": 320,
+"h": 130,
+"shadow": true,
+"glow": true
+},
+"ui_panel": {
+"w": 512,
+"h": 256,
+"shadow": true,
+"glow": true,
+"title_y": 62,
+"value_y": 164
+},
+"ui_toggle_off": {
+"w": 552,
+"h": 392,
+"shadow": true,
+"glow": false
+},
+"ui_toggle_on": {
+"w": 552,
+"h": 392,
+"shadow": true,
+"glow": true
+},
+"ui_toggle_small_off": {
+"w": 460,
+"h": 140,
+"shadow": true,
+"glow": false
+},
+"ui_toggle_small_on": {
+"w": 460,
+"h": 140,
+"shadow": true,
+"glow": true
+},
+"ui_load_track": {
+"w": 900,
+"h": 64,
+"shadow": true
+},
+"ui_load_fill": {
+"w": 900,
+"h": 64,
+"glow": true,
+"glow_amount": 1.2
+},
+"ui_panel_wide": {
+"w": 896,
+"h": 560,
+"shadow": true,
+"glow": true
+},
+"type_med_0030": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "0"
+},
+"type_med_0031": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "1"
+},
+"type_med_0032": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "2"
+},
+"type_med_0033": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "3"
+},
+"type_med_0034": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "4"
+},
+"type_med_0035": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "5"
+},
+"type_med_0036": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "6"
+},
+"type_med_0037": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "7"
+},
+"type_med_0038": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "8"
+},
+"type_med_0039": {
+"w": 67,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "9"
+},
+"type_med_002e": {
+"w": 39,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "."
+},
+"type_med_002c": {
+"w": 40,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": ","
+},
+"type_med_0078": {
+"w": 64,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "x"
+},
+"type_med_003a": {
+"w": 39,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": ":"
+},
+"type_med_002f": {
+"w": 56,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "/"
+},
+"type_med_002b": {
+"w": 79,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "+"
+},
+"type_med_002d": {
+"w": 48,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "-"
+},
+"type_med_0025": {
+"w": 109,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "%"
+},
+"type_med_0024": {
+"w": 70,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "$"
+},
+"type_med_20ac": {
+"w": 76,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "€"
+},
+"type_med_00a3": {
+"w": 75,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "£"
+},
+"type_med_00a5": {
+"w": 80,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "¥"
+},
+"type_med_20b9": {
+"w": 65,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₹"
+},
+"type_med_20a9": {
+"w": 112,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₩"
+},
+"type_med_20bd": {
+"w": 70,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₽"
+},
+"type_med_20ba": {
+"w": 65,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₺"
+},
+"type_med_20b1": {
+"w": 76,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₱"
+},
+"type_med_20ab": {
+"w": 66,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₫"
+},
+"type_med_20a6": {
+"w": 83,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "₦"
+},
+"type_med_0041": {
+"w": 83,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "A"
+},
+"type_med_0042": {
+"w": 76,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "B"
+},
+"type_med_0043": {
+"w": 66,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "C"
+},
+"type_med_0044": {
+"w": 79,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "D"
+},
+"type_med_0045": {
+"w": 72,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "E"
+},
+"type_med_0046": {
+"w": 68,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "F"
+},
+"type_med_0047": {
+"w": 77,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "G"
+},
+"type_med_0048": {
+"w": 86,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "H"
+},
+"type_med_0049": {
+"w": 52,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "I"
+},
+"type_med_004a": {
+"w": 50,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "J"
+},
+"type_med_004b": {
+"w": 83,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "K"
+},
+"type_med_004c": {
+"w": 69,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "L"
+},
+"type_med_004d": {
+"w": 104,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "M"
+},
+"type_med_004e": {
+"w": 84,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "N"
+},
+"type_med_004f": {
+"w": 78,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "O"
+},
+"type_med_0050": {
+"w": 74,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "P"
+},
+"type_med_0051": {
+"w": 78,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "Q"
+},
+"type_med_0052": {
+"w": 79,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "R"
+},
+"type_med_0053": {
+"w": 63,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "S"
+},
+"type_med_0054": {
+"w": 75,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "T"
+},
+"type_med_0055": {
+"w": 84,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "U"
+},
+"type_med_0056": {
+"w": 81,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "V"
+},
+"type_med_0057": {
+"w": 115,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "W"
+},
+"type_med_0058": {
+"w": 84,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "X"
+},
+"type_med_0059": {
+"w": 76,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "Y"
+},
+"type_med_005a": {
+"w": 68,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "Z"
+},
+"type_med_0021": {
+"w": 46,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "!"
+},
+"type_med_003f": {
+"w": 66,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "?"
+},
+"type_med_0026": {
+"w": 78,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "&"
+},
+"type_med_0028": {
+"w": 44,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": "("
+},
+"type_med_0029": {
+"w": 44,
+"h": 108,
+"glow": false,
+"font": "med",
+"char": ")"
+},
+"type_mult_0030": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0031": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0032": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0033": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0034": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0035": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0036": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0037": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0038": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0039": {
+"w": 125,
+"h": 196,
+"glow": true
+},
+"type_mult_0078": {
+"w": 122,
+"h": 196,
+"glow": true
+},
+"panel": {
+"w": 480,
+"h": 480,
+"slice": [
+120,
+120,
+120,
+120
+],
+"shadow": true,
+"glow": true
+},
+"header": {
+"w": 640,
+"h": 112,
+"slice": [
+120,
+0,
+120,
+0
+],
+"shadow": true,
+"glow": true
+},
+"divider": {
+"w": 640,
+"h": 26,
+"slice": [
+200,
+0,
+200,
+0
+],
+"glow": true
+},
+"row": {
+"w": 400,
+"h": 96,
+"slice": [
+28,
+28,
+28,
+28
+],
+"glow": false
+},
+"row_active": {
+"w": 400,
+"h": 96,
+"slice": [
+28,
+28,
+28,
+28
+],
+"glow": true
+},
+"btn_primary_idle": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": true
+},
+"btn_secondary_idle": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": false
+},
+"btn_primary_hover": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": true
+},
+"btn_secondary_hover": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": true
+},
+"btn_primary_pressed": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": true
+},
+"btn_secondary_pressed": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": false
+},
+"btn_primary_disabled": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": false
+},
+"btn_secondary_disabled": {
+"w": 360,
+"h": 112,
+"slice": [
+64,
+0,
+64,
+0
+],
+"shadow": true,
+"glow": false
+},
+"close_idle": {
+"w": 96,
+"h": 96,
+"shadow": true,
+"glow": false
+},
+"close_hover": {
+"w": 96,
+"h": 96,
+"shadow": true,
+"glow": true
+},
+"close_pressed": {
+"w": 96,
+"h": 96,
+"shadow": true,
+"glow": false
+},
+"slider_track": {
+"w": 400,
+"h": 36,
+"slice": [
+20,
+0,
+20,
+0
+]
+},
+"slider_fill": {
+"w": 400,
+"h": 36,
+"slice": [
+20,
+0,
+20,
+0
+],
+"glow": true
+},
+"slider_thumb": {
+"w": 64,
+"h": 64,
+"shadow": true,
+"glow": true
+},
+"checkbox_off": {
+"w": 72,
+"h": 72,
+"glow": false
+},
+"checkbox_on": {
+"w": 72,
+"h": 72,
+"glow": true
+},
+"toggle_off": {
+"w": 136,
+"h": 72,
+"glow": false
+},
+"toggle_on": {
+"w": 136,
+"h": 72,
+"glow": true
+},
+"chip_idle": {
+"w": 180,
+"h": 84,
+"slice": [
+44,
+0,
+44,
+0
+],
+"glow": false
+},
+"chip_hover": {
+"w": 180,
+"h": 84,
+"slice": [
+44,
+0,
+44,
+0
+],
+"glow": false
+},
+"chip_selected": {
+"w": 180,
+"h": 84,
+"slice": [
+44,
+0,
+44,
+0
+],
+"glow": true
+},
+"buy_ember": {
+"w": 420,
+"h": 560,
+"glow": true
+},
+"buy_freespins": {
+"w": 420,
+"h": 560,
+"glow": true
+},
+"buy_inferno": {
+"w": 420,
+"h": 560,
+"glow": true
+},
+"buy_phoenix": {
+"w": 420,
+"h": 560,
+"glow": true
+},
+"app_icon": {
+"w": 512,
+"h": 512,
+"glow": true
+},
+"type_word_press": {
+"w": 760,
+"h": 96,
+"shadow": true
+},
+"type_word_tap": {
+"w": 700,
+"h": 96,
+"shadow": true
+},
+"type_word_start": {
+"w": 640,
+"h": 96,
+"shadow": true
+},
+"type_label_balance": {
+"w": 240,
+"h": 56
+},
+"type_label_win": {
+"w": 124,
+"h": 56
+},
+"type_label_bet": {
+"w": 110,
+"h": 56
+},
+"type_label_play": {
+"w": 144,
+"h": 56
+},
+"type_label_total_bet": {
+"w": 278,
+"h": 56
+},
+"type_label_total_play": {
+"w": 311,
+"h": 56
+},
+"type_label_buy_bonus": {
+"w": 288,
+"h": 56
+},
+"type_label_get_bonus": {
+"w": 281,
+"h": 56
+},
+"type_label_auto": {
+"w": 152,
+"h": 56
+},
+"type_label_turbo": {
+"w": 182,
+"h": 56
+},
+"type_label_ember_spins": {
+"w": 334,
+"h": 56
+},
+"type_label_free_spins_left": {
+"w": 411,
+"h": 56
+},
+"type_label_stop": {
+"w": 138,
+"h": 56
+},
+"type_label_max": {
+"w": 134,
+"h": 56
+},
+"type_label_start": {
+"w": 173,
+"h": 56
+},
+"type_label_collect": {
+"w": 221,
+"h": 56
+},
+"type_tier_smoulder": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_tier_blaze": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_tier_inferno": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_tier_rebirth": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_tier_max": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_free_spins": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_total_win": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_feature_rebirth": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_feature_inferno": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_feature_phoenix": {
+"w": 1200,
+"h": 300,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_word_bonus": {
+"w": 520,
+"h": 170,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_word_retrigger": {
+"w": 800,
+"h": 170,
+"glow": true,
+"glow_amount": 1.0,
+"shadow": false
+},
+"type_num_0": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_1": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_2": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_3": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_4": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_5": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_6": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_7": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_8": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_9": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_dot": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_comma": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_x": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"type_num_dollar": {
+"w": 82,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_euro": {
+"w": 90,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_pound": {
+"w": 89,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_yen": {
+"w": 95,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_rupee": {
+"w": 76,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_won": {
+"w": 136,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_ruble": {
+"w": 84,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_lira": {
+"w": 78,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_peso": {
+"w": 91,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_K": {
+"w": 101,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_M": {
+"w": 125,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_B": {
+"w": 91,
+"h": 128,
+"use": "big-win numeral",
+"fixed": false
+},
+"type_num_plus": {
+"w": 96,
+"h": 128,
+"use": "big-win numeral",
+"fixed": true
+},
+"_font_med": {
+"size": 106,
+"lineHeight": 94,
+"base": 73,
+"pad": 7,
+"chars": "0123456789.,x:/+-%$€£¥₹₩₽₺₱₫₦ABCDEFGHIJKLMNOPQRSTUVWXYZ!?&()"
+},
+"_font_mult": {
+"size": 186,
+"lineHeight": 164,
+"base": 128,
+"pad": 16,
+"chars": "0123456789x"
+}
+}

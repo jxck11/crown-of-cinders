@@ -1,0 +1,96 @@
+/* Hearth UI kit: variables and ready-made classes for the HTML layer (menus, buy page, rules, bet bar).
+   Shipped at assets/ui/hearth-ui.css; every url() is relative to this file. All pictures are Cycles renders
+   (art/hearth/ui); no CSS gradients are used as art. Sizes below are source pixels: scale with --hearth-k. */
+@font-face { font-family: 'Hearth Display'; src: url('../fonts/hearth-display.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Hearth Text'; src: url('../fonts/hearth-text-medium.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: 'Hearth Text'; src: url('../fonts/hearth-text.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Hearth Caps'; src: url('../fonts/hearth-caps.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+
+:root {
+	/* type */
+	--hearth-font-display: 'Hearth Display', serif;      /* titles, values, numbers (lining tabular figures by default) */
+	--hearth-font-text: 'Hearth Text', sans-serif;       /* body and small UI text */
+	--hearth-font-caps: 'Hearth Caps', 'Hearth Text', sans-serif; /* labels: BALANCE, TOTAL BET */
+	--hearth-label-tracking: 0.06em;
+	/* colour (fire is the only saturated colour) */
+	--hearth-bone: #f2e8d5;            /* values, icons */
+	--hearth-bone-dim: #b0a696;        /* labels; 4.5:1 or better on --hearth-iron */
+	--hearth-gold: #ffbe5c;            /* active, win above zero */
+	--hearth-gold-deep: #c9862f;
+	--hearth-ember: #ff6a1a;
+	--hearth-ember-hot: #ffd98a;
+	--hearth-ember-deep: #8c1c05;
+	--hearth-iron: #1b1c22;            /* plate field */
+	--hearth-iron-edge: #4a4238;
+	--hearth-stone: #24262e;
+	--hearth-soot: #0b0c10;
+	--hearth-scrim: rgba(5, 6, 9, 0.72);
+	--hearth-disabled: 0.45;           /* opacity of text on disabled plates */
+	/* pictures */
+	--hearth-img-panel: url('modal_panel.webp');                 /* 480 x 480, 9-slice 120 */
+	--hearth-img-header: url('modal_header.webp');               /* 640 x 112, 3-slice 120 */
+	--hearth-img-divider: url('modal_divider.webp');             /* 640 x 26 */
+	--hearth-img-row: url('modal_row.webp');                     /* 400 x 96, 9-slice 28 */
+	--hearth-img-row-active: url('modal_row_active.webp');
+	--hearth-img-btn: url('modal_btn_secondary_idle.webp');      /* 360 x 112, 3-slice 64 */
+	--hearth-img-btn-hover: url('modal_btn_secondary_hover.webp');
+	--hearth-img-btn-pressed: url('modal_btn_secondary_pressed.webp');
+	--hearth-img-btn-disabled: url('modal_btn_secondary_disabled.webp');
+	--hearth-img-btn-primary: url('modal_btn_primary_idle.webp');
+	--hearth-img-btn-primary-hover: url('modal_btn_primary_hover.webp');
+	--hearth-img-btn-primary-pressed: url('modal_btn_primary_pressed.webp');
+	--hearth-img-btn-primary-disabled: url('modal_btn_primary_disabled.webp');
+	--hearth-img-chip: url('modal_chip_idle.webp');              /* 180 x 84, 3-slice 44 */
+	--hearth-img-chip-hover: url('modal_chip_hover.webp');
+	--hearth-img-chip-selected: url('modal_chip_selected.webp');
+	--hearth-img-close: url('modal_close_idle.webp');            /* 96 x 96 */
+	--hearth-img-close-hover: url('modal_close_hover.webp');
+	--hearth-img-close-pressed: url('modal_close_pressed.webp');
+	--hearth-img-slider-track: url('modal_slider_track.webp');   /* 400 x 36, 3-slice 20 */
+	--hearth-img-slider-fill: url('modal_slider_fill.webp');
+	--hearth-img-slider-thumb: url('modal_slider_thumb.webp');   /* 64 x 64 */
+	--hearth-img-toggle-off: url('modal_toggle_off.webp');       /* 136 x 72 */
+	--hearth-img-toggle-on: url('modal_toggle_on.webp');
+	--hearth-img-checkbox-off: url('modal_checkbox_off.webp');   /* 72 x 72 */
+	--hearth-img-checkbox-on: url('modal_checkbox_on.webp');
+	--hearth-img-bar: url('bar_tile.webp');                      /* 512 x 176, repeats along x */
+	--hearth-img-readout: url('readout.webp');                   /* 440 x 128, 3-slice 72 */
+	--hearth-img-plate: url('plate_idle.webp');                  /* 160 x 160 round button */
+	--hearth-img-step: url('step_idle.webp');                    /* 150 x 150 octagon (minus / plus) */
+	--hearth-img-spin: url('spin_idle.webp');                    /* 340 x 340 */
+	--hearth-img-buy: url('buy_idle.webp');                      /* 420 x 140 */
+	--hearth-img-tooltip: url('tooltip9.webp');                  /* 120 x 88, 9-slice 30 */
+}
+
+.hearth-panel { border-style: solid; border-width: 60px; border-image: var(--hearth-img-panel) 120 fill / 60px stretch; color: var(--hearth-bone); font-family: var(--hearth-font-text); }
+.hearth-header { border-style: solid; border-width: 0 60px; min-height: 56px; border-image: var(--hearth-img-header) 0 120 fill / 0 60px stretch; font-family: var(--hearth-font-display); font-weight: 800; color: var(--hearth-gold); text-align: center; }
+.hearth-row { border-style: solid; border-width: 14px; border-image: var(--hearth-img-row) 28 fill / 14px stretch; }
+.hearth-row.is-active { border-image-source: var(--hearth-img-row-active); }
+.hearth-btn { border-style: solid; border-width: 0 32px; height: 56px; border-image: var(--hearth-img-btn) 0 64 fill / 0 32px stretch; background: none; color: var(--hearth-bone); font-family: var(--hearth-font-caps); letter-spacing: var(--hearth-label-tracking); cursor: pointer; }
+.hearth-btn:hover { border-image-source: var(--hearth-img-btn-hover); }
+.hearth-btn:active { border-image-source: var(--hearth-img-btn-pressed); }
+.hearth-btn:disabled { border-image-source: var(--hearth-img-btn-disabled); color: rgba(242, 232, 213, var(--hearth-disabled)); cursor: default; }
+.hearth-btn.is-primary { border-image-source: var(--hearth-img-btn-primary); color: #fff6e0; text-shadow: 0 1px 2px #5a1400; }
+.hearth-btn.is-primary:hover { border-image-source: var(--hearth-img-btn-primary-hover); }
+.hearth-btn.is-primary:active { border-image-source: var(--hearth-img-btn-primary-pressed); }
+.hearth-btn.is-primary:disabled { border-image-source: var(--hearth-img-btn-primary-disabled); }
+.hearth-chip { border-style: solid; border-width: 0 22px; height: 42px; border-image: var(--hearth-img-chip) 0 44 fill / 0 22px stretch; background: none; color: var(--hearth-bone); font-family: var(--hearth-font-display); font-weight: 700; }
+.hearth-chip:hover { border-image-source: var(--hearth-img-chip-hover); }
+.hearth-chip.is-selected { border-image-source: var(--hearth-img-chip-selected); color: #fff6e0; }
+.hearth-close { width: 48px; height: 48px; border: 0; background: var(--hearth-img-close) center / contain no-repeat; cursor: pointer; }
+.hearth-close:hover { background-image: var(--hearth-img-close-hover); }
+.hearth-close:active { background-image: var(--hearth-img-close-pressed); }
+.hearth-toggle { width: 68px; height: 36px; border: 0; background: var(--hearth-img-toggle-off) center / contain no-repeat; cursor: pointer; }
+.hearth-toggle[aria-checked='true'], .hearth-toggle.is-on { background-image: var(--hearth-img-toggle-on); }
+.hearth-checkbox { width: 36px; height: 36px; border: 0; background: var(--hearth-img-checkbox-off) center / contain no-repeat; }
+.hearth-checkbox.is-on { background-image: var(--hearth-img-checkbox-on); }
+.hearth-slider { -webkit-appearance: none; appearance: none; height: 18px; border-style: solid; border-width: 0 10px; border-image: var(--hearth-img-slider-track) 0 20 fill / 0 10px stretch; background: none; }
+.hearth-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; background: var(--hearth-img-slider-thumb) center / contain no-repeat; border: 0; }
+.hearth-slider::-moz-range-thumb { width: 32px; height: 32px; background: var(--hearth-img-slider-thumb) center / contain no-repeat; border: 0; }
+.hearth-slider::-moz-range-progress { height: 18px; border-style: solid; border-width: 0 10px; border-image: var(--hearth-img-slider-fill) 0 20 fill / 0 10px stretch; }
+.hearth-divider { height: 13px; background: var(--hearth-img-divider) center / 100% 100% no-repeat; border: 0; }
+.hearth-label { font-family: var(--hearth-font-caps); letter-spacing: var(--hearth-label-tracking); color: var(--hearth-bone-dim); text-transform: uppercase; }
+.hearth-value { font-family: var(--hearth-font-display); font-weight: 800; color: var(--hearth-bone); font-variant-numeric: tabular-nums lining-nums; }
+.hearth-value.is-win { color: var(--hearth-gold); }
+.hearth-bar { background: var(--hearth-img-bar) left top / auto 100% repeat-x; }
+.hearth-readout { border-style: solid; border-width: 0 36px; height: 64px; border-image: var(--hearth-img-readout) 0 72 fill / 0 36px stretch; }

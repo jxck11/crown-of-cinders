@@ -616,7 +616,7 @@ def build_layer_inferno():
         for s in range(16):
             if s % 4 != 0:
                 m.hit('drums', 'gstick', T(bar, s / 4), 0.3 + 0.25 * (s % 4 == 2), pan=-0.35, gain=0.5, layered=True)
-    return m, dict(metal=-24, boom=-25, drums=-25), dict(tgt=-21.0, comp=False)
+    return m, dict(metal=-21.0, boom=-31, drums=-24), dict(tgt=-21.0, comp=False, post_hp=90)
 
 
 def build_layer_phoenix():
@@ -687,7 +687,7 @@ def build_win(tier):
         if bar == 3:
             cym_swell(m, T(4), '2s', 0.45 + 0.1 * tier)
     tg = dict(ost=-24.5, ost16=-27, bass=-25.5, vox=-25, pad=-27 if tier < 4 else -23.5, sus=-23.5, pluck=-21.5 if tier < 2 else -23, brass=-20.5, drums=-22.5, boom=-22.5, metal=-26 if tier < 4 else -23.5)
-    return m, tg, dict(tgt=[-17.5, -16.5, -15.5, -14.8, -14.0][tier])
+    return m, tg, dict(tgt=[-17.5, -16.5, -15.5, -14.8, -14.0][tier], tilt=[2.0, 1.5, None, None, None][tier])
 
 
 SENDS = dict(ost=0.22, ost16=0.25, bass=0.08, vox=0.6, pad=0.6, sus=0.4, pluck=0.35, brass=0.45, ww=0.45, lead=0.5, drums=0.2, boom=0.22, metal=0.35)
@@ -729,7 +729,7 @@ def process_stems(m):
     return stems
 
 
-def mixdown(m, targets, name, tgt=-16.0, comp=True, loop=True, ceiling=-1.5, out_len=None, fade=1.5, report=True, post_hp=None):
+def mixdown(m, targets, name, tgt=-16.0, comp=True, loop=True, ceiling=-1.5, out_len=None, fade=1.5, report=True, post_hp=None, tilt=None):
     L = m.L
     stems = process_stems(m)
     fold = lambda b: (b[:L] + np.pad(b[L:], ((0, max(0, 2 * L - len(b))), (0, 0)))[:L]) if loop else b
@@ -746,6 +746,8 @@ def mixdown(m, targets, name, tgt=-16.0, comp=True, loop=True, ceiling=-1.5, out
     full += wet * 0.55
     if post_hp:
         full = hp(full, post_hp, 4)
+    if tilt:                         # the two lightest win tiers have no brass or cymbals yet: lift the top so they read on a phone
+        full = fx(full, HighShelfFilter(cutoff_frequency_hz=1800, gain_db=tilt), LowShelfFilter(cutoff_frequency_hz=110, gain_db=-tilt))
     if loop:
         body = full[:L].copy(); tail = full[L:]
         while len(tail) > 0:             # fold everything past the loop length back onto the start (may wrap more than once)

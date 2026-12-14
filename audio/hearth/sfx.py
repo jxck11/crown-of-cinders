@@ -8,6 +8,7 @@ usage: python sfx.py [name-prefix ...]    (no args = everything)
 import sys, glob, math
 import numpy as np
 from lib import *
+import cues
 import music as M
 from music import I, T, BEAT, BAR, PI, PM, G
 
@@ -171,6 +172,13 @@ def fin(x, dur, peak_db=-6.0, fade_out=0.1, lufs_t=None, mono=True, comp=False, 
     return sfx_master(y, peak_db=peak_db, target_lufs=lufs_t, fade_out=fade_out, fade_in=fade_in)
 
 
+def bright(x, shelf_db=6.0, f=1800.0, cut=None):
+    """Phone-speaker tilt: lift everything above f, optionally high-pass the body. Small speakers reproduce almost
+    nothing below 300 Hz, so every effect has to carry its identity above that."""
+    y = fx(x, HighShelfFilter(cutoff_frequency_hz=f, gain_db=shelf_db))
+    return hp(y, cut, 2) if cut else y
+
+
 # ====================================================================== UI
 def ui_press():
     c = Cue(0.3)
@@ -187,19 +195,19 @@ def ui_spin():
     c.add(lp(one(PI + '/Woodblock/wood_click_f_rr1.wav', 1.0, -12, dur=0.1, release=0.06), 6000), 0, 0.6, 0, 0.15)
     c.add(one(g(PI + '/Claves/Claves2_Hit_v2*'), 1.0, -14, dur=0.08, release=0.05), 0.002, 0.45, 0, 0.1)
     c.add(whoosh(0.4, 500, 2600, seed=3, peak=0.5, decay=0.2), 0.03, 0.3, 0, 0.3)
-    return fin(c.out(IR_S, 0.3), 0.5, -8, 0.2)
+    return fin(bright(c.out(IR_S, 0.3), 4, 1500, 90), 0.5, -8, 0.2)
 
 
 def slam_stop():
     c = Cue(0.9)
-    c.add(hp(one(g(PI + '/Cajon/Cajon_hit3_f_rr1*'), 1.0, -3, dur=0.4, release=0.3), 55), 0, 0.9, 0, 0.1)
-    c.add(bdrum('mf1', 3, 0.4, 900), 0, 0.5, 0, 0.1)
+    c.add(hp(one(g(PI + '/Cajon/Cajon_hit3_f_rr1*'), 1.0, -3, dur=0.4, release=0.3), 90), 0, 0.55, 0, 0.1)
+    c.add(bdrum('mf1', 3, 0.4, 900), 0, 0.22, 0, 0.1)
     for k, t in enumerate((0.0, 0.012, 0.027, 0.04)):
         c.add(one(g(PI + '/Slapstick/slapstick_rr*', k), 1.0, -9 + 2 * k, dur=0.12, release=0.08), t, 0.5 - 0.06 * k, 0, 0.3)
         c.add(one(g(PI + '/Claves/Claves*_Hit_v3*', k), 1.0, -17 + 2 * k, dur=0.1, release=0.06), t + 0.004, 0.4, 0, 0.2)
-    c.add(nrm(src('brick2')[:int(0.3 * SR)]) * envl(int(0.3 * SR), 0.05, 0.3), 0.01, 0.5, 0, 0.3)
-    c.add(one(g(PI + '/Brake Drum/BrakeDrum1_Hammer_v2*'), 1.0, -9, dur=0.3, release=0.2), 0, 0.25, 0, 0.3)
-    return fin(c.out(IR_S, 0.35), 0.6, -5, 0.25)
+    c.add(hp(nrm(src('brick2')[:int(0.3 * SR)]) * envl(int(0.3 * SR), 0.05, 0.3), 700), 0.01, 0.7, 0, 0.3)
+    c.add(one(g(PI + '/Brake Drum/BrakeDrum1_Hammer_v2*'), 1.0, -9, dur=0.3, release=0.2), 0, 0.35, 0, 0.3)
+    return fin(bright(c.out(IR_S, 0.35), 7, 1600, 80), 0.6, -5, 0.25)
 
 
 def bet_step(k):
@@ -215,7 +223,7 @@ def bet_limit():
     for t, s in ((0, -14), (0.085, -14)):
         c.add(one(g(PI + '/Claves/Claves1_Hit_v2*'), 1.0, s, dur=0.07, release=0.04), t, 0.6, 0, 0.1)
         c.add(hp(one(g(PI + '/Slit Drum/LogDrumHi_MedM_v3*'), 1.0, 5, dur=0.09, release=0.06), 120), t, 0.6, 0, 0.1)
-    return fin(c.out(IR_S, 0.15), 0.2, -13, 0.06)
+    return fin(bright(c.out(IR_S, 0.15), 6, 1200, 250), 0.2, -13, 0.06)
 
 
 def toggle(on):
@@ -234,7 +242,7 @@ def modal(open_):
     c.add(nrm(sweep_bp(b, 700, 2600, 1.0) if open_ else sweep_bp(b, 2600, 700, 1.0)), 0, 0.6, 0, 0.3)
     c.add(hp(one(g(PI + '/Cajon/Cajon_hit1_mp_rr1*'), 1.0, 2 if open_ else -3, dur=0.1, release=0.07), 120), 0.0 if open_ else 0.14, 0.5, 0, 0.15)
     c.add(I['chime'].note(74 if open_ else 69, 0.2, 0.5, release=0.12), 0.05 if open_ else 0.0, 0.22, 0, 0.3)
-    return fin(c.out(IR_S, 0.3), 0.32, -13, 0.12)
+    return fin(bright(c.out(IR_S, 0.3), 4, 1500), 0.32, -13, 0.12)
 
 
 def buy_open():
@@ -265,7 +273,7 @@ def error():
         c.add(hp(one(g(PI + '/Slit Drum/LogDrumLo_MedM_v3*'), 1.0, 9 + s, dur=0.13, release=0.09), 150), t, 0.8, 0, 0.1)
         c.add(one(g(PI + '/Claves/Claves1_Hit_v1*'), 1.0, -19 + s, dur=0.08, release=0.05), t, 0.45, 0, 0.1)
         c.add(I['cpizz'].note(50 + s, 0.12, 0.7, release=0.08), t, 0.5, 0, 0.1)
-    return fin(c.out(IR_S, 0.15), 0.3, -12, 0.1)
+    return fin(bright(c.out(IR_S, 0.15), 8, 1000, 260), 0.3, -12, 0.1)
 
 
 def autoplay(start):
@@ -274,7 +282,7 @@ def autoplay(start):
     for k, q in enumerate(seq):
         c.add(lp(one(PI + '/Woodblock/wood_click_pp_rr1.wav', 1.0, -5 + 3 * q, dur=0.05, release=0.03), 7000), 0.07 * k, 0.55, 0, 0.1)
         c.add(I['chime'].note((69, 74, 81)[q], 0.1 if k < 2 else 0.25, 0.6, release=0.1), 0.07 * k, 0.32, 0, 0.25)
-    return fin(c.out(IR_S, 0.25), 0.4, -13, 0.15)
+    return fin(bright(c.out(IR_S, 0.25), 3, 1500), 0.4, -13, 0.15)
 
 
 # ====================================================================== SPIN CYCLE
@@ -296,8 +304,8 @@ def land(col, rr, light=False):
     s = LAND_SEMI[col] + (-0.35, 0.0, 0.4)[rr] + (5 if light else 0)
     c = Cue(0.6); w = 0.6 if light else 1.0
     body = [('Cajon/Cajon_hit2_f_rr1', 2), ('Cajon/Cajon_hit3_f_rr1', 0), ('Cajon/Cajon_hit2_f_rr2', 2)][rr]
-    c.add(hp(one(g(PI + f'/{body[0]}*'), 1.0, s + body[1], dur=0.24, release=0.17), 70), 0, 0.75 * w, 0, 0.08)
-    c.add(hp(one(g(PI + '/Slit Drum/LogDrumLo_MedM_v%d*' % (3 if not light else 2)), 1.0, s + 4, dur=0.2, release=0.14), 90), 0, 0.45 * w, 0, 0.1)
+    c.add(hp(one(g(PI + f'/{body[0]}*'), 1.0, s + body[1], dur=0.24, release=0.17), 95), 0, 0.5 * w, 0, 0.08)
+    c.add(hp(one(g(PI + '/Slit Drum/LogDrumLo_MedM_v%d*' % (3 if not light else 2)), 1.0, s + 4, dur=0.2, release=0.14), 110), 0, 0.3 * w, 0, 0.1)
     # clack: the part that survives a phone speaker (1.5-6 kHz)
     cl = [('Claves/Claves1_Hit_v3', -15), ('Claves/Claves2_Hit_v3', -13), ('Claves/Claves1_Hit_v2', -14)][(rr + col) % 3]
     c.add(one(g(PI + f'/{cl[0]}*'), 1.0, s + cl[1], dur=0.09, release=0.06), 0.001, 0.62, 0, 0.2)
@@ -307,10 +315,10 @@ def land(col, rr, light=False):
     br = src('brick2' if (col + rr) % 2 else 'brick1')
     a = int((0.05 + 0.04 * ((col * 3 + rr) % 5)) * SR)
     gt = nrm(pitch_shift(br[a:a + int(0.2 * SR)].copy(), s * 0.5)); gt = gt * envl(len(gt), 0.03, 0.22)
-    c.add(hp(gt, 900), 0.006, 0.42, 0, 0.25)
+    c.add(hp(gt, 900), 0.006, 0.6, 0, 0.25)
     em = grains(gsrc('crackle'), 0.16, 110, 100 + col * 7 + rr, glen=(0.002, 0.015), pitch=(-8, 6), power=2.0, decay=(300, 1800), lo=1500)
-    c.add(nrm(em) * envl(len(em), 0.03, 0.3), 0.01, 0.2, 0, 0.2)
-    return fin(c.out(IR_S, 0.3), 0.34 if not light else 0.28, -7 if not light else -11, 0.12)
+    c.add(nrm(em) * envl(len(em), 0.03, 0.3), 0.01, 0.3, 0, 0.2)
+    return fin(bright(c.out(IR_S, 0.3), 8.0, 1700, 75), 0.34 if not light else 0.28, -7 if not light else -11, 0.12)
 
 
 def land_fast():
@@ -349,7 +357,7 @@ def scatter_land(k):
     c.add(hp(one(g(PI + '/Bell Tree/Stroke/*', k), 1.0, 2 * k, dur=1.2 + 0.2 * k, release=0.6), 3000), 0.03, 0.2 + 0.06 * k, 0, 0.5)
     c.add(I['dul'].note(note + 12, 1.2, 0.85, release=0.5), 0.0, 0.4, 0, 0.4)
     if k >= 2:
-        c.add(vox_chord((50, 57, 62, 65, 69) if k == 2 else (50, 57, 62, 69, 74, 77), 1.2 + 0.4 * (k - 2), release=0.8), 0, 0.5, 0, 0.6)
+        c.add(vox_chord((45, 57, 64, 69) if k == 2 else (50, 57, 62, 69, 74, 77), 1.2 + 0.4 * (k - 2), release=0.8), 0, 0.5, 0, 0.6)
         c.add(one(PI + '/Gong 1/gong_%s.wav' % ('f' if k == 2 else 'fff'), 1.0, 0, dur=2.4, release=1.3), 0, 0.3 + 0.1 * (k - 2), 0, 0.3)
     if k == 3:
         for j, n_ in enumerate((62, 69, 74, 77, 81, 86)):
@@ -437,21 +445,24 @@ def anticipation_loop():
         bar2 = s >= 16
         if s % 4 == 0 or (bar2 and s % 2 == 0):
             acc = 1.0 if s % 8 == 0 else 0.7
-            per.add(lp(bdrum('mf1', 2, 0.4, 700), 700), s * L / 32, 0.9 * acc, 0)
-            per.add(one(g(PM + '/Frame Drum/HDrumL_HitMuted_v*', s), acc, -4, dur=0.2), s * L / 32, 0.85, 0)
+            per.add(lp(bdrum('mf1', 2, 0.4, 700), 700), s * L / 32, 0.4 * acc, 0)
+            per.add(hp(one(g(PM + '/Frame Drum/HDrumL_HitMuted_v*', s), acc, 0, dur=0.2), 140), s * L / 32, 0.8, 0)
+            per.add(one(g(PI + '/Claves/Claves1_Hit_v1*'), 1.0, -19, dur=0.06, release=0.04), s * L / 32, 0.25 * acc, 0)
         if s % 4 == 1:           # the off-beat of the heartbeat: lub-DUB
             per.add(one(g(PM + '/Frame Drum/HDrumS_HitMuted_v*', s), 0.6, -2, dur=0.14), s * L / 32 + 0.03, 0.65, 0.15)
         if bar2:
             per.add(one(g(PM + '/Frame Drum/HDrumS_HitMuted_v*', s), 0.35 + 0.03 * (s - 16), 0, dur=0.1), s * L / 32, 0.35, 0.2)
     per.add(nrm(grains(gsrc('crackle'), L, 30, 9, glen=(0.002, 0.02), pitch=(-14, 2), power=2.5, lo=900)) * 0.25, 0)
     dry = per.b
+    loop = bright(loop, 4, 1500) * 1.9
     wet = conv(hp(dry + np.pad(loop, ((0, len(dry) - n), (0, 0))) * 0.5, 200), IR_S)[:len(dry)] * 0.4
     p = dry + wet
     for k in range(0, len(p), n):
         sg = p[k:k + n]; loop[:len(sg)] += sg
     y = hp(loop, 40, 2)
-    y3 = np.tile(y, (3, 1)); y3 = y3 / np.abs(y3).max() * db(-7)
-    return to_mono(limiter(y3, -6.0)[n:2 * n])
+    y3 = np.tile(y, (3, 1)); y3 = y3 / np.abs(y3).max() * db(-5)
+    y3 = limiter(y3, -6.0); y3 = y3 * db(min(0.0, -21.0 - lufs(y3)))
+    return to_mono(y3[n:2 * n])
 
 
 def anticipation_start():
@@ -463,7 +474,7 @@ def anticipation_start():
         c.add(I['vntrem'].note(n_, d, 0.8, attack=d * 0.9, release=0.1), 0, 0.4, 0, 0.4)
     for k in range(5):
         c.add(timp(38, 0.35 + 0.12 * k, 'v3'), d - (5 - k) * 0.085, 0.5, 0, 0.3)
-    return fin(c.out(IR_S, 0.4), 0.85, -7, 0.2)
+    return fin(bright(c.out(IR_S, 0.4), 5, 1500, 120), 0.85, -7, 0.2)
 
 
 def anticipation_hit():
@@ -491,7 +502,7 @@ def anticipation_miss():
     c.add(gl * envl(len(gl), 0.02, 0.28), 0, 0.7, 0, 0.5)
     c.add(whoosh(0.5, 2400, 350, seed=57, peak=0.1, decay=0.3), 0, 0.5, 0, 0.3)
     c.add(lp(one(g(PM + '/Frame Drum/HDrumL_HitMuted_v2*'), 1.0, -6, dur=0.3), 600), 0.28, 0.5, 0, 0.2)
-    return fin(c.out(IR_S, 0.45), 0.8, -10, 0.35)
+    return fin(bright(c.out(IR_S, 0.45), 7, 1500, 150), 0.8, -10, 0.35)
 
 
 # ====================================================================== WINS / TUMBLES
@@ -538,8 +549,8 @@ def burn(v):
     c.add(fire(0.8, seed=40 + v, bright=2800 + 400 * v, body=0.2, crack=75, pops=4), 0.0, 0.7, 0, 0.3)
     c.add(whoosh(0.4, 2800, 500, seed=50 + v, peak=0.08, decay=0.25), 0.0, 0.3, 0, 0.3)
     c.add(nrm(grains(gsrc('grit'), 0.5, 90, 60 + v, glen=(0.006, 0.04), pitch=(-6, 8), power=1.8, lo=800, hi=8000)) * envl(int(0.5 * SR), 0.05, 0.3), 0.02, 0.3, 0, 0.3)
-    c.add(lp(one(g(PM + '/Frame Drum/HDrumL_HitMuted_v*', v), 1.0, -8, dur=0.3), 400), 0.0, 0.45, 0, 0.1)
-    return fin(c.out(IR_S, 0.4), 0.9, -6, 0.3)
+    c.add(lp(one(g(PM + '/Frame Drum/HDrumL_HitMuted_v*', v), 1.0, -8, dur=0.3), 400), 0.0, 0.3, 0, 0.1)
+    return fin(bright(c.out(IR_S, 0.4), 6, 1500, 110), 0.9, -6, 0.3)
 
 
 def ember_ignite(v):
@@ -846,12 +857,13 @@ def wipe(inward):
     """Fire wipe across the screen. in: swells to a thump as the screen is covered. out: releases and falls away."""
     c = Cue(2.2)
     if inward:
-        d = 0.95
+        d = 0.45                  # scene/Transition.svelte covers the screen in 0.45 s
         c.add(whoosh(d, 220, 5200, seed=151, peak=0.9, decay=0.06, curve=1.5, grit=0.2), 0, 0.7, 0, 0.3)
-        c.add(fire(d + 0.5, seed=152, bright=4500, body=0.5, crack=90, attack=0.75, pops=5), 0, 0.7, 0, 0.3)
+        c.add(fire(d + 0.5, seed=152, bright=4500, body=0.5, crack=90, attack=0.45, pops=5), 0, 0.7, 0, 0.3)
         c.add(bdrum('f', -2, 0.8, 900), d - 0.03, 0.7, 0, 0.15)
         c.add(giant('f_1'), d - 0.03, 0.5, 0, 0.2)
-        dur = 1.5
+        c.add(one(g(PI + '/Claves/Claves1_Hit_v3*'), 1.0, -17, dur=0.1, release=0.06), d - 0.03, 0.35, 0, 0.3)
+        dur = 1.1
     else:
         d = 0.9
         c.add(whoosh(d, 5000, 260, seed=153, peak=0.12, decay=0.3, grit=0.15), 0, 0.7, 0, 0.3)
@@ -859,7 +871,7 @@ def wipe(inward):
         c.add(bdrum('mf1', 0, 0.6, 800), 0, 0.5, 0, 0.15)
         c.add(hp(one(g(PI + '/Bell Tree/Stroke/*', 3), 1.0, 0, dur=0.9, release=0.6), 3500), 0.05, 0.12, 0, 0.5)
         dur = 1.2
-    return fin(c.out(IR_L, 0.4), dur, -5, 0.4)
+    return fin(bright(c.out(IR_L, 0.4), 5, 1500, 80), dur, -6.5, 0.4)
 
 
 def feature_intro():
@@ -983,7 +995,7 @@ def logo_sting():
     c.add(one(PI + '/Gong 1/gong_mf.wav', 1.0, 0, dur=3.5, release=2.0), T(0, 5), 0.3, 0, 0.35)
     c.add(bdrum('mf1', 0, 1.0, 900), T(0, 5), 0.5, 0, 0.15)
     c.add(fire(3.0, seed=191, bright=2600, body=0.5, crack=35, attack=0.3), 0, 0.3, 0, 0.3)
-    return fin(c.out(IR_L, 0.6), 6.2, -5, 2.0, lufs_t=-18, mono=False, fade_in=0.05)
+    return fin(bright(c.out(IR_L, 0.6), 2.5, 1500), 6.2, -5, 2.0, lufs_t=-18, mono=False, fade_in=0.05)
 
 
 # ====================================================================== AMBIENCE
@@ -1039,7 +1051,7 @@ def amb_fire(roar=False):
     cr = grains(gsrc('crackle'), L, 45 if not roar else 80, 29, glen=(0.002, 0.035), pitch=(-16, 3), power=2.7, decay=(150, 1600), lo=600, hi=9000, pan_w=1.5, dens=dens)
     pp = grains(gsrc('pop'), L, 1.6 if not roar else 3.0, 30, glen=(0.02, 0.09), pitch=(-20, -7), power=1.4, decay=(40, 200), hi=3800, pan_w=1.0)
     gl = grains(gsrc('glass'), L, 3, 31, glen=(0.004, 0.02), pitch=(-2, 10), power=2.5, decay=(200, 900), lo=3000, pan_w=1.4)   # ember tinkle
-    p = nrm(cr) * 0.55 + nrm(pp) * 0.4 + nrm(gl) * 0.08
+    p = fit(nrm(cr) * 0.55 + nrm(pp) * 0.4 + nrm(gl) * 0.08, n)
     wet = conv(hp(p, 400), IR_S) * 0.25
     full = np.zeros((len(wet), 2), np.float32); full[:n] = p; full += wet
     loop += full[:n]; loop[:len(full) - n] += full[n:]
@@ -1054,13 +1066,14 @@ def stone_fall(v):
     ts = np.sort(rr.uniform(0, 0.9, 5 + 2 * v)) ** 1.3
     for k, t in enumerate(ts):
         s = rr.uniform(-10, -2)
-        c.add(hp(one(g(PI + '/Cajon/Cajon_hit%d_f_rr1*' % (2 + k % 2)), 1.0, s, dur=0.3, release=0.2), 60), t, 0.6 * rr.uniform(0.3, 1), rr.uniform(-0.6, 0.6), 1.0)
-        c.add(one(g(PI + '/Claves/Claves%d_Hit_v2*' % (1 + k % 2)), 1.0, s - 12, dur=0.08, release=0.05), t + 0.003, 0.3 * rr.uniform(0.3, 1), rr.uniform(-0.6, 0.6), 1.0)
-    b = nrm(src('brick1' if v else 'brick2')); c.add(lp(pitch_shift(b, -9), 3000), 0.1, 0.35, -0.3 if v else 0.3, 1.0)
-    c.add(nrm(grains(gsrc('grit'), 1.4, 40, 215 + v, glen=(0.01, 0.06), pitch=(-12, 0), power=2.0, hi=4000)) * envl(int(1.4 * SR), 0.1, 0.4), 0.15, 0.3, 0, 1.0)
-    c.add(lp(bdrum('mp1', -5, 0.8, 300), 300), float(ts[0]), 0.5, 0, 0.6)
+        c.add(hp(one(g(PI + '/Cajon/Cajon_hit%d_f_rr1*' % (2 + k % 2)), 1.0, s, dur=0.3, release=0.2), 110), t, 0.3 * rr.uniform(0.3, 1), rr.uniform(-0.6, 0.6), 1.0)
+        c.add(one(g(PI + '/Claves/Claves%d_Hit_v2*' % (1 + k % 2)), 1.0, s - 12, dur=0.08, release=0.05), t + 0.003, 0.9 * rr.uniform(0.4, 1), rr.uniform(-0.6, 0.6), 1.0)
+        c.add(one(PI + '/Woodblock/wood_click_f_rr%d.wav' % (1 + k % 2), 1.0, s - 6, dur=0.1, release=0.07), t + 0.012, 0.7 * rr.uniform(0.4, 1), rr.uniform(-0.6, 0.6), 1.0)
+    b = nrm(src('brick1' if v else 'brick2')); c.add(hp(lp(pitch_shift(b, -7), 3500), 400), 0.1, 0.8, -0.3 if v else 0.3, 1.0)
+    gr = nrm(grains(gsrc('grit'), 1.4, 40, 215 + v, glen=(0.01, 0.06), pitch=(-12, 0), power=2.0, hi=4000)); c.add(hp(gr * envl(len(gr), 0.1, 0.4), 500), 0.15, 0.7, 0, 1.0)
+    c.add(lp(bdrum('mp1', -5, 0.8, 300), 300), float(ts[0]), 0.18, 0, 0.6)
     y = c.dry.b * 0.25 + conv(c.snd.b, IR_L)[:len(c.dry.b)] * 1.0       # far away: reverb-dominant, highs rolled off
-    return fin(lp(y, 4500), 3.0, -12, 1.2, fade_in=0.01)
+    return fin(hp(lp(y, 4500), 150), 3.0, -12, 1.2, fade_in=0.01)
 
 
 def wind_gust(v):
@@ -1104,7 +1117,7 @@ JOBS += [(f'sfx_ember_ignite_{v + 1}', lambda v=v: ember_ignite(v)) for v in ran
 JOBS += [(f'sfx_ember_step_{k + 1}', lambda k=k: ember_step(k)) for k in range(8)]
 JOBS += [(f'sfx_tumble_tick_{v + 1}', lambda v=v: tumble_tick(v)) for v in range(3)]
 JOBS += [(f'sfx_round_win_{k + 1}', lambda k=k: round_win(k)) for k in range(3)]
-JOBS += [(f'sfx_tier_{nm}', lambda k=k: tier(k)) for k, nm in enumerate(('smoulder', 'blaze', 'inferno', 'rebirth', 'max'))]
+JOBS += [(f'sfx_tier_{nm}', lambda k=k: tier(k)) for k, nm in enumerate(('smoulder', 'blaze', 'inferno', 'rebirth'))]
 JOBS += [(f'amb_stone_fall_{v + 1}', lambda v=v: stone_fall(v)) for v in range(2)]
 JOBS += [(f'amb_wind_gust_{v + 1}', lambda v=v: wind_gust(v)) for v in range(2)]
 
@@ -1138,8 +1151,12 @@ if __name__ == '__main__':
             import traceback; traceback.print_exc(); print('FAILED', name, ex, flush=True)
         print('.', end='', flush=True)
     print()
+    for name in res:                 # fold first, so that families are matched as they are shipped (most effects are mono in the sprite)
+        if name not in cues.STEREO:
+            res[name] = to_mono(res[name])
     if True:
-        match(res, 'sfx_land_', -19.0, -6, short=True)
+        match(res, 'sfx_land_', -21.5, -6, short=True)
+        match(res, 'sfx_spin_start_', -19.0, -6, short=True)
         match(res, 'sfx_land_premium_', -18.0, -6, short=True)
         match(res, 'sfx_tumble_drop_', -22.0, -10, short=True)
         match(res, 'sfx_burn_', -21.0, -5)

@@ -671,7 +671,7 @@ def text_mesh(body, size, extrude, bev, mat, spacing=1.0, parent=None, name='txt
     font = bpy.data.fonts.load(FONT_PATH, check_existing=True)
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = body; cu.font = font; cu.size = size; cu.extrude = extrude
-    cu.bevel_depth = bev; cu.bevel_resolution = 2
+    cu.bevel_depth = bev; cu.bevel_resolution = 2; cu.offset = -bev * 0.35
     cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.space_character = spacing
     cu.resolution_u = 6
     tmp = bpy.data.objects.new(name + '_c', cu); bpy.context.collection.objects.link(tmp)

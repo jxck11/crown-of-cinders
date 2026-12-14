@@ -14,7 +14,7 @@ def save(p, a):
     cv2.imwrite(p, (np.clip(a[..., [2, 1, 0, 3]], 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-def glow(a, amount=1.0, scale=1.0):
+def glow(a, amount=1.0, scale=1.0, edge=True):
     rgb, al = a[..., :3] * a[..., 3:], a[..., 3]
     hot = np.clip((rgb[..., 0] - 0.8) / 0.2, 0, 1) * np.clip((rgb[..., 0] - rgb[..., 2] - 0.4) / 0.3, 0, 1)
     src = rgb * hot[..., None]
@@ -23,6 +23,12 @@ def glow(a, amount=1.0, scale=1.0):
         acc += cv2.GaussianBlur(src, (0, 0), r * scale) * w
     acc *= amount * np.array([1.0, 0.36, 0.07], np.float32)
     acc = np.clip(acc, 0, 1)
+    # the bloom must die before the frame edge, or the cut-out shows as a box
+    h, w = al.shape; e = max(4.0, min(h, w) * 0.06)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    win = np.clip(np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)) / e, 0, 1)
+    if edge:
+        acc *= (win * win * (3 - 2 * win))[..., None]
     out = 1 - (1 - rgb) * (1 - acc)
     al2 = np.clip(al + acc.max(-1) * (1 - al), 0, 1)
     return np.dstack([np.where(al2[..., None] > 1e-4, out / np.maximum(al2[..., None], 1e-4), 0), al2])
@@ -63,7 +69,7 @@ def run(sheet_dir, render, outdir):
         if f.get('seamless'):
             a = seamless(a, f['seamless'])
         if f.get('glow'):
-            a = glow(a, f.get('glow_amount', 0.9))
+            a = glow(a, f.get('glow_amount', 0.9), edge=not f.get('seamless'))
         if f.get('shadow'):
             a = shadow(a)
         a[..., :3] *= (a[..., 3:] > 0.004)

@@ -1,0 +1,4 @@
+Hearth Display = Grenze Gotisch (c) The Grenze Gotisch Project Authors, SIL OFL 1.1 (hearth-display-OFL.txt). Subset; ss01 capitals and lining tabular figures set as defaults.
+Hearth Text / Hearth Text Medium = Alegreya Sans Bold / Medium (c) The Alegreya Sans Project Authors, SIL OFL 1.1 (hearth-text-OFL.txt). Subset; lining figures as defaults.
+Hearth Caps = Alegreya Sans SC ExtraBold (c) The Alegreya Sans Project Authors, SIL OFL 1.1 (hearth-caps-OFL.txt). Subset; lining figures as defaults.
+Sources: github.com/google/fonts ofl/grenzegotisch, ofl/alegreyasans, ofl/alegreyasanssc.

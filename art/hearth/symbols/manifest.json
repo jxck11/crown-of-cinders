@@ -1,0 +1,126 @@
+{
+ "symbols": [
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5",
+  "W",
+  "S",
+  "P"
+ ],
+ "still": {
+  "size": 256,
+  "frame": "sym_<ID>",
+  "glow": "sym_<ID>_glow (additive, same registration)",
+  "shadow": "sym_<ID>_shadow (128 px source, draw at 2x under the symbol, offset down ~3% of cell)"
+ },
+ "win": {
+  "H1": {
+   "frames": 20,
+   "fps": 16,
+   "size": 256,
+   "prefix": "sym_H1_win_"
+  },
+  "H2": {
+   "frames": 14,
+   "fps": 14,
+   "size": 256,
+   "prefix": "sym_H2_win_"
+  },
+  "H3": {
+   "frames": 14,
+   "fps": 14,
+   "size": 256,
+   "prefix": "sym_H3_win_"
+  },
+  "H4": {
+   "frames": 14,
+   "fps": 14,
+   "size": 256,
+   "prefix": "sym_H4_win_"
+  },
+  "L1": {
+   "frames": 12,
+   "fps": 15,
+   "size": 192,
+   "prefix": "sym_L1_win_"
+  },
+  "L2": {
+   "frames": 12,
+   "fps": 15,
+   "size": 192,
+   "prefix": "sym_L2_win_"
+  },
+  "L3": {
+   "frames": 12,
+   "fps": 15,
+   "size": 192,
+   "prefix": "sym_L3_win_"
+  },
+  "L4": {
+   "frames": 12,
+   "fps": 15,
+   "size": 192,
+   "prefix": "sym_L4_win_"
+  },
+  "L5": {
+   "frames": 12,
+   "fps": 15,
+   "size": 192,
+   "prefix": "sym_L5_win_"
+  },
+  "W": {
+   "frames": 20,
+   "fps": 16,
+   "size": 256,
+   "prefix": "sym_W_win_"
+  },
+  "S": {
+   "frames": 20,
+   "fps": 16,
+   "size": 256,
+   "prefix": "sym_S_win_"
+  },
+  "P": {
+   "frames": 20,
+   "fps": 16,
+   "size": 256,
+   "prefix": "sym_P_win_"
+  }
+ },
+ "atlases": [
+  {
+   "file": "symbols.json",
+   "size": {
+    "w": 1998,
+    "h": 802
+   }
+  },
+  {
+   "file": "symbols_win_0.json",
+   "size": {
+    "w": 2046,
+    "h": 1430
+   }
+  },
+  {
+   "file": "symbols_win_1.json",
+   "size": {
+    "w": 2044,
+    "h": 1406
+   }
+  },
+  {
+   "file": "symbols_win_2.json",
+   "size": {
+    "w": 2046,
+    "h": 1376
+   }
+  }
+ ]
+}
