@@ -34,6 +34,7 @@
 	type Mote = {
 		sprite: PIXI.Sprite;
 		ember: boolean;
+		dust: boolean; // ash only: a pale mote of dust that catches the light, instead of a dark flake
 		x: number; // 0..1 across the window (may run a little past it)
 		y: number; // 0..1 down the window
 		z: number; // depth 0 far .. 1 near
@@ -52,13 +53,15 @@
 		made = true;
 		for (let index = 0; index < ASH + EMBERS; index += 1) {
 			const ember = index >= ASH;
-			const sprite = new PIXI.Sprite(texture(ember ? 'fx_ember_dot.png' : ASH_FRAMES[index % 4]));
+			const dust = !ember && index % 5 < 3;
+			const sprite = new PIXI.Sprite(texture(ember ? 'fx_ember_dot.png' : dust ? 'fx_glow.png' : ASH_FRAMES[index % 4]));
 			sprite.anchor.set(0.5);
-			if (ember) sprite.blendMode = 'add';
+			if (ember || dust) sprite.blendMode = 'add';
 			(ember ? emberLayer : ashLayer).addChild(sprite);
 			motes.push({
 				sprite,
 				ember,
+				dust,
 				x: Math.random(),
 				y: Math.random(),
 				z: Math.random(),
@@ -121,11 +124,11 @@
 				sprite.visible = true;
 				const age = mote.life;
 				const twinkle = 0.7 + 0.3 * Math.sin(time * (7 + mote.spin * 3) + mote.phase * 3);
-				const size = (front ? 9 : 5) * near * unit * (1 - 0.45 * age) * (1 + 0.25 * hot);
+				const size = (front ? 40 : 34) * near * unit * (1 - 0.45 * age) * (1 + 0.25 * hot);
 				sprite.position.set(mote.x * width, mote.y * height);
 				sprite.width = sprite.height = Math.max(1.5, size);
 				sprite.tint = mix(PAL.ember3, PAL.ember1, age * 1.3);
-				let alpha = Math.min(1, age * 7) * (1 - age * age) * twinkle * (front ? 0.85 : 0.75);
+				let alpha = Math.min(1, age * 7) * (1 - age * age) * twinkle * (front ? 1 : 0.95);
 				// near embers stay off the symbols
 				if (front) {
 					const px = mote.x * width;
@@ -148,14 +151,22 @@
 				if (mote.x > 1.06) mote.x -= 1.12;
 				else if (mote.x < -0.06) mote.x += 1.12;
 				const turn = time * (0.5 + Math.abs(mote.spin)) + mote.phase;
-				const size = (front ? 13 : 6.5) * near * unit;
 				sprite.position.set(mote.x * width, mote.y * height);
-				sprite.rotation = turn * mote.spin;
-				sprite.width = Math.max(1.5, size * (0.35 + 0.65 * Math.abs(Math.cos(turn)))); // edge-on, face-on
-				sprite.height = Math.max(1.5, size);
-				// moonlit grey; the firelight warms it
-				sprite.tint = mix(mix(PAL.stone3, PAL.ash, mote.z), 0xffa860, 0.75 * fire + 0.3 * beat);
-				let alpha = (front ? 0.34 : 0.5) * (0.55 + 0.45 * mote.z) * (1 - 0.55 * fire);
+				let alpha: number;
+				if (mote.dust) {
+					// dust in the moonlight: soft, pale, glinting as it turns; the firelight warms it
+					const size = (front ? 80 : 56) * near * unit;
+					sprite.width = sprite.height = Math.max(3, size);
+					sprite.tint = mix(0xb9cdf2, 0xffa860, 0.8 * fire + 0.3 * beat);
+					alpha = (front ? 0.7 : 0.85) * (0.45 + 0.55 * Math.abs(Math.cos(turn * 0.7))) * (0.6 + 0.4 * mote.z) * (1 - 0.3 * fire);
+				} else {
+					const size = (front ? 44 : 40) * near * unit;
+					sprite.rotation = turn * mote.spin;
+					sprite.width = Math.max(1.5, size * (0.35 + 0.65 * Math.abs(Math.cos(turn)))); // edge-on, face-on
+					sprite.height = Math.max(1.5, size);
+					sprite.tint = mix(0xffffff, 0xffa860, 0.75 * fire + 0.3 * beat);
+					alpha = (front ? 0.6 : 0.9) * (0.6 + 0.4 * mote.z) * (1 - 0.55 * fire);
+				}
 				if (front) {
 					const px = mote.x * width;
 					const py = mote.y * height;
