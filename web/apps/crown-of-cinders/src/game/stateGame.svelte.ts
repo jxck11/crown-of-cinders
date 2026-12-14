@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { THEME } from '$theme';
 import type { Tween } from 'svelte/motion';
 
 import { stateBet } from 'state-shared';
@@ -19,10 +20,18 @@ import {
 	INITIAL_SYMBOL_STATE,
 } from './constants';
 
+// special symbols landed in this spin, by name (reset by the reveal event)
+const specialsLanded: Record<string, number> = {};
+const resetSpecialsLanded = () => Object.keys(specialsLanded).forEach((name) => delete specialsLanded[name]);
+
 const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
+	if (rawSymbol.name === 'S' || rawSymbol.name === 'P' || rawSymbol.name === 'W') {
+		specialsLanded[rawSymbol.name] = (specialsLanded[rawSymbol.name] ?? 0) + 1;
+		eventEmitter.broadcast({ type: 'specialLand', name: rawSymbol.name, count: specialsLanded[rawSymbol.name] });
+	}
 	if (rawSymbol.name === 'S') {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_land', forcePlay: true });
-		eventEmitter.broadcast({ type: 'kingScatter' });
+		eventEmitter.broadcast({ type: 'stageScatter' });
 	}
 	if (rawSymbol.name === 'P') {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_wild_land', forcePlay: true });
@@ -36,6 +45,7 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		initialSymbols: INITIAL_BOARD[reelIndex],
 		initialSymbolState: INITIAL_SYMBOL_STATE,
 		onReelStopping: () => {
+			eventEmitter.broadcast({ type: 'reelStop', reel: reelIndex });
 			eventEmitter.broadcast({
 				type: 'soundOnce',
 				name: 'sfx_reel_stop',
@@ -76,6 +86,8 @@ export const stateGame = $state({
 	shake: { x: 0, y: 0 },
 	// while a win is read out, every symbol that is not part of it goes dark
 	winFocus: false,
+	// debug panel only: reels to show the anticipation effect on, without a spin
+	anticipationPreview: null as number[] | null,
 });
 
 // Board position and scale for each layout. The board is 600x500 before scaling.
@@ -88,7 +100,7 @@ const BOARD_LAYOUT_MAP = {
 } as const;
 
 const boardLayout = () => {
-	const layout = BOARD_LAYOUT_MAP[stateLayoutDerived.layoutType()];
+	const layout = (THEME.boardLayout ?? BOARD_LAYOUT_MAP)[stateLayoutDerived.layoutType()];
 	return {
 		x: stateLayoutDerived.mainLayout().width * layout.x,
 		y: stateLayoutDerived.mainLayout().height * layout.y,
@@ -169,6 +181,7 @@ export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLeve
 
 export const stateGameDerived = {
 	onSymbolLand,
+	resetSpecialsLanded,
 	boardLayout,
 	panelLayout,
 	boardRaw,

@@ -1,0 +1,82 @@
+{
+ "src": [
+  "./assets/audio/music.ogg",
+  "./assets/audio/music.m4a"
+ ],
+ "sprite": {
+  "bgm_main": [
+   250.0,
+   96000.0,
+   true
+  ],
+  "bgm_feature": [
+   97250.0,
+   76800.0,
+   true
+  ],
+  "bgm_feature_layer_inferno": [
+   175050.0,
+   4800.0,
+   true
+  ],
+  "bgm_feature_layer_phoenix": [
+   180850.0,
+   4800.0,
+   true
+  ],
+  "bgm_win_smoulder": [
+   186650.0,
+   9600.0,
+   true
+  ],
+  "bgm_win_blaze": [
+   197250.0,
+   9600.0,
+   true
+  ],
+  "bgm_win_inferno": [
+   207850.0,
+   9600.0,
+   true
+  ],
+  "bgm_win_rebirth": [
+   218450.0,
+   9600.0,
+   true
+  ],
+  "bgm_win_max": [
+   229050.0,
+   9600.0,
+   true
+  ]
+ },
+ "config": {
+  "bgm_main": {
+   "volume": 0.7
+  },
+  "bgm_feature": {
+   "volume": 0.75
+  },
+  "bgm_feature_layer_inferno": {
+   "volume": 0.7
+  },
+  "bgm_feature_layer_phoenix": {
+   "volume": 0.65
+  },
+  "bgm_win_smoulder": {
+   "volume": 0.8
+  },
+  "bgm_win_blaze": {
+   "volume": 0.8
+  },
+  "bgm_win_inferno": {
+   "volume": 0.8
+  },
+  "bgm_win_rebirth": {
+   "volume": 0.8
+  },
+  "bgm_win_max": {
+   "volume": 0.8
+  }
+ }
+}

@@ -103,8 +103,8 @@ export const WIN_TIERS = [
 	{ alias: 'smoulder', text: THEME.tierText.smoulder, min: 20, duration: 5000 },
 ] as const;
 
-// The Ash King throws fire at the board. A cast has a power of 1 to 3; these are, in ms at normal
+// 'stageCast': the scene sends fire to cells (in the first themes the Ash King throws it). A cast has a power of 1 to 3; these are, in ms at normal
 // speed, when the fire leaves the sceptre, how long it flies, and so when it lands.
-export const KING_CAST_AT = { 1: 240, 2: 300, 3: 520 } as const;
-export const KING_CAST_FLIGHT = { 1: 380, 2: 400, 3: 400 } as const;
-export const KING_CAST_LANDS = { 1: 620, 2: 700, 3: 920 } as const;
+export const CAST_AT = { 1: 240, 2: 300, 3: 520 } as const;
+export const CAST_FLIGHT = { 1: 380, 2: 400, 3: 400 } as const;
+export const CAST_LANDS: { 1: number; 2: number; 3: number } = THEME.castLands ?? { 1: 620, 2: 700, 3: 920 };

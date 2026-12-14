@@ -5,12 +5,12 @@
 
 	export type KingPose = 'spin' | 'win_big' | 'trigger' | 'phoenix' | 'round_end';
 	export type EmitterEventAshKing =
-		| { type: 'kingPose'; name: KingPose }
+		| { type: 'stagePose'; name: KingPose }
 		// he throws fire from the sceptre at these cells (book rows: 1 is the top row in view);
-		// power 1 to 3 picks how hard, see KING_CAST_LANDS for when the fire arrives
-		| { type: 'kingCast'; cells: Position[]; power: 1 | 2 | 3; win?: boolean }
+		// power 1 to 3 picks how hard, see CAST_LANDS for when the fire arrives
+		| { type: 'stageCast'; cells: Position[]; power: 1 | 2 | 3; win?: boolean }
 		// a Crown has landed: his fire jumps
-		| { type: 'kingScatter' };
+		| { type: 'stageScatter' };
 	// AshKingFront lends him two higher layers: 'over' is above the board, 'front' is above the dark
 	// overlay of the big win banner.
 	export const kingStage: { front: PIXI_TYPES.Container | null; over: PIXI_TYPES.Container | null } = { front: null, over: null };
@@ -24,7 +24,7 @@
 	import { stateBet, stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
-	import { SYMBOL_SIZE, KING_CAST_AT, KING_CAST_FLIGHT } from '../game/constants';
+	import { SYMBOL_SIZE, CAST_AT, CAST_FLIGHT } from '../game/constants';
 	import rig from '$themeStatic/assets/sprites/king_rig.json';
 
 	// The Ash King stands beside the board (behind it on upright phones) as a jointed puppet.
@@ -427,7 +427,7 @@
 		if (aimed && castAt >= 0) launch(aimed.cells, aimed.power);
 		aimed = null;
 		strikeAt = STRIKES[name] ?? -1;
-		castAt = CASTS.includes(name) ? KING_CAST_AT[(CASTS.indexOf(name) + 1) as 1 | 2 | 3] : -1;
+		castAt = CASTS.includes(name) ? CAST_AT[(CASTS.indexOf(name) + 1) as 1 | 2 | 3] : -1;
 		const length = Math.max(...Object.values(keys).map((track) => track[track.length - 1][0]));
 		handOver();
 		pose = { name, keys, elapsed: 0, length, hold, fade: 1, big: BIG.includes(name), rate };
@@ -458,7 +458,7 @@
 		const step = Math.max(1, cells.length / MAX_BOLTS);
 		const picked = Array.from({ length: Math.min(cells.length, MAX_BOLTS) }, (unused, index) => cells[Math.floor(index * step)]);
 		const speed = stateBetDerived.timeScale();
-		const flight = KING_CAST_FLIGHT[power as 1 | 2 | 3] / speed;
+		const flight = CAST_FLIGHT[power as 1 | 2 | 3] / speed;
 		picked.forEach((cell, index) => {
 			const to = cellPoint(cell);
 			const reach = Math.hypot(to.x - from.x, to.y - from.y);
@@ -539,9 +539,9 @@
 	};
 
 	context.eventEmitter.subscribeOnMount({
-		kingPose: ({ name }) => play(name),
-		kingCast: (emitterEvent) => cast(emitterEvent),
-		kingScatter: () => {
+		stagePose: ({ name }) => play(name),
+		stageCast: (emitterEvent) => cast(emitterEvent),
+		stageScatter: () => {
 			scatters += 1;
 			surge = Math.max(surge, 1);
 		},

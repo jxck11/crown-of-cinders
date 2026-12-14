@@ -14,7 +14,7 @@
 	import { stateBet, stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../../game/context';
-	import { SYMBOL_SIZE, BOARD_SIZES, KING_CAST_AT, KING_CAST_FLIGHT } from '../../game/constants';
+	import { SYMBOL_SIZE, BOARD_SIZES, CAST_AT, CAST_FLIGHT } from '../../game/constants';
 	import type { Position } from '../../game/types';
 	import rig from '$themeStatic/assets/sprites/king_rig.json';
 	import { LAYOUTS, type LayoutType } from './layout';
@@ -322,7 +322,7 @@
 	const launch = (cells: Position[], power: 1 | 2 | 3) => {
 		const speed = stateBetDerived.timeScale();
 		const from = tipPoint();
-		const flight = KING_CAST_FLIGHT[power] / 1000 / speed;
+		const flight = CAST_FLIGHT[power] / 1000 / speed;
 		cells.forEach((cell, index) => {
 			const coal = new PIXI.Sprite(texture('g_ember.png'));
 			const glow = new PIXI.Sprite(texture('g_glow.png'));
@@ -354,11 +354,11 @@
 			return;
 		}
 		start(CASTS[power - 1], stateBetDerived.timeScale());
-		aimed = { cells, power, at: KING_CAST_AT[power] };
+		aimed = { cells, power, at: CAST_AT[power] };
 	};
 
 	context.eventEmitter.subscribeOnMount({
-		kingPose: ({ name }) => {
+		stagePose: ({ name }) => {
 			if (name === 'round_end') watching = false;
 			else if (name === 'spin') {
 				watching = true;
@@ -372,8 +372,8 @@
 				start('bounce');
 			}
 		},
-		kingCast: (emitterEvent) => cast(emitterEvent),
-		kingScatter: () => {
+		stageCast: (emitterEvent) => cast(emitterEvent),
+		stageScatter: () => {
 			surge = Math.max(surge, 0.8);
 			if (!busy() && !aimed) start('start');
 		},

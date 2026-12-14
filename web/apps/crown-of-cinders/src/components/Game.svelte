@@ -16,6 +16,7 @@
 	import GameRules from './GameRules.svelte';
 	// everything that is drawn comes from the theme: see src/themes/<theme>/parts.ts
 	import { Scene } from '$theme/parts';
+	import { THEME } from '$theme';
 
 	const context = getContext();
 
@@ -29,7 +30,9 @@
 </script>
 
 <App>
-	<EnableSound />
+	{#if !THEME.ownAudio}
+		<EnableSound />
+	{/if}
 	<EnableHotkey />
 	<EnableGameActor />
 	<EnablePixiExtension />
@@ -48,3 +51,10 @@
 		<GameRules />
 	{/snippet}
 </Modals>
+
+<!-- play-money builds only: triggers for every key moment (press the ` key, or open with ?debug=1) -->
+{#if import.meta.env.VITE_DEMO}
+	{#await import('./DebugPanel.svelte') then panel}
+		<panel.default />
+	{/await}
+{/if}

@@ -16,3 +16,4 @@ art/garden/build
 art/garden/__pycache__
 web/apps/crown-of-cinders/.static-*
 web/apps/crown-of-cinders/.app-*.html
+web/apps/crown-of-cinders/shots/

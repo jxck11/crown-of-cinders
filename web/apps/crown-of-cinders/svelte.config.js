@@ -13,10 +13,17 @@ const theme = process.env.THEME || 'cinders';
 const here = path.dirname(fileURLToPath(import.meta.url));
 let assets = 'static';
 let appTemplate = 'src/app.html';
-if (theme !== 'cinders') {
+// static/demo holds the sampled rounds of the play-money preview: a release build (vite build
+// without VITE_DEMO) leaves them out. The dev server keeps them (scripts/dev-demo.mjs needs them).
+const stripDemo = process.argv.includes('build') && !process.env.VITE_DEMO;
+if (theme !== 'cinders' || stripDemo) {
 	if (!fs.existsSync(path.join(here, 'src', 'themes', theme))) throw new Error(`Unknown THEME "${theme}"`);
 	assets = `.static-${theme}`;
+	fs.rmSync(path.join(here, assets), { recursive: true, force: true });
 	fs.cpSync(path.join(here, 'static'), path.join(here, assets), { recursive: true });
+	if (stripDemo) fs.rmSync(path.join(here, assets, 'demo'), { recursive: true, force: true });
+}
+if (theme !== 'cinders') {
 	fs.cpSync(path.join(here, 'themes', theme, 'static'), path.join(here, assets), { recursive: true });
 	// theme.json: the page title and backdrop, and first-theme files this theme does not use
 	const meta = JSON.parse(fs.readFileSync(path.join(here, 'themes', theme, 'theme.json'), 'utf8'));

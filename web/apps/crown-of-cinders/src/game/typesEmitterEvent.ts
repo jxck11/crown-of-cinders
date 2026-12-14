@@ -13,7 +13,19 @@ import type { EmitterEventSound } from '../components/Sound.svelte';
 import type { EmitterEventBoardFx } from '../components/BoardFx.svelte';
 import type { EmitterEventTransition } from '../components/Transition.svelte';
 
+// Neutral moments any theme may listen to (sound variants, scene reactions). Nothing waits for them.
+export type EmitterEventMoment =
+	// a column has stopped (0 is the left one)
+	| { type: 'reelStop'; reel: number }
+	// a special symbol has landed; count = how many of that symbol have landed in this spin so far
+	| { type: 'specialLand'; name: 'S' | 'P' | 'W'; count: number }
+	// the big win page has counted past a tier (level 0 = the first banner tier, rising)
+	| { type: 'winTierReached'; alias: string; level: number }
+	// the big win / feature total count-up has reached its amount
+	| { type: 'winCountComplete' };
+
 export type EmitterEventGame =
+	| EmitterEventMoment
 	| EmitterEventBoard
 	| EmitterEventTumbleBoard
 	| EmitterEventTumbleWinAmount
