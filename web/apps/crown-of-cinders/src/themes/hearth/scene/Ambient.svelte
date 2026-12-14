@@ -86,7 +86,7 @@
 		const beat = Math.min(1.5, hall.pulse);
 		const rush = hall.surge * 2.6 + beat * 0.9;
 		// how many embers fly: a few over the cold hearth, all of them when it roars
-		const share = Math.min(1, 0.16 + 0.1 * hall.loading + 0.62 * hot + 0.5 * hall.surge + 0.3 * beat);
+		const share = Math.min(1, 0.16 + 0.45 * hall.loading + 0.62 * hot + 0.5 * hall.surge + 0.3 * beat);
 		const board = hall.board;
 		// embers are born around the hearth mouth (the board) in the game, along the floor on the loading page
 		const hearthX = (board.x + board.width / 2) / width;
