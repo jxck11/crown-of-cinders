@@ -99,7 +99,7 @@ const NUM_NAMES: Record<string, string> = {
 export const GLYPHS_NUM: GlyphSet = {
 	height: 128,
 	frame: (char) => (char >= '0' && char <= '9' ? `type_num_${char}.png` : NUM_NAMES[char] ? `type_num_${NUM_NAMES[char]}.png` : null),
-	advance: (char, texture) => (char >= '0' && char <= '9' ? 74 : char === ',' || char === '.' ? 36 : char === 'x' || char === '+' ? 78 : texture.orig.width - 8),
+	advance: (char, texture) => (char >= '0' && char <= '9' ? 70 : char === ',' || char === '.' ? 32 : char === 'x' || char === '+' ? 78 : texture.orig.width - 8),
 	space: 34,
 	text: { size: 104, fill: 0xf8c454, stroke: 0x3a1806, strokeWidth: 7, y: -6, family: FONT_DISPLAY, pad: 6 },
 };
@@ -487,3 +487,114 @@ export const windowInMain = (canvas: { width: number; height: number }, main: { 
 	const top = -(canvas.height / main.scale - main.height) / 2;
 	return { left, top, right: main.width - left, bottom: main.height - top, width: canvas.width / main.scale, height: canvas.height / main.scale };
 };
+
+// ---------------------------------------------------------------------------------------------
+// BACKDROP of a page (big win, intro, total): the night closes in and the hearth answers. A dim
+// wash, a heat glow, two counter-turning ray wheels, a row of flames along the bottom edge of the
+// window and embers rising from it; a light flash on top. The owner tweens `heat` (all 0..1 unless
+// noted) and calls layout() on resize and update(dt) every frame.
+// ---------------------------------------------------------------------------------------------
+export type WindowBox = ReturnType<typeof windowInMain>;
+export class Backdrop {
+	back = new PIXI.Container(); // goes under the page's content
+	flash = wash(0xffb468, true); // goes over it
+	heat = { dim: 0, glow: 0, rays: 0, raysScale: 1, fire: 0, rate: 0, spin: 0.1 }; // rate: embers per second
+	embers = new Particles(240);
+	private dim = wash(PAL.night);
+	private glow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0 });
+	private raysA = spr('fx_bigwin_rays.png', { add: true, alpha: 0 });
+	private raysB = spr('fx_bigwin_rays.png', { add: true, alpha: 0 });
+	private fire = new PIXI.Container();
+	private bed = spr('fx_glow.png', { add: true, tint: 0xff5a14, alpha: 0 }); // the glow of the fire bed along the bottom edge
+	private flames = new Flames();
+	private row: { sprite: PIXI.Sprite; base: number; seed: number }[] = [];
+	private box: WindowBox | null = null;
+	private unit = 1;
+	private debt = 0;
+	private time = 0;
+	private rowWidth = 0;
+	constructor() {
+		this.back.addChild(this.dim, this.glow, this.raysA, this.raysB, this.fire, this.embers.root);
+		this.fire.addChild(this.bed, this.flames.root);
+	}
+	set tint(value: number) {
+		this.glow.tint = value;
+		this.raysA.tint = mixTint(0xffffff, value, 0.35);
+		this.raysB.tint = mixTint(0xffffff, value, 0.6);
+	}
+	layout(box: WindowBox, cx: number, cy: number, unit: number) {
+		this.box = box;
+		this.unit = unit;
+		[this.dim, this.flash].forEach((sprite) => {
+			sprite.position.set(box.left - 4, box.top - 4);
+			sprite.width = box.width + 8;
+			sprite.height = box.height + 8;
+		});
+		this.glow.position.set(cx, cy);
+		this.glow.width = 1700 * unit;
+		this.glow.height = 1000 * unit;
+		this.raysA.position.set(cx, cy);
+		this.raysB.position.set(cx, cy);
+		if (Math.abs(this.rowWidth - box.width) > 1) {
+			this.rowWidth = box.width;
+			this.flames.root.destroy({ children: true });
+			this.flames = new Flames();
+			this.fire.addChild(this.flames.root);
+			this.row = [];
+			// two rows: tall dim flames behind, a dense bright hedge in front; taller towards the sides so
+			// the middle stays clear for the amount
+			for (const front of [false, true]) {
+				const step = (front ? 58 : 104) * unit;
+				const count = Math.ceil(box.width / step) + 2;
+				for (let index = 0; index < count; index += 1) {
+					const side = Math.abs(index / (count - 1) - 0.5) * 2;
+					const base = (front ? 0.75 + 0.5 * side * side : 1.25 + 1.5 * side * side) * rand(0.7, 1.2);
+					const sprite = this.flames.add(box.left + (index - 0.5) * step + rand(-16, 16) * unit, box.bottom + (front ? 34 : 18) * unit, base, {
+						flip: Math.random() < 0.5,
+						tint: front ? 0xffc890 : 0xff7a3a,
+						alpha: front ? 0.95 : 0.6,
+					});
+					this.row.push({ sprite, base, seed: Math.random() * 6.28 });
+				}
+			}
+			this.bed.position.set(box.left + box.width / 2, box.bottom);
+			this.bed.width = box.width * 1.5;
+		}
+	}
+	update(dt: number) {
+		const heat = this.heat;
+		const box = this.box;
+		this.back.visible = heat.dim > 0.002 || this.embers.count > 0;
+		this.flash.visible = this.flash.alpha > 0.002;
+		if (!this.back.visible || !box) return;
+		this.time += dt;
+		this.dim.alpha = heat.dim;
+		this.glow.alpha = heat.glow * (0.9 + 0.1 * Math.sin(this.time * 5.3));
+		const raysScale = (heat.raysScale * this.unit * 1500) / 512;
+		this.raysA.alpha = heat.rays;
+		this.raysB.alpha = heat.rays * 0.7;
+		this.raysA.visible = this.raysB.visible = heat.rays > 0.002;
+		this.raysA.scale.set(raysScale);
+		this.raysB.scale.set(-raysScale * 0.82, raysScale * 0.82);
+		this.raysA.rotation += heat.spin * dt;
+		this.raysB.rotation -= heat.spin * 0.7 * dt;
+		this.fire.visible = heat.fire > 0.01;
+		if (this.fire.visible) {
+			this.bed.alpha = Math.min(0.85, heat.fire * 0.6);
+			this.bed.height = (260 + 260 * heat.fire) * this.unit;
+			this.flames.update(dt);
+			this.row.forEach((item) => {
+				const lick = 1 + 0.12 * Math.sin(this.time * 4 + item.seed);
+				const scale = item.base * this.unit * heat.fire * lick;
+				item.sprite.scale.set(scale * Math.sign(item.sprite.scale.x || 1), scale * 1.15);
+			});
+		}
+		this.debt += heat.rate * dt;
+		if (this.debt >= 1) {
+			const count = Math.floor(this.debt);
+			this.debt -= count;
+			this.embers.rise(box.left, box.right, box.bottom + 10, count, { speed: 300 * this.unit + 160 * heat.fire, size: 15 * this.unit + 6, life: 2.6 });
+		}
+		if (this.embers.count) this.embers.update(dt);
+	}
+}
