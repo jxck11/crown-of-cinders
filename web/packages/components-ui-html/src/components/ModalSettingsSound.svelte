@@ -33,7 +33,7 @@
 					}
 				}}
 			>
-				<BaseIcon width="3rem" height="3rem" />
+				<BaseIcon kind="toggle" selected={value > 0} width="3rem" height="3rem" />
 				<BaseButtonContent>
 					<span>{value > 0 ? 'ON' : 'OFF'}</span>
 				</BaseButtonContent>
@@ -41,7 +41,7 @@
 		</div>
 
 		<!-- range -->
-		<input bind:value type="range" min="0" max="100" class="range" />
+		<input bind:value type="range" min="0" max="100" class="range" style="--fill: {value}%" aria-label="Volume" />
 
 		<!-- value -->
 		<div class="value">

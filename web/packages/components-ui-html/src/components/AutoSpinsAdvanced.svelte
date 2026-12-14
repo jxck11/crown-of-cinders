@@ -37,6 +37,7 @@
 
 {#if open}
 	<div
+		class="advanced-box"
 		style="border: 2px solid white; border-radius: 10px;"
 		transition:slide={{ duration: SLIDE_DURATION }}
 	>

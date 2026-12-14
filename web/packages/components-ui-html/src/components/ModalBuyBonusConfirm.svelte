@@ -8,6 +8,7 @@
 	import BaseContent from './BaseContent.svelte';
 	import { stateBonus, stateBonusDerived } from '../stateBonus.svelte';
 	import { i18nDerived } from '../i18n/i18nDerived';
+	const modalWords = i18nDerived;
 	import type { EmitterEventModal } from '../types';
 
 	const { eventEmitter } = getContextEventEmitter<EmitterEventModal>();
@@ -28,6 +29,8 @@
 
 {#if stateModal.modal?.name === 'buyBonusConfirm'}
 	{@const data = stateBonusDerived.selectedBetModeData()}
+	{@const cost = stateBet.betAmount * data.costMultiplier}
+	{@const poor = cost <= 0 || cost > stateBet.balanceAmount}
 	<Popup zIndex={zIndex.dialog} onclose={() => (stateModal.modal = stateBonus.returnTo ? { name: stateBonus.returnTo } : null)}>
 		<BaseContent maxWidth="500px">
 			<div class="panel">
@@ -36,17 +39,21 @@
 				{/if}
 				<div class="title">{data.text.title}</div>
 				<div class="dialog">{data.text.dialog}</div>
-				<div class="price">{numberToCurrencyString(stateBet.betAmount * data.costMultiplier)}</div>
+				<div class="price"><span class="times">{data.costMultiplier}x</span> {numberToCurrencyString(cost)}</div>
+				{#if poor}
+					<div class="poor" role="alert">{modalWords.insufficientFunds()}</div>
+				{/if}
 				<button
 					class="confirm"
 					data-test="confirm-button"
+					disabled={poor}
 					onclick={() => {
 						confirm();
 						eventEmitter.broadcast({ type: 'soundPressGeneral' });
 						stateModal.modal = null;
 					}}
 				>
-					{i18nDerived.confirm()}
+					{i18nDerived.confirm()} <span class="cost">{numberToCurrencyString(cost)}</span>
 				</button>
 			</div>
 		</BaseContent>
@@ -120,7 +127,23 @@
 			inset 0 2px 0 rgba(255, 255, 255, 0.55);
 	}
 
-	.confirm:hover {
+	.times {
+		font-size: 0.6em;
+		color: #ffc65a;
+	}
+
+	.poor {
+		font-size: 12px;
+		line-height: 1.3;
+		color: #ffb0a0;
+	}
+
+	.confirm:disabled {
+		cursor: not-allowed;
+		filter: grayscale(1) brightness(0.6);
+	}
+
+	.confirm:hover:not(:disabled) {
 		filter: brightness(1.08);
 	}
 

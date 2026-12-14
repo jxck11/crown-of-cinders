@@ -29,8 +29,8 @@
 	};
 </script>
 
-<Button disabled={!stateBetDerived.isBetCostAvailable()} onclick={startAutoBet}>
-	<BaseIcon width="100%" height="3rem" />
+<Button data-test="auto-spin-start" disabled={!stateBetDerived.isBetCostAvailable()} onclick={startAutoBet}>
+	<BaseIcon kind="primary" width="100%" height="3rem" />
 	<BaseButtonContent>
 		<span style="font-size: 1rem;">{i18nDerived.startAutoplay()}</span>
 	</BaseButtonContent>
