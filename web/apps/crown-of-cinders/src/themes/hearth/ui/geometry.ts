@@ -89,11 +89,11 @@ const tablet: BarGeometry = {
 
 const portrait: BarGeometry = {
 	dock: { height: 338, tile: 1 },
-	buy: { x: 78, y: 1190, w: 116, h: 116, round: true },
+	buy: { x: 84, y: 1190, w: 116, h: 116, round: true },
 	auto: { x: 226, y: 1190, size: 116 },
 	spin: { x: 400, y: 1190, size: 240 },
 	turbo: { x: 574, y: 1190, size: 116 },
-	ember: { x: 722, y: 1190, w: 116, h: 116, round: true },
+	ember: { x: 716, y: 1190, w: 116, h: 116, round: true },
 	menu: { x: 58, y: 1364, size: 108 },
 	balance: { x: 226, y: 1364, w: 222, h: 96 },
 	minus: { x: 390, y: 1364, size: 104 },
@@ -101,7 +101,7 @@ const portrait: BarGeometry = {
 	plus: { x: 640, y: 1364, size: 104 },
 	sound: { x: 744, y: 1364, size: 108 },
 	win: { x: 400, y: 1006, w: 224, h: 88, main: true },
-	captions: 23,
+	captions: 22,
 	menuRow: { w: 430, h: 112 },
 	hint: false,
 };

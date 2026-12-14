@@ -24,9 +24,13 @@
 	import Ember from './kit/Ember.svelte';
 	import Menu from './kit/Menu.svelte';
 	import Hint from './kit/Hint.svelte';
+	import ReplayCard from './kit/ReplayCard.svelte';
 	import { INK, value as valueStyle } from './kit/style';
 	import { Text } from 'pixi-svelte';
 
+	// replay: the bet controls and the balance go (nothing may be bet); the start card takes the board
+	const props: { replay?: boolean } = $props();
+	const replay = $derived(!!props.replay);
 	const context = getContext();
 	const anim = createAnim();
 	const layoutType = $derived(context.stateLayoutDerived.layoutType() as LayoutType);
@@ -157,7 +161,7 @@
 	const caption = (text: string) => (g.captions ? text : undefined);
 </script>
 
-{#if !flags.disabledSpacebar}
+{#if !flags.disabledSpacebar && !replay}
 	<EnableSpaceHold />
 {/if}
 
@@ -174,6 +178,12 @@
 		</MainContainer>
 	{/if}
 
+	{#if replay}
+		<MainContainer>
+			<ReplayCard />
+		</MainContainer>
+	{/if}
+
 	<MainContainer alignVertical="bottom">
 		<Container y={hidden * g.dock.height * 0.7}>
 			<Container>
@@ -186,13 +196,19 @@
 			<Container>
 				<Plate {...g.menu} icon={stateUi.menuOpen ? 'close' : 'menu'} caption={caption(i18nDerived.menu())} captionSize={g.captions} onpress={() => (press(), (stateUi.menuOpen = !stateUi.menuOpen))} />
 				<Plate {...g.sound} icon={muted ? 'sound_off' : 'sound_on'} caption={caption(layoutType === 'desktop' ? 'SOUND' : '')} captionSize={g.captions} onpress={pressSound} />
-				<Readout x={g.balance.x} y={g.balance.y} width={g.balance.w} height={g.balance.h} label={i18nDerived.balance()} value={numberToCurrencyString(balance)} punch={punch.balance} />
+				{#if replay}
+					<Readout x={g.balance.x} y={g.balance.y} width={g.balance.w} height={g.balance.h} label={i18nDerived.replay()} value={(stateBetDerived.activeBetMode()?.text.title || 'BASE').toUpperCase()} fill={INK.gold} />
+				{:else}
+					<Readout x={g.balance.x} y={g.balance.y} width={g.balance.w} height={g.balance.h} label={i18nDerived.balance()} value={numberToCurrencyString(balance)} punch={punch.balance} />
+				{/if}
 
 				{#if !g.win.main}
 					{@render winReadout()}
 				{/if}
 
-				{#if freeSpins}
+				{#if replay}
+					<Readout x={g.bet.x} y={g.bet.y} width={g.bet.w + g.minus.size} height={g.bet.h} label={i18nDerived.realCost()} value={numberToCurrencyString((stateBet.betAmount || 1) * stateBetDerived.modeCostMultiplier())} />
+				{:else if freeSpins}
 					<Readout x={g.bet.x} y={g.bet.y} width={g.bet.w + g.minus.size} height={g.bet.h} label={i18nDerived.freeSpins()} value={`${stateUi.freeSpinCounterCurrent} / ${stateUi.freeSpinCounterTotal}`} fill={INK.gold} punch={punch.bet} />
 				{:else}
 					{#if !flags.disabledBuyFeature}
@@ -215,7 +231,7 @@
 					<Plate {...g.plus} art="step" icon="plus" repeat disabled={!idle || auto || stateBet.betAmount >= biggest} onpress={increase} />
 				{/if}
 
-				{#if !flags.disabledAutoplay && (!freeSpins || auto)}
+				{#if !flags.disabledAutoplay && !replay && (!freeSpins || auto)}
 					<Plate {...g.auto} icon="autoplay" hideIcon={auto} active={auto} disabled={autoDisabled} caption={caption(words.auto)} captionSize={g.captions} onpress={pressAuto}>
 						{#if auto}
 							<!-- running: the spins left, and the press that stops it -->
@@ -226,8 +242,10 @@
 				{#if !flags.disabledTurbo}
 					<Plate {...g.turbo} icon="turbo" iconLit="turbo_on_lit" active={stateBet.isTurbo} disabled={stateBet.isSpaceHold} caption={caption(i18nDerived.turbo())} captionSize={g.captions} onpress={pressTurbo} />
 				{/if}
-				<Spin {...g.spin} />
-				{#if g.hint}
+				{#if !replay}
+					<Spin {...g.spin} />
+				{/if}
+				{#if g.hint && !replay}
 					<Hint x={g.spin.x} y={g.spin.y - g.spin.size * 0.5 - 8} />
 				{/if}
 			</Container>
