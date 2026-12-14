@@ -28,7 +28,7 @@
 
 {#if stateModal.modal?.name === 'buyBonusConfirm'}
 	{@const data = stateBonusDerived.selectedBetModeData()}
-	<Popup zIndex={zIndex.dialog} onclose={() => (stateModal.modal = { name: 'buyBonus' })}>
+	<Popup zIndex={zIndex.dialog} onclose={() => (stateModal.modal = stateBonus.returnTo ? { name: stateBonus.returnTo } : null)}>
 		<BaseContent maxWidth="500px">
 			<div class="panel">
 				{#if data.assets?.icon}

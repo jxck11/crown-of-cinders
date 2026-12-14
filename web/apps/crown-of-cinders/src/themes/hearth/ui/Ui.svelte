@@ -1,28 +1,28 @@
 <script lang="ts">
-	// THE BET BAR SEAM (bar worker owns ui/). Today this mounts the shared bar of
-	// web/packages/components-ui-pixi unchanged. The bar worker replaces the inside of this file with
-	// the theme's own bar; nothing outside ui/ needs to change. Whatever is mounted here must honour
-	// UI_CONTRACT in ../contract.ts (uiHide / uiShow / drawer events are AWAITED by the round) and the
-	// Stake rules in the research brief (Space = bet, autoplay confirm, sound off, all bet levels,
-	// confirm for modes over 2x, replay variant, social wording).
-	// The strip the bar may occupy in each layout is LAYOUTS[..].bar in ../layout.ts.
+	// THE BET BAR SEAM. The hearth theme draws its own bar (./Bar.svelte in play, ./Replay.svelte for a
+	// replay link) from the rendered kit; the behaviour and state are the shared ones of
+	// web/packages/components-ui-pixi and state-shared. Contract: UI_CONTRACT in ../contract.ts.
+	// The HTML pages (bet menu, autoplay, buy page, settings, pay table, rules) get the hearth look
+	// from ../modals/skin.css.
 	import { Sprite } from 'pixi-svelte';
-	import { UI, UiGameName } from 'components-ui-pixi';
+	import { stateUi } from 'state-shared';
 
 	import { getContext } from '../../../game/context';
-	import { GAME_NAME } from '../../../game/constants';
+	import '../modals/skin';
+	import Bar from './Bar.svelte';
+	import Replay from './Replay.svelte';
 
 	const context = getContext();
+	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const wide = $derived(context.stateGameDerived.boardLayout().wide);
-	const canvasWidth = $derived(context.stateLayoutDerived.canvasSizes().width);
+	// 1000x Games mark, top right, out of the way of the logo and the board
+	const markWidth = $derived(Math.min(wide ? 150 : 104, canvas.width * 0.17));
 </script>
 
-<UI>
-	{#snippet gameName()}
-		<UiGameName name={wide && canvasWidth >= 760 ? GAME_NAME : ''} />
-	{/snippet}
-	{#snippet logo()}
-		{@const width = Math.min(wide ? 150 : 104, canvasWidth * 0.17)}
-		<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} y={8} {width} height={width * (230 / 600)} />
-	{/snippet}
-</UI>
+<Sprite key="studioLockup" anchor={{ x: 1, y: 0 }} x={canvas.width - 12} y={8} width={markWidth} height={markWidth * (230 / 600)} />
+
+{#if stateUi.config.mode === 'replay'}
+	<Replay />
+{:else}
+	<Bar />
+{/if}
