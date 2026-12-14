@@ -8,6 +8,9 @@ sandboxed viewers that block a page from fetching its own files."""
 import base64, json, mimetypes, os, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
+# An out path ending in / makes a folder: index.html plus pack-N.js files holding the assets, for hosts
+# with a size limit per file.
+SPLIT = out.endswith('/')
 MIME = {'.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2',
         '.mp3': 'audio/mpeg', '.gif': 'image/gif'}
 SKIP = ('.txt', '.ogg', '.m4a', '.mp3')  # licences stay in the repo; one audio format is enough
@@ -126,13 +129,30 @@ shim = r'''<script>
     return setAttribute.call(this, name, name === 'src' ? find(value) || value : value);
   };
 })();
-</script>'''.replace('__TABLE__', json.dumps(table)).replace('__BUILD__', __import__('time').strftime('%H:%M:%S UTC', __import__('time').gmtime()))
+</script>'''.replace('__TABLE__', 'window.__T' if SPLIT else json.dumps(table)).replace('__BUILD__', __import__('time').strftime('%H:%M:%S UTC', __import__('time').gmtime()))
 
 html = open(os.path.join(src, 'index.html'), encoding='utf-8').read()
 html = re.sub(r'<link rel="icon" href="[^"]*" />', lambda m: '<link rel="icon" href="%s" />' % fav, html, count=1)
 name = re.search(r'<title>(.*?)</title>', html, re.S).group(1).strip()
 about = 'Playable preview of Crown of Cinders, a 6x5 tumbling ways slot game with ember multipliers and free spins. Press the round spin button to play rounds with play money; bonus rounds can be bought from the Buy Bonus button. Dark castle and fire artwork with a gold frame.' if name == 'Crown of Cinders' else 'Playable preview of ' + name + ', a 6x5 tumbling ways slot game with cell multipliers and free spins. Press the round spin button to play rounds with play money; bonus rounds can be bought from the Buy Bonus button.'
 html = re.sub(r'<title>.*?</title>', lambda m: '<title>%s preview</title>\n<meta name="claude:search" content="%s">' % (name, about), html, count=1, flags=re.S)
+if SPLIT:
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        if f.startswith('pack-'):
+            os.remove(os.path.join(out, f))
+    packs, cur, size = [], {}, 0
+    for k, v in table.items():
+        if cur and size + len(v) > 9e6:
+            packs.append(cur); cur, size = {}, 0
+        cur[k] = v; size += len(v)
+    packs.append(cur)
+    tags = ''
+    for i, part in enumerate(packs):
+        open(os.path.join(out, 'pack-%d.js' % i), 'w').write('Object.assign((window.__T = window.__T || {}), %s);' % json.dumps(part))
+        tags += '<script src="pack-%d.js"></script>\n' % i
+    shim = tags + shim
+    out = os.path.join(out, 'index.html')
 html = html.replace('<head>', '<head>\n' + shim, 1)
 open(out, 'w', encoding='utf-8').write(html)
 print(out, round(len(html) / 1e6, 1), 'MB', len(table), 'files embedded')
