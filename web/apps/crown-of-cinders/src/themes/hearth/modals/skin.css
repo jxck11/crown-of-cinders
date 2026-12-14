@@ -16,7 +16,7 @@ html.theme-hearth {
 @media (max-width: 340px) { html.theme-hearth { font-size: 12.5px; } }
 @media (max-height: 600px) and (min-width: 501px) { html.theme-hearth { font-size: 13px; } }
 @media (max-height: 480px) and (min-width: 501px) { html.theme-hearth { font-size: 10.5px; } }
-@media (max-height: 300px) { html.theme-hearth { font-size: 5.6px; } }
+@media (max-height: 300px) { html.theme-hearth { font-size: 6.6px; } }
 
 html.theme-hearth body { font-family: var(--h-text); }
 html.theme-hearth .pop-up-wrap {
@@ -357,3 +357,11 @@ html.theme-hearth .pop-up-wrap .cards.portrait .price { font-size: 1.25rem; gap:
 html.theme-hearth .pop-up-wrap .cards.portrait .buy { width: 6.8rem; grid-row: 1 / span 2; grid-column: 2; border-width: 0 1.5rem !important; border-image-width: 0 1.5rem !important; }
 html.theme-hearth .pop-up-wrap .cards.portrait .volatility { grid-column: 1; }
 html.theme-hearth .pop-up-wrap .panel .art { -webkit-mask-image: linear-gradient(#000 72%, transparent 98%); mask-image: linear-gradient(#000 72%, transparent 98%); }
+html.theme-hearth .pop-up-wrap .cards.portrait .bonus-card-wrap { width: 25.5rem; grid-template-columns: 5.8rem minmax(0, 1fr); column-gap: 0.7rem; }
+html.theme-hearth .pop-up-wrap .cards.portrait .card .art { width: 5.8rem; height: 5.8rem; }
+html.theme-hearth .pop-up-wrap .cards.portrait .price { font-size: 1.2rem; flex-wrap: wrap; row-gap: 0.1rem; }
+html.theme-hearth .pop-up-wrap .cards.portrait .buy { width: 7.4rem; font-size: 1rem; letter-spacing: 0.04em; border-width: 0 1.1rem !important; border-image-width: 0 1.1rem !important; white-space: nowrap; display: flex; justify-content: center; align-items: center; }
+/* wide cards: the words sit under the engraved rule of the card art, never across it */
+html.theme-hearth .pop-up-wrap .cards:not(.portrait) .bonus-card-wrap .text { top: 71.5%; bottom: 4.5%; justify-content: flex-start; gap: 0.2rem; }
+html.theme-hearth .pop-up-wrap .cards:not(.portrait) .bonus-card-wrap .title { font-size: 1.05rem; }
+html.theme-hearth .pop-up-wrap .cards:not(.portrait) .bonus-card-wrap .description { font-size: 0.82rem; line-height: 1.18; }
