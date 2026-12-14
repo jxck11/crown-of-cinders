@@ -16,6 +16,8 @@
 	const confirm = () => {
 		stateModal.modal = null;
 	};
+	// a theme's skin may set <html data-bet-menu="instant">: a press on an amount chooses it and closes
+	const instant = typeof document !== 'undefined' && document.documentElement.dataset.betMenu === 'instant';
 </script>
 
 {#if stateModal.modal?.name === 'betAmountMenu'}
@@ -29,11 +31,13 @@
 			<BaseScrollable type="column">
 				<span class="hint">{i18nDerived.selectYourBet()}</span>
 				<BetMenuAmountToggle />
-				<BetMenuAmountGrid />
+				<BetMenuAmountGrid onpick={instant ? () => setTimeout(confirm, 220) : undefined} />
 			</BaseScrollable>
+			{#if !instant}
 			<BaseButtonWrap type="full-width">
 				<Button data-test="confirm-button" onclick={confirm}>
 					<BaseIcon
+						kind="primary"
 						width="100%"
 						height="3rem"
 						background="linear-gradient(180deg, #ffe08a 0%, #f2a93b 55%, #c9781c 100%)"
@@ -44,6 +48,7 @@
 					</BaseButtonContent>
 				</Button>
 			</BaseButtonWrap>
+			{/if}
 			</div>
 		</BaseContent>
 	</Popup>

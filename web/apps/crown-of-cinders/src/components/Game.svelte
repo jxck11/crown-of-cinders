@@ -16,7 +16,13 @@
 	import GameRules from './GameRules.svelte';
 	// everything that is drawn comes from the theme: see src/themes/<theme>/parts.ts
 	import { Scene } from '$theme/parts';
+	import * as themeParts from '$theme/parts';
 	import { THEME } from '$theme';
+
+	// a theme may bring its own pay table and rules pages
+	const parts = themeParts as { PayTable?: typeof PayTable; GameRules?: typeof GameRules };
+	const PayTablePage = parts.PayTable ?? PayTable;
+	const GameRulesPage = parts.GameRules ?? GameRules;
 
 	const context = getContext();
 
@@ -45,10 +51,10 @@
 		<GameVersion version={GAME_VERSION} />
 	{/snippet}
 	{#snippet payTable()}
-		<PayTable />
+		<PayTablePage />
 	{/snippet}
 	{#snippet gameRules()}
-		<GameRules />
+		<GameRulesPage />
 	{/snippet}
 </Modals>
 

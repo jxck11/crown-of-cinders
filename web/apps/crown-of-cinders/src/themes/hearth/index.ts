@@ -17,7 +17,9 @@ export const THEME: Theme = {
 	fontScale: 1,
 	fonts: [
 		{ family: FONT_DISPLAY, file: 'fonts/hearth-display.woff2', weight: '400 900' },
-		{ family: FONT_TEXT, file: 'fonts/hearth-text.woff2', weight: '400 800' },
+		{ family: FONT_TEXT, file: 'fonts/hearth-text.woff2', weight: '600 900' },
+		{ family: FONT_TEXT, file: 'fonts/hearth-text-medium.woff2', weight: '400 500' },
+		{ family: 'Hearth Caps', file: 'fonts/hearth-caps.woff2', weight: '400 900' }, // labels of the bet bar and the pages
 		// The shared bet bar and the HTML pages still ask for these two names. Until the bar worker's
 		// own UI replaces them they are pointed at the theme's faces, so no system font is ever drawn.
 		{ family: 'Cinzel', file: 'fonts/hearth-display.woff2', weight: '400 900' },

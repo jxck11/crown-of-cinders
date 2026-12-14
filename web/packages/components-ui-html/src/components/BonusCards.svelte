@@ -55,6 +55,7 @@
 					{disabled}
 					onclick={() => {
 						stateBonus.selectedBetModeKey = betModeData.mode;
+						stateBonus.returnTo = 'buyBonus';
 						eventEmitter.broadcast({ type: 'buyBonusConfirm' });
 						eventEmitter.broadcast({ type: 'soundPressGeneral' });
 					}}

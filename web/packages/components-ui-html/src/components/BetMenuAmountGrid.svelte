@@ -8,6 +8,7 @@
 	import BaseButtonContent from './BaseButtonContent.svelte';
 	import { i18nDerived } from '../i18n/i18nDerived';
 
+	const props: { onpick?: () => void } = $props();
 	const { stateLayoutDerived } = getContextLayout();
 	const count = $derived(stateLayoutDerived.layoutType() === 'landscape' ? 15 : 18);
 	const options = $derived(
@@ -29,10 +30,15 @@
 <OptionsGrid
 	value={stateBet.betAmount}
 	{options}
-	onchange={(value) => (stateBet.betAmount = value)}
+	onchange={(value) => {
+		stateBet.betAmount = value;
+		props.onpick?.();
+	}}
 >
 	{#snippet option({ option })}
 		<BaseIcon
+			kind="chip"
+			selected={option === stateBet.betAmount}
 			width="100%"
 			height="2.4rem"
 			background={option === stateBet.betAmount

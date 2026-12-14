@@ -17,6 +17,8 @@
 >
 	{#snippet option({ option })}
 		<BaseIcon
+			kind="chip"
+			selected={option === stateUi.autoSpinsSingleWinLimitText}
 			width="100%"
 			height="2rem"
 			border={option === stateUi.autoSpinsSingleWinLimitText

@@ -4,13 +4,18 @@
 		height: string;
 		background?: string;
 		border?: string;
+		// hooks for a theme's skin (no look of their own): the chosen option, and what the piece is
+		selected?: boolean;
+		kind?: 'chip' | 'primary' | 'toggle';
 	};
 
-	const { width, height, background = 'black', border = 'none' }: Props = $props();
+	const { width, height, background = 'black', border = 'none', selected = false, kind }: Props = $props();
 </script>
 
 <div
 	class="rectangle"
+	class:selected
+	data-kind={kind}
 	style="
 	--width-value: {width};
 	--height-value: {height};

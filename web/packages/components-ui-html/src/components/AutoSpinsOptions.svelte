@@ -25,6 +25,8 @@
 >
 	{#snippet option({ option })}
 		<BaseIcon
+			kind="chip"
+			selected={option === stateUi.autoSpinsText}
 			width="100%"
 			height="2rem"
 			border={option === stateUi.autoSpinsText ? '2px white solid' : '2px black solid'}
