@@ -214,7 +214,7 @@ const createStage = () => {
 				ghost.wait -= dt;
 				continue;
 			}
-			ghost.vy += 5600 * dt;
+			ghost.vy += 8200 * dt;
 			ghost.sprite.y += ghost.vy * dt;
 			ghost.sprite.rotation += ghost.spin * dt;
 			const fall = Math.min(0.16, Math.max(0, ghost.vy) / 22000);
@@ -312,6 +312,8 @@ const createStage = () => {
 		for (let index = 0; index < Math.round(2 + 3 * strength); index += 1) {
 			emit(pick(['fx_ash.png', 'fx_ash_1.png', 'fx_ash_2.png', 'fx_ash_3.png']), { x: x + rand(-30, 30), y: base, vx: rand(-110, 110), vy: rand(-150, -50) * strength, gravity: 520, spin: rand(-6, 6), from: rand(4, 8), life: rand(0.35, 0.6), add: false, alpha: 0.8, tint: 0xb8bcc6, fadeOut: 0.5 });
 		}
+		// the slab takes the weight: the coals under it flare through its seams
+		emit('scene_cell_win.png', { layer: 'under', x, y, from: 128, to: 124, life: 0.4, alpha: Math.min(0.5, 0.3 * strength), tint: PAL.ember1, fadeIn: 0.1, fadeOut: 0.2 });
 		if (strength > 0.7) emit('fx_ember_dot.png', { x: x + rand(-26, 26), y: base, vx: rand(-60, 60), vy: rand(-170, -90), gravity: 420, from: 6, to: 2, life: 0.5, tint: PAL.ember2 });
 		if (name === 'S' || name === 'W' || name === 'P') specialLand(x, y, name);
 		listeners.land.forEach((listener) => listener(event));
@@ -359,6 +361,9 @@ const createStage = () => {
 	const win = (event: WinEvent) => {
 		const { x, y, tier } = event;
 		state.winners.add(cellKey(x, y));
+		// the cell itself lights: hot rim and inner glow for as long as the win is read out
+		emit('scene_cell_win.png', { layer: 'under', x, y, from: 118, to: 128, life: event.seconds + 0.5, alpha: 0.75 + 0.12 * tier, easeOut: true, fadeIn: 0.1, fadeOut: 0.72 });
+		flash(x, y, 150, PAL.ember1, { layer: 'under', alpha: 0.4, life: 0.5, delay: 0.1 });
 		sparks(x, y, [5, 9, 14][tier], { speed: [120, 260 + 70 * tier], tint: tier === 0 ? PAL.ember2 : PAL.ember3, up: 90, delay: 0.12 });
 		motes(x, y + 10, 2 + 2 * tier);
 		if (tier >= 1) {
@@ -393,7 +398,7 @@ const createStage = () => {
 		sprite.scale.set(options.size / (options.texture.orig.width || 1));
 		sprite.tint = options.tint;
 		ghosts.addChild(sprite);
-		ghostList.push({ sprite, vy: -70, spin: rand(-0.5, 0.5), wait: 0 });
+		ghostList.push({ sprite, vy: 160, spin: rand(-0.5, 0.5), wait: 0 });
 		listeners.vacate.forEach((listener) => listener({ x: options.x, y: options.y, name: '' }));
 	};
 	const shake = (intensity: number, duration: number) => listeners.shake.forEach((listener) => listener({ intensity, duration }));
