@@ -108,7 +108,7 @@
 			reveal = anim.timeline({ skippable: false, onComplete: () => (running = false) });
 			reveal
 				.to(state, { flash: 0, duration: 0.5, ease: EASE.out }, 0.06)
-				.to(state, { tail: 1, duration: 0.82, ease: 'power2.inOut' }, 0.12)
+				.to(state, { tail: 1, duration: 0.74, ease: 'power2.inOut' }, 0.04)
 				.to(state, { cool: 1, duration: 0.86, ease: 'power2.in' }, 0.1)
 				.to(state, { glow: 0, duration: 0.7, ease: EASE.inOut }, 0.3)
 				.to(state, { sparks: 0.35, duration: 0.3 }, 0.1)
