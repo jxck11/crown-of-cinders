@@ -17,6 +17,10 @@ export default {
 	bgBase: sprite('bg_base.webp', true),
 	bgBasePortrait: sprite('bg_base_portrait.webp', true),
 	ui: sprites('ui.json', true), // ui_*
+	hud: sprites('hud.json', true), // icon_*, type_med_*, type_mult_* (bet bar icons and readout sets)
+	loadingBg: sprite('loading_bg.webp', true),
+	loadingBgPortrait: sprite('loading_bg_portrait.webp', true),
+	logoGlow: sprite('logo_glow.webp', true),
 	// the game
 	logoWide: sprite('logo_wide.webp'),
 	bgFeature: sprite('bg_feature.webp'),
@@ -24,6 +28,10 @@ export default {
 	sceneBed: sprite('scene_bed.webp'),
 	sceneBedFeature: sprite('scene_bed_feature.webp'),
 	symbols: sprites('symbols.json'), // sym_*
+	symbolsWin0: sprites('symbols_win_0.json'), // sym_<ID>_win_NN, see art/hearth/symbols/MANIFEST.md
+	symbolsWin1: sprites('symbols_win_1.json'),
+	symbolsWin2: sprites('symbols_win_2.json'),
+	logoWideGlow: sprite('logo_wide_glow.webp'),
 	scene: sprites('scene.json'), // scene_*
 	fx: sprites('fx.json'), // fx_*
 	type: sprites('type.json'), // type_*
