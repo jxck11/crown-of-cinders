@@ -78,6 +78,7 @@
 	let glint = rand(2, 9);
 	let glintAmount = 0;
 	let hidden = false;
+	let announce: (() => void) | null = null;
 
 	const setName = () => {
 		if (props.rawSymbol.name === name) return;
@@ -104,12 +105,16 @@
 	const apply = (dt: number, time: number) => {
 		setName();
 		const at = where();
+		if (announce && dt > 0) {
+			announce();
+			announce = null;
+		}
 		// how fast the engine is dropping us: stretch along the fall, remember the peak for the impact
 		const vy = Number.isNaN(lastY) || dt <= 0 ? 0 : (at.y - lastY) / dt;
 		const moved = Number.isNaN(lastY) ? 0 : at.y - lastY;
 		lastY = at.y;
 		if (vy > peak) peak = vy;
-		const target = state === 'static' || state === 'land' ? Math.min(0.16, Math.max(0, vy) / 21000) : 0;
+		const target = state === 'static' || state === 'land' ? Math.min(0.12, Math.max(0, vy) / 26000) : 0;
 		fall += (target - fall) * 0.5;
 
 		if (waitingImpact >= 0) {
@@ -213,6 +218,7 @@
 		waitingImpact = -1;
 		hidden = false;
 		done = false;
+		announce = null;
 
 		if (next === 'spin') {
 			// the old symbol drops out of the bed; a new one arrives as 'static' from above
@@ -226,8 +232,8 @@
 		} else if (next === 'land') {
 			waitingImpact = 0;
 		} else if (next === 'win') {
-			const at = cell();
-			stage.win({ ...at, name, tier, seconds: WIN_HOLD });
+			// (a new instance does not know where it is until its wrapper has been placed: next frame)
+			announce = () => stage.win({ ...cell(), name, tier, seconds: WIN_HOLD });
 			const [count, fps] = WIN_FRAMES[name] ?? [12, 15];
 			const up = [0.1, 0.16, 0.22][tier];
 			const tl = anim.timeline();
@@ -251,7 +257,6 @@
 			tl.to(pose, { lift: 0.06, glow: 0.4, flare: 0.2, flareSize: 1.5, duration: 0.2, ease: EASE.inOut }, WIN_HOLD - 0.2);
 			anim.play(tl).then(() => state === 'win' && complete());
 		} else if (next === 'explosion') {
-			const at = cell();
 			pose.lift = 0.06;
 			pose.glow = 0.4;
 			const tl = anim.timeline();
@@ -259,7 +264,7 @@
 			// ignite: it swells and goes white-hot ...
 			tl.to(pose, { lift: 0.16, hot: 0.95, glow: 1, flare: 0.8, flareSize: 1.7, duration: 0.15, ease: EASE.in })
 				// ... and is gone in the burst
-				.call(() => stage.explode({ ...at, name, tint: SYMBOL_FX_COLOR[name] ?? PAL.ember2, tier }))
+				.call(() => stage.explode({ ...cell(), name, tint: SYMBOL_FX_COLOR[name] ?? PAL.ember2, tier }))
 				.to(pose, { lift: 0.42, alpha: 0, hot: 0, glow: 0, duration: 0.13, ease: EASE.out })
 				.to(pose, { flare: 0, flareSize: 2.2, duration: 0.2, ease: EASE.out }, '<')
 				.to({}, { duration: 0.1 });

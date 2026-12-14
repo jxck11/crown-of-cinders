@@ -35,7 +35,8 @@
 	onDestroy(() => layer.parent?.removeChild(layer));
 
 	const STATES = [2, 4, 8, 16, 32, 64, 128, 256];
-	const stateOf = (value: number) => Math.max(0, Math.min(7, Math.round(Math.log2(Math.max(2, value))) - 1));
+	const LADDER = [2, 3, 5, 10, 20, 50, 128, 256]; // the values the math uses: one rendered state each
+	const stateOf = (value: number) => (LADDER.includes(value) ? LADDER.indexOf(value) : Math.max(0, Math.min(7, Math.round(Math.log2(Math.max(2, value))) - 1)));
 	const SLAB = CELL * 1.28; // 256 px frames, 200 px = one cell
 	const GLYPH_H = 25;
 	const TINTS = [PAL.ember1, PAL.ember1, PAL.ember2, PAL.ember2, PAL.ember3, PAL.ember3, PAL.white, PAL.white];
@@ -218,8 +219,8 @@
 			const pulse = 1 + 0.12 * Math.sin(time * (1.6 + 2.6 * hot) + cell.phase) + 0.04 * Math.sin(time * 7.3 + cell.phase * 2);
 			cell.glow.alpha = Math.min(1, cell.on * ((0.5 + 0.25 * hot) * pulse + cell.flash * 0.6));
 			// a symbol on a bright slab stands on a dark pool
-			cell.pool.width = cell.pool.height = CELL * 1.12;
-			cell.pool.alpha = cell.on * Math.max(0, (cell.level - 2) / 5) * 0.8;
+			cell.pool.width = cell.pool.height = CELL * 1.2;
+			cell.pool.alpha = cell.on * Math.min(1, Math.max(0, (cell.level - 2) / 4)) * 0.92;
 			if (cell.halo.visible) {
 				// x64 and up radiates: a halo over its neighbours, flames licking its edge, rising motes
 				cell.halo.tint = cell.level >= 7 ? PAL.ember3 : PAL.ember1;
