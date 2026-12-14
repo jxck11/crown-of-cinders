@@ -19,15 +19,15 @@
 
 	const root = new PIXI.Container();
 	const box = new PIXI.Container();
-	const shade = spr('fx_glow.png', { tint: 0x000000, alpha: 0.7, width: 1300, height: 760 });
+	const shade = spr('fx_glow.png', { tint: 0x000000, alpha: 0.9, width: 1500, height: 900 });
 	const glow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0, width: 1200, height: 620 });
 	const ring = spr('fx_ring.png', { add: true, tint: PAL.ember3, alpha: 0 });
 	const word = spr('type_word_retrigger.png', { y: -92 });
 	const plus = new GlyphLine(GLYPHS_NUM);
-	const label = spr('type_free_spins.png', { scale: 0.42 });
+	const label = spr('type_free_spins.png', { scale: 0.5 });
 	const lower = new PIXI.Container();
 	lower.addChild(plus.root, label);
-	lower.position.set(0, 62);
+	lower.position.set(0, 74);
 	const sparks = new Particles(110);
 	box.addChild(shade, glow, ring, word, lower);
 	root.addChild(box, sparks.root);
@@ -58,13 +58,13 @@
 			box.alpha = 1;
 			// "+N FREE SPINS" on one line, centred
 			plus.set(added ? `+${added}` : `${total}`);
-			const plusScale = 118 / GLYPHS_NUM.height;
-			const width = plus.width * plusScale + 420;
+			const plusScale = 150 / GLYPHS_NUM.height;
+			const width = plus.width * plusScale + 490;
 			plus.root.scale.set(plusScale);
 			plus.root.position.set(-width / 2 + (plus.width * plusScale) / 2, 0);
-			label.position.set(width / 2 - 210, 4);
+			label.position.set(width / 2 - 250, 6);
 			const tl = anim.timeline();
-			tl.fromTo(shade, { alpha: 0 }, { alpha: 0.7, duration: 0.15 }, 0)
+			tl.fromTo(shade, { alpha: 0 }, { alpha: 0.92, duration: 0.15 }, 0)
 				// the word is hammered in
 				.fromTo(word, { alpha: 0 }, { alpha: 1, duration: 0.06 }, 0)
 				.fromTo(word.scale, { x: 2.6, y: 2.6 }, { x: 0.92, y: 0.92, duration: 0.16, ease: 'power3.in' }, 0)
@@ -79,7 +79,7 @@
 				)
 				.to(word.scale, { x: 1, y: 1, duration: 0.5, ease: EASE.settle }, 0.16)
 				.fromTo(glow, { alpha: 0 }, { alpha: 0.85, duration: 0.12, ease: EASE.out }, 0.14)
-				.to(glow, { alpha: 0.45, duration: 0.5, ease: EASE.outSoft }, 0.26)
+				.to(glow, { alpha: 0.3, duration: 0.5, ease: EASE.outSoft }, 0.26)
 				.fromTo(ring, { alpha: 1 }, { alpha: 0, duration: 0.5, ease: EASE.outSoft }, 0.16)
 				.fromTo(ring.scale, { x: 1, y: 0.6 }, { x: 7, y: 3.6, duration: 0.5, ease: EASE.out }, 0.16)
 				// +N stamps under it

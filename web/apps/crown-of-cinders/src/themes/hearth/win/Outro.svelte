@@ -80,7 +80,7 @@
 				page.sparks.burst(0, 170, 24 + 8 * to, { speed: 640 + 60 * to, tint: TIER_HEAT[to], size: 26, life: 0.9, spreadX: 230, spreadY: 20, up: 80 });
 				if (!quiet) {
 					anim.shake(page.jolt, { intensity: 6 + 3 * to, duration: 0.35 });
-					page.flash(0.16 + 0.05 * to);
+					page.flash(0.1 + 0.03 * to, 0.3);
 				}
 			})
 			.to(tierWord.scale, { x: size, y: size, duration: 0.55, ease: EASE.settle })
@@ -94,7 +94,7 @@
 		const alias = tierAt(total);
 		if (alias) showTier(alias, true);
 		context.eventEmitter.broadcast({ type: 'winCountComplete' });
-		page.flash(0.3, 0.55);
+		page.flash(0.2, 0.45);
 		anim.shake(page.jolt, { intensity: 11, duration: 0.45 });
 		page.sparks.burst(0, amountBox.y, 54, { speed: 820, tint: PAL.ember3, size: 30, life: 1.1, spreadX: 300, spreadY: 30, up: 160 });
 		anim

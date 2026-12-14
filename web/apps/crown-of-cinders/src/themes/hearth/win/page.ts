@@ -44,7 +44,7 @@ export const createPage = (anim: Anim) => {
 		centre.x = main.width / 2;
 		centre.y = box.top + box.height * (portrait ? 0.44 : 0.45);
 		holder.scale.set(centre.unit);
-		backdrop.layout(box, centre.x, centre.y, centre.unit);
+		backdrop.layout(box, centre.x, centre.y, centre.unit * (portrait ? 1.5 : 1));
 	};
 	const update = (dt: number) => {
 		if (!root.visible) return;
@@ -88,7 +88,7 @@ export const createPage = (anim: Anim) => {
 			.to(plate, { rotation: 0, duration: 0.42, ease: 'power1.in' }, delay)
 			.call(
 				() => {
-					flash(0.3 + 0.2 * heat);
+					flash(0.16 + 0.1 * heat, 0.35);
 					anim.shake(jolt, { intensity: 16, duration: 0.5, axis: 'y' });
 					sparks.burst(0, 300, 46, { speed: 900, tint: PAL.ember3, size: 30, life: 1.1, spreadX: 480, spreadY: 10, up: 380 });
 					for (let index = 0; index < 10; index += 1) {

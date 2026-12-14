@@ -20,7 +20,7 @@
 
 	const root = new PIXI.Container();
 	const plate = new PIXI.Container();
-	const glow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0, width: 760, height: 420 });
+	const glow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0, width: 1050, height: 620 });
 	const panel = spr('ui_panel.png');
 	const title = spr('type_label_win.png', { y: -66, scale: 0.92 });
 	const value = new GlyphLine(GLYPHS_NUM);
@@ -29,7 +29,7 @@
 	const chipGlow = spr('fx_glow.png', { add: true, tint: PAL.ember2, alpha: 0.9, width: 300, height: 240 });
 	const chipText = new GlyphLine(GLYPHS_MULT);
 	chip.addChild(chipGlow, chipText.root);
-	chip.position.set(178, -104);
+	chip.position.set(150, -104);
 	chip.scale.set(0);
 	const sparks = new Particles(70);
 	plate.addChild(glow, panel, title, value.root, chip);
@@ -52,7 +52,7 @@
 		value.set(bookEventAmountToCurrencyString(view.value), roll);
 		value.root.scale.set(value.fit(92, 410) * view.punch);
 	};
-	const multText = (mult: number) => `x${Math.abs(mult - Math.round(mult)) < 0.05 ? Math.round(mult) : mult.toFixed(1)}`;
+	const multText = (mult: number) => `x${mult >= 10 || Math.abs(mult - Math.round(mult)) < 0.05 ? Math.round(mult) : mult.toFixed(1)}`;
 	anim.tick((dt) => {
 		root.visible = view.shown > 0.001;
 		if (!root.visible) return;

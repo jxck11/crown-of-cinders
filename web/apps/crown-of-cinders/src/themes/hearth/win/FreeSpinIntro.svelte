@@ -117,7 +117,7 @@
 						() => {
 							page.sparks.burst(0, -262, 44, { speed: 820, tint: look.tint, size: 30, life: 1, spreadX: 380, spreadY: 30, up: 120 });
 							anim.shake(page.jolt, { intensity: 10, duration: 0.4 });
-							page.flash(0.22);
+							page.flash(0.14, 0.3);
 						},
 						[],
 						hit + 0.26,

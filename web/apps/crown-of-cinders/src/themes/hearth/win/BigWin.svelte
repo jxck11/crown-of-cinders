@@ -56,11 +56,13 @@
 	const smallGlow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0.6, width: 520, height: 220 });
 	const smallLine = new GlyphLine(GLYPHS_NUM);
 	const smallSparks = new Particles(60);
-	small.addChild(smallGlow, smallLine.root, smallSparks.root);
+	const smallShade = spr('fx_glow.png', { tint: 0x000000, alpha: 0.9, width: 520, height: 240 });
+	small.addChild(smallShade, smallGlow, smallLine.root, smallSparks.root);
 	small.visible = false;
 
 	const centre = { x: 0, y: 0, unit: 1 };
 	const jolt = { x: 0, y: 0 };
+	let tall = 1; // upright phones: the amount is set larger and further from the word
 	let titleY = -118;
 	let amountY = 96;
 	$effect(() => {
@@ -73,7 +75,8 @@
 		centre.x = main.width / 2;
 		centre.y = type === 'portrait' ? board.y : Math.min(board.y + 20, box.top + box.height * 0.47);
 		content.scale.set(centre.unit);
-		backdrop.layout(box, centre.x, centre.y, centre.unit);
+		tall = type === 'portrait' ? 1.3 : 1;
+		backdrop.layout(box, centre.x, centre.y, centre.unit * (type === 'portrait' ? 1.6 : 1));
 		small.position.set(board.x, board.y);
 		small.scale.set(board.scale);
 	});
@@ -96,7 +99,7 @@
 
 	const writeAmount = (roll = true) => {
 		amount.set(bookEventAmountToCurrencyString(value), roll);
-		amount.root.scale.set(amount.fit(amountHeight, 980) * amountPunch.scale);
+		amount.root.scale.set(amount.fit(amountHeight * tall, 980) * amountPunch.scale);
 	};
 	anim.tick((dt) => {
 		if (root.visible) {
@@ -186,7 +189,7 @@
 			.call(
 				() => {
 					// impact
-					flash(isMax ? 0.95 : 0.3 + 0.1 * to, isMax ? 0.9 : 0.45);
+					flash(isMax ? 0.8 : 0.16 + 0.06 * to, isMax ? 0.9 : 0.4);
 					anim.shake(jolt, { intensity: look.shake, duration: 0.45 + 0.06 * to });
 					anim.shake(context.stateGame.shake, { intensity: look.shake * 0.6, duration: 0.45 });
 					ring(titleY, 2.6 + 0.5 * to, TIER_HEAT[to]);
@@ -201,7 +204,7 @@
 							anim.timeline().call(
 								() => {
 									if (stage === 'idle' || stage === 'exit') return;
-									flash(0.4 - 0.08 * index, 0.5);
+									flash(0.26 - 0.05 * index, 0.5);
 									anim.shake(jolt, { intensity: 12 - 2 * index, duration: 0.4 });
 									ring(titleY, 4 + index, 0xfff2cc, 0.9);
 									sparks.burst(0, titleY, 40, { speed: 900, tint: 0xfff2cc, size: 34, life: 1.2, spreadX: 400, up: 200 });
@@ -234,7 +237,7 @@
 		writeAmount(false);
 		context.eventEmitter.broadcast({ type: 'winCountComplete' });
 		const to = Math.max(0, level);
-		flash(0.35 + 0.08 * to, 0.6);
+		flash(0.2 + 0.05 * to, 0.5);
 		anim.shake(jolt, { intensity: 8 + 4 * to, duration: 0.5 });
 		ring(amountY, 3 + 0.4 * to, 0xffe2b0, 0.7);
 		sparks.burst(0, amountY, 40 + 12 * to, { speed: 820, tint: PAL.ember3, size: 30, life: 1.2, spreadX: amount.width * amount.root.scale.x * 0.45, spreadY: 30, up: 220 });
@@ -309,8 +312,8 @@
 			const tiers = tiersAscending().filter((tier) => total / 100 >= tier.min);
 			const path = tiers.length ? tiers : tiersAscending().slice(0, 1);
 			finalLevel = TIER_LEVEL[path[path.length - 1].alias] ?? 0;
-			titleY = -118 - 8 * finalLevel;
-			amountY = 104 + 7 * finalLevel;
+			titleY = (-118 - 8 * finalLevel) * (tall > 1 ? 1.25 : 1);
+			amountY = (104 + 7 * finalLevel) * (tall > 1 ? 1.25 : 1);
 			amountBox.position.set(0, amountY);
 			writeAmount(false);
 			// the night closes in, then the first word
@@ -354,7 +357,7 @@
 			resolveSmall = resolve;
 			if (smallOut) anim.kill(smallOut);
 			const bets = total / 100;
-			const height = bets >= 5 ? 84 : bets >= 1 ? 72 : 58;
+			const height = bets >= 5 ? 96 : bets >= 1 ? 82 : 66;
 			const tint = bets >= 5 ? PAL.ember2 : PAL.ember1;
 			small.visible = true;
 			small.alpha = 1;
@@ -367,12 +370,14 @@
 				smallLine.root.scale.set(fit * proxy.scale * proxy.punch);
 				smallGlow.width = smallLine.width * fit * 1.5 + 120;
 				smallGlow.height = height * 3.2;
+				smallShade.width = smallGlow.width * 1.1;
+				smallShade.height = height * 3;
 			};
 			write(false);
 			const count = Math.max(0.3, Math.min(seconds, 1.4));
 			const tl = anim.timeline();
 			tl.fromTo(proxy, { scale: 0.3 }, { scale: 1, duration: 0.3, ease: EASE.pop, onUpdate: () => write() }, 0)
-				.fromTo(smallGlow, { alpha: 0 }, { alpha: 0.75, duration: 0.2, ease: EASE.out }, 0)
+				.fromTo(smallGlow, { alpha: 0 }, { alpha: 0.6, duration: 0.2, ease: EASE.out }, 0)
 				.to(proxy, { value: total, duration: count, ease: EASE.outSoft, onUpdate: () => write() }, 0.05)
 				.call(
 					() => {
@@ -383,7 +388,7 @@
 					count + 0.05,
 				)
 				.fromTo(proxy, { punch: 1.3 }, { punch: 1, duration: 0.5, ease: EASE.settle, onUpdate: () => write(false) }, count + 0.05)
-				.to(smallGlow, { alpha: 0.45, duration: 0.4, ease: EASE.outSoft }, count + 0.05)
+				.to(smallGlow, { alpha: 0.25, duration: 0.4, ease: EASE.outSoft }, count + 0.05)
 				.to({}, { duration: 0.01 }, Math.max(seconds, count + 0.4) + 0.25);
 			finishSmall = () => tl.progress(1);
 			void anim.play(tl).then(resolve);

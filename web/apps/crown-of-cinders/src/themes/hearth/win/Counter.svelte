@@ -19,7 +19,7 @@
 
 	const root = new PIXI.Container();
 	const plate = new PIXI.Container();
-	const glow = spr('fx_glow.png', { add: true, tint: PAL.ember1, alpha: 0, width: 780, height: 440 });
+	const glow = spr('fx_glow.png', { add: true, tint: PAL.ember2, alpha: 0, width: 1150, height: 700 });
 	const panel = spr('ui_panel.png');
 	const title = spr('type_free_spins.png', { y: -66, scale: 0.3 });
 	const last = new PIXI.Text({ text: 'LAST SPIN', style: { ...display(50, 0xffd27a), letterSpacing: 4 } });

@@ -24,12 +24,12 @@
 
 	// how a win looks by its size in bets (book amounts are hundredths of the bet)
 	const CLASSES = [
-		{ height: 40, tint: 0xfff0d8, glow: PAL.ember1, glowAlpha: 0.5, sparks: 5, hold: 0.8, speed: 240 },
-		{ height: 52, tint: 0xffffff, glow: PAL.ember2, glowAlpha: 0.7, sparks: 10, hold: 0.9, speed: 320 },
-		{ height: 68, tint: 0xffffff, glow: PAL.ember3, glowAlpha: 0.95, sparks: 18, hold: 1.05, speed: 420 },
+		{ height: 50, tint: 0xfff0d8, glow: PAL.ember1, glowAlpha: 0.5, sparks: 5, hold: 0.8, speed: 240 },
+		{ height: 62, tint: 0xffffff, glow: PAL.ember2, glowAlpha: 0.7, sparks: 10, hold: 0.9, speed: 320 },
+		{ height: 80, tint: 0xffffff, glow: PAL.ember3, glowAlpha: 0.95, sparks: 18, hold: 1.05, speed: 420 },
 	] as const;
 	const classOf = (amount: number) => CLASSES[amount >= 1000 ? 2 : amount >= 100 ? 1 : 0];
-	export const multText = (mult: number) => `x${Math.abs(mult - Math.round(mult)) < 0.05 ? Math.round(mult) : mult.toFixed(1)}`;
+	const multText = (mult: number) => `x${mult >= 10 || Math.abs(mult - Math.round(mult)) < 0.05 ? Math.round(mult) : mult.toFixed(1)}`;
 	const MARGIN = 34; // how far past the board a pop may reach (the bed's kerb)
 
 	context.eventEmitter.subscribeOnMount({
@@ -72,6 +72,8 @@
 				const pop = new PIXI.Container();
 				pop.position.set(item.x, item.y);
 				const glow = spr('fx_glow.png', { add: true, tint: look.glow, alpha: 0, width: item.width * 1.7 + 60, height: look.height * 3.4 });
+				// a pool of shadow keeps the gold readable over gold symbols
+				const shade = spr('fx_glow.png', { tint: 0x000000, alpha: 0, width: item.width * 1.45 + 80, height: look.height * 2.7 });
 				const ring = spr('fx_ring.png', { add: true, tint: look.glow, alpha: 0 });
 				const body = new PIXI.Container();
 				line.root.scale.set(item.scale);
@@ -92,7 +94,7 @@
 					chip.scale.set(0);
 					chip.rotation = -0.12;
 				}
-				pop.addChild(glow, ring, body);
+				pop.addChild(shade, glow, ring, body);
 				if (chip) pop.addChild(chip);
 				pops.addChild(pop);
 
@@ -105,8 +107,9 @@
 					.fromTo(body, { rotation: -0.1, alpha: 0 }, { rotation: 0.02, alpha: 1, duration: 0.13, ease: EASE.out }, 0)
 					.to(body.scale, { x: 1, y: 1, duration: 0.5, ease: EASE.settle }, 0.13)
 					.to(body, { rotation: 0, duration: 0.4, ease: EASE.settle }, 0.13)
+					.fromTo(shade, { alpha: 0 }, { alpha: 0.9, duration: 0.14, ease: EASE.out }, 0)
 					.fromTo(glow, { alpha: 0 }, { alpha: look.glowAlpha, duration: 0.12, ease: EASE.out }, 0)
-					.to(glow, { alpha: look.glowAlpha * 0.45, duration: 0.5, ease: EASE.outSoft }, 0.14)
+					.to(glow, { alpha: look.glowAlpha * 0.3, duration: 0.5, ease: EASE.outSoft }, 0.14)
 					.fromTo(ring, { alpha: 0.9 }, { alpha: 0, duration: 0.42, ease: EASE.outSoft }, 0.04)
 					.to(ring.scale, { x: base * 5.5, y: base * 4, duration: 0.42, ease: EASE.out }, 0.04);
 				if (chip) {
