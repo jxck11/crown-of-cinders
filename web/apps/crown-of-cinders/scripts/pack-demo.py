@@ -21,11 +21,16 @@ for root in ('assets', 'demo'):
             if ext in SKIP:
                 continue
             data = open(p, 'rb').read()
-            if rel == 'assets/audio/sounds.json':
+            if rel.startswith('assets/audio/') and ext == '.json':
                 j = json.loads(data)
-                mp3 = open(os.path.join(src, 'assets/audio/sounds.mp3'), 'rb').read()
-                j['src'] = ['data:audio/mpeg;base64,' + base64.b64encode(mp3).decode()]
-                data = json.dumps(j).encode()
+                if isinstance(j, dict) and 'src' in j:
+                    base = os.path.splitext(p)[0]
+                    for aext, amime in (('.mp3', 'audio/mpeg'), ('.m4a', 'audio/mp4')):
+                        if os.path.exists(base + aext):
+                            snd = open(base + aext, 'rb').read()
+                            j['src'] = ['data:%s;base64,%s' % (amime, base64.b64encode(snd).decode())]
+                            break
+                    data = json.dumps(j).encode()
             table[rel] = 'data:%s;base64,%s' % (MIME.get(ext, 'application/octet-stream'), base64.b64encode(data).decode())
 for f in os.listdir(src):
     if f.endswith('.gif'):
