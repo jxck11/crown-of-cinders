@@ -118,7 +118,7 @@
 			[...text].forEach((char, index) => {
 				const glyph = cell.glyphs[index];
 				glyph.texture = tex(`type_mult_00${char === 'x' ? '78' : `3${char}`}.png`);
-				const scale = (GLYPH_H * (char === 'x' ? 0.8 : 1)) / (glyph.texture.orig.height || 196);
+				const scale = ((text.length > 3 ? GLYPH_H : GLYPH_H + 4) * (char === 'x' ? 0.8 : 1)) / (glyph.texture.orig.height || 196);
 				glyph.scale.set(scale);
 				const advance = (glyph.texture.orig.width || 125) * scale * 0.8;
 				widths.push(advance);
@@ -131,7 +131,7 @@
 				x += widths[index];
 			});
 			cell.plate.width = width + 16;
-			cell.plate.height = GLYPH_H + 7;
+			cell.plate.height = (text.length > 3 ? GLYPH_H : GLYPH_H + 4) + 7;
 			// lower right corner, clear of the symbol's centre; wide numbers move in so they never leave the cell
 			cell.label.position.set(cell.x + CELL / 2 - 5 - (width + 10) / 2, cell.y + CELL / 2 - 16);
 		};

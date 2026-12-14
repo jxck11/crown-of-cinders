@@ -126,10 +126,10 @@
 			const height = BOARD_UNITS.height * 1.06 * column.rise;
 			column.wide.width = CELL * (1.5 + 0.3 * column.burst);
 			column.wide.height = height;
-			column.wide.alpha = column.power * (0.55 * flicker + column.burst * 0.5);
+			column.wide.alpha = Math.min(1, column.power * (0.95 * flicker + column.burst * 0.5));
 			column.core.width = CELL * (0.8 + 0.08 * Math.sin(time * 5 + column.phase) + 0.9 * column.burst);
 			column.core.height = height * (0.9 + 0.06 * Math.sin(time * 6.1 + column.phase));
-			column.core.alpha = column.power * (0.42 * flicker + column.burst * 0.6);
+			column.core.alpha = Math.min(1, column.power * (0.8 * flicker + column.burst * 0.6));
 			column.foot.width = CELL * 2.4;
 			column.foot.height = CELL * 1.1;
 			column.foot.alpha = column.power * 0.6 * flicker;
@@ -146,6 +146,11 @@
 				column.sparkIn = rand(0.03, 0.09);
 				const x = reel * CELL + CELL / 2 + rand(-40, 40);
 				stage.emit('fx_spark.png', { layer: 'under', x, y: BOARD_UNITS.height - rand(0, 60), vx: rand(-20, 20), vy: -rand(380, 760), drag: 0.4, align: true, from: rand(10, 20), to: 6, life: rand(0.5, 0.9), tint: PAL.ember3, fadeIn: 0.1, fadeOut: 0.6 });
+				// fire climbs the column from the coals
+				if (Math.random() < 0.55) {
+					const size = rand(60, 96) * column.rise;
+					stage.emit(stage.frames('fx_flame_', 24), { layer: 'under', x: reel * CELL + CELL / 2 + rand(-30, 30), y: BOARD_UNITS.height + 8 - rand(0, 40), vy: -rand(160, 420), from: size, to: size * 0.6, life: rand(0.7, 1.1), fps: 24, loop: true, alpha: 0.85, fadeIn: 0.15, fadeOut: 0.45 });
+				}
 				if (Math.random() < 0.35) stage.emit('fx_ember_dot.png', { x, y: BOARD_UNITS.height - rand(0, 200), vx: rand(-25, 25), vy: -rand(120, 260), from: rand(4, 8), to: 2, life: rand(0.8, 1.3), tint: PAL.ember3, fadeIn: 0.15, fadeOut: 0.5 });
 			}
 		});
