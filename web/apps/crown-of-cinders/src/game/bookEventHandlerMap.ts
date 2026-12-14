@@ -92,7 +92,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({
 			type: 'winPopShow',
 			amount: bookEvent.totalWin,
-			wins: bookEvent.wins.map((win) => ({ amount: win.win, positions: uniquePositions(win.positions) })),
+			wins: bookEvent.wins.map((win) => ({ amount: win.win, positions: uniquePositions(win.positions), mult: win.meta?.ways ? win.meta.multWays / win.meta.ways : 1 })),
 		});
 		// the Ash King throws fire at the winning cells; it lands as they finish their dance, and the
 		// embers light under it

@@ -4,7 +4,7 @@
 	export type EmitterEventWinPop = {
 		type: 'winPopShow';
 		amount: number;
-		wins?: { amount: number; positions: Position[] }[];
+		wins?: { amount: number; positions: Position[]; mult?: number }[]; // mult: ember multiplier of the win (average over its ways), 1 = none
 	};
 </script>
 
